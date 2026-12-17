@@ -24,6 +24,7 @@ TechVisionGh GitHub account (9 repositories) and the Hostinger account.
 | Research: WhatsApp accessibility (production), voice computing, terminal accessibility, document recognition (prototypes) | Repository READMEs |
 | 19 service pages | Brief; deliverables written to match demonstrated work |
 | Contact: address, registration, WhatsApp | Netwave Store footer |
+| Client case studies: Go Drops Logistics, Prime Farms, Natural Brains Academy school management | Repository READMEs; owners approved publication (confirmed 17 December 2026) |
 
 Only capabilities visible on the live sites or documented in READMEs are marked **Live**.
 
@@ -31,9 +32,6 @@ Only capabilities visible on the live sites or documented in READMEs are marked 
 
 | Item | Why it is a draft |
 | --- | --- |
-| Go Drops Logistics case study | Client project: needs written client approval and approved screenshots |
-| Prime Farms case study | Client project: needs client approval |
-| Natural Brains Academy school management | Client project: needs client approval. This is the "School Management System" in the brief. |
 | Natural Brains Academy for Windows (product) | Client software: publish only if the client wants a public download |
 | Kasa Browser product page | Only two facts could be verified (.NET 4.8, optional media tools). Needs features, navigation methods, privacy controls and roadmap. |
 | Six course records: VirtualDJ, JAWS, web design, computer literacy, keyboard and music, digital entrepreneurship | Old site unreachable; outlines, prices and videos missing |

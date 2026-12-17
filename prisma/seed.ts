@@ -311,9 +311,9 @@ async function main() {
       "Card, Paystack and bank-transfer payments",
     ],
     approach: "Nothing commercial is pre-filled: the business enters verified shipping and customs rates itself, and anything unverified shows customers a manual assessment notice.",
-    published: false,
-    clientApproved: false,
-    needsReview: "Client project. Get written permission from Go Drops Logistics before publishing, and add screenshots they approve.",
+    published: true,
+    clientApproved: true,
+    needsReview: "Client approved publication (17 December 2026). Add approved screenshots when available.",
     seoTitle: "Go Drops Logistics: e-commerce and international shipping platform",
     seoDescription: "A catalogue e-commerce and shipping platform with inventory, multi-currency pricing and customs rules, developed by Tech Vision GH.",
   });
@@ -329,9 +329,9 @@ async function main() {
     status: "IN_DEVELOPMENT",
     technologies: ["Kotlin", "Jetpack Compose", "Supabase", "PostgreSQL"],
     features: ["Cash and Mobile Money payments at the till", "Cashier identity checks", "Shift and location tracking", "Roles for chief executive, cashier and managers"],
-    published: false,
-    clientApproved: false,
-    needsReview: "Client project. Get written permission from Prime Farms before publishing.",
+    published: true,
+    clientApproved: true,
+    needsReview: "Client approved publication (17 December 2026).",
   });
 
   await upsertProject({
@@ -350,9 +350,9 @@ async function main() {
       "Offline-capable data on Android",
       "Planned: students and attendance, fees and receipts, report cards, fingerprint clock-in, timetables",
     ],
-    published: false,
-    clientApproved: false,
-    needsReview: "Client project. Get permission from Natural Brains Academy before publishing. Phase 1 is built; later phases are planned.",
+    published: true,
+    clientApproved: true,
+    needsReview: "Client approved publication (17 December 2026). Phase 1 is built; later phases are planned.",
   });
 
   // ---------------- Software products and releases ----------------
