@@ -7,7 +7,7 @@ import { db } from "@/lib/db";
 import { audit } from "@/lib/audit";
 import { createSession, destroySession, getSession, hashPassword, isStaff, passwordProblems, requireAdmin, requireStaff, verifyLogin } from "@/lib/auth";
 import { generateTotpSecret, verifyTotp } from "@/lib/totp";
-import { rateLimit } from "@/lib/security";
+import { rateLimit, safeEqual } from "@/lib/security";
 import { getResource } from "@/lib/admin/resources";
 import { parseForm } from "@/lib/admin/form";
 import { syncGithubReleases } from "@/lib/github";
@@ -336,4 +336,26 @@ export async function runGithubSync() {
   await audit(session.userId, "integration.github_sync", "release", "", results.map((r) => `${r.product}: ${r.message}`).join("; "));
   revalidatePath("/admin/integrations");
   redirect("/admin/integrations?synced=1");
+}
+
+// ---------------- First-time setup ----------------
+
+export async function setupFirstAdmin(_: AdminState, fd: FormData): Promise<AdminState> {
+  const expected = process.env.SETUP_TOKEN ?? "";
+  const token = String(fd.get("token") ?? "");
+  if (expected.length < 24 || token.length !== expected.length || !safeEqual(token, expected)) return { ok: false, message: "This setup link is not valid." };
+  if (!(await rateLimit("setup", 10, 3600))) return { ok: false, message: "Too many attempts. Try again later." };
+  if ((await db.user.count()) > 0) return { ok: false, message: "Setup has already been completed. Sign in at /admin." };
+  const email = String(fd.get("email") ?? "").trim().toLowerCase();
+  const name = String(fd.get("name") ?? "").trim();
+  const password = String(fd.get("password") ?? "");
+  const errors: Record<string, string> = {};
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) errors.email = "Enter a valid email address.";
+  if (!name) errors.name = "Enter your name.";
+  const pw = passwordProblems(password);
+  if (pw.length) errors.password = pw.join(" ");
+  if (Object.keys(errors).length) return { ok: false, message: "Some fields need attention.", errors, values: { email, name } };
+  const u = await db.user.create({ data: { email, name, role: "ADMIN", passwordHash: await hashPassword(password) } });
+  await audit(u.id, "setup.first_admin", "user", u.id);
+  redirect("/admin/login");
 }

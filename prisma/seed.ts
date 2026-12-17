@@ -31,6 +31,11 @@ async function upsertArticle(data: Prisma.ArticleCreateInput) {
 }
 
 async function main() {
+  // Runs once per database. Later deploys never re-create content an administrator deleted.
+  if (await db.setting.findUnique({ where: { key: "seed:v1" } })) {
+    console.log("Seed already applied; skipping.");
+    return;
+  }
   // ---------------- Ecosystem ----------------
   await upsertBusiness({
     slug: "netwave-solution",
@@ -599,6 +604,7 @@ async function main() {
     skipDuplicates: true,
   });
 
+  await db.setting.create({ data: { key: "seed:v1", value: { at: new Date().toISOString() } } });
   console.log("Seed complete.");
 }
 

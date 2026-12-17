@@ -20,15 +20,14 @@ on the same plan. Hostinger builds from the GitHub repository.
 | `AUTH_SECRET` | 48+ random characters |
 | `UPLOAD_DIR` | A folder outside `public`, for example `/home/USER/tvgh-uploads` |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `NOTIFY_EMAIL` | Optional: enquiry notifications (Hostinger mail: `smtp.hostinger.com`, 465) |
+| `SETUP_TOKEN` | 32+ random characters, for the one-time administrator setup link |
 | `GITHUB_TOKEN` | Optional, read-only, public repositories |
 | `GOOGLE_SITE_VERIFICATION`, `BING_SITE_VERIFICATION` | Optional |
 
-4. **First content and account** (once, over SSH in the site folder, with the same environment):
-   ```bash
-   npm run db:seed
-   npm run create-admin -- you@example.com "Ofori Vicar Benjamin"
-   ```
-   The temporary password is printed once. Sign in at `/admin` and set up the authenticator app.
+4. **First content and account**: the build seeds the verified content once per database. Then open
+   `https://YOUR-SITE/admin/setup?token=SETUP_TOKEN` and create the administrator with your own password.
+   The page stops working as soon as an account exists. Sign in at `/admin` and set up the authenticator app.
+   (Alternative over SSH: `npm run create-admin -- you@example.com "Your Name"`.)
 
 ## 2. Staging and indexing
 
