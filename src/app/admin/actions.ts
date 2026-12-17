@@ -1,0 +1,339 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { Prisma } from "@prisma/client";
+import { db } from "@/lib/db";
+import { audit } from "@/lib/audit";
+import { createSession, destroySession, getSession, hashPassword, isStaff, passwordProblems, requireAdmin, requireStaff, verifyLogin } from "@/lib/auth";
+import { generateTotpSecret, verifyTotp } from "@/lib/totp";
+import { rateLimit } from "@/lib/security";
+import { getResource } from "@/lib/admin/resources";
+import { parseForm } from "@/lib/admin/form";
+import { syncGithubReleases } from "@/lib/github";
+import { LEGAL_TITLES, type LegalKey } from "@/lib/legal";
+import { DEFAULT_SETTINGS, getSettings, type SiteSettings } from "@/lib/site";
+
+export type AdminState = { ok: boolean; message: string; errors?: Record<string, string>; values?: Record<string, string> };
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const delegate = (model: string) => (db as any)[model] as {
+  findUnique: (a: unknown) => Promise<Record<string, unknown> | null>;
+  create: (a: unknown) => Promise<{ id: string }>;
+  update: (a: unknown) => Promise<{ id: string }>;
+  delete: (a: unknown) => Promise<unknown>;
+};
+
+// ---------------- Authentication ----------------
+
+export async function loginAction(_: AdminState, fd: FormData): Promise<AdminState> {
+  const email = String(fd.get("email") ?? "").trim();
+  const password = String(fd.get("password") ?? "");
+  const portal = fd.get("portal") === "1";
+  if (!(await rateLimit("login", 10, 900))) return { ok: false, message: "Too many sign-in attempts. Wait 15 minutes and try again." };
+  if (!email || !password) return { ok: false, message: "Enter your email address and password.", values: { email } };
+  const res = await verifyLogin(email, password);
+  if (!res.ok) {
+    await audit(null, "login.failed", "user", "", email.slice(0, 120));
+    return {
+      ok: false,
+      message: res.reason === "locked" ? "This account is locked for 15 minutes after repeated failed attempts." : "The email address or password is not correct.",
+      values: { email },
+    };
+  }
+  const staff = isStaff(res.user.role);
+  if (portal && staff) return { ok: false, message: "Staff accounts sign in at the dashboard.", values: { email } };
+  if (!portal && !staff) return { ok: false, message: "Client accounts sign in at the client portal.", values: { email } };
+  await createSession(res.user.id, false);
+  await audit(res.user.id, "login.password_ok", "user", res.user.id);
+  if (!staff) redirect("/portal");
+  redirect(res.user.mfaEnabled ? "/admin/mfa" : "/admin/mfa/setup");
+}
+
+export async function mfaVerifyAction(_: AdminState, fd: FormData): Promise<AdminState> {
+  const session = await getSession();
+  if (!session) redirect("/admin/login");
+  if (!(await rateLimit("mfa", 10, 900))) return { ok: false, message: "Too many attempts. Wait 15 minutes." };
+  const code = String(fd.get("code") ?? "");
+  if (!session.user.totpSecret || !verifyTotp(session.user.totpSecret, code)) {
+    await audit(session.userId, "mfa.failed", "user", session.userId);
+    return { ok: false, message: "That code is not correct or has expired. Enter the current 6-digit code from your authenticator app." };
+  }
+  await db.session.update({ where: { id: session.id }, data: { mfaPassed: true } });
+  await audit(session.userId, "login.success", "user", session.userId);
+  redirect("/admin");
+}
+
+export async function mfaBeginSetup() {
+  const session = await getSession();
+  if (!session || !isStaff(session.user.role)) redirect("/admin/login");
+  if (session.user.mfaEnabled) redirect("/admin/mfa");
+  if (!session.user.totpSecret) {
+    await db.user.update({ where: { id: session.userId }, data: { totpSecret: generateTotpSecret() } });
+  }
+}
+
+export async function mfaConfirmSetupAction(_: AdminState, fd: FormData): Promise<AdminState> {
+  const session = await getSession();
+  if (!session || !isStaff(session.user.role)) redirect("/admin/login");
+  if (session.user.mfaEnabled) redirect("/admin/mfa");
+  const user = await db.user.findUniqueOrThrow({ where: { id: session.userId } });
+  if (!user.totpSecret || !verifyTotp(user.totpSecret, String(fd.get("code") ?? ""))) {
+    return { ok: false, message: "That code did not match. Check the time on your phone is correct and enter the current code." };
+  }
+  await db.user.update({ where: { id: user.id }, data: { mfaEnabled: true } });
+  await db.session.update({ where: { id: session.id }, data: { mfaPassed: true } });
+  await audit(user.id, "mfa.enabled", "user", user.id);
+  redirect("/admin");
+}
+
+export async function logoutAction() {
+  const s = await getSession();
+  if (s) await audit(s.userId, "logout", "user", s.userId);
+  await destroySession();
+  redirect(s && !isStaff(s.user.role) ? "/portal/login" : "/admin/login");
+}
+
+// ---------------- Generic content editing ----------------
+
+export async function saveResource(resourceKey: string, id: string | null, _: AdminState, fd: FormData): Promise<AdminState> {
+  const session = await requireStaff();
+  const res = getResource(resourceKey);
+  if (!res) return { ok: false, message: "Unknown content type." };
+  const { data, errors, values } = parseForm(res, fd);
+  if (Object.keys(errors).length) return { ok: false, message: "Some fields need attention.", errors, values };
+
+  const d = delegate(res.model);
+  try {
+    let savedId: string;
+    if (id) {
+      const before = await d.findUnique({ where: { id } });
+      if (!before) return { ok: false, message: "This item no longer exists." };
+      await db.revision.create({ data: { entity: res.model, entityId: id, data: JSON.parse(JSON.stringify(before)), userId: session.userId } });
+      savedId = (await d.update({ where: { id }, data })).id;
+      await audit(session.userId, "content.update", res.model, id, String(data[res.titleField] ?? ""));
+    } else {
+      savedId = (await d.create({ data: withDefaults(res.model, data) })).id;
+      await audit(session.userId, "content.create", res.model, savedId, String(data[res.titleField] ?? ""));
+    }
+    revalidatePath("/", "layout");
+    if (!id) redirect(`/admin/r/${res.key}/${savedId}?saved=1`);
+    return { ok: true, message: "Saved.", values };
+  } catch (err) {
+    if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2002") {
+      const target = String((err.meta?.target as string[] | string | undefined) ?? "");
+      const field = target.includes("slug") ? "slug" : target.includes("fromPath") ? "fromPath" : "version";
+      return { ok: false, message: "Some fields need attention.", errors: { [field]: "This value is already used by another item." }, values };
+    }
+    throw err;
+  }
+}
+
+function withDefaults(model: string, data: Record<string, unknown>) {
+  if (model === "project") return { technologies: [], features: [], gallery: [], ...data };
+  if (model === "business") return { capabilities: [], ...data };
+  if (model === "service") return { deliverables: [], process: [], ...data };
+  return data;
+}
+
+export async function deleteResource(resourceKey: string, id: string) {
+  const session = await requireAdmin();
+  const res = getResource(resourceKey);
+  if (!res) return;
+  const d = delegate(res.model);
+  const before = await d.findUnique({ where: { id } });
+  if (!before) redirect(`/admin/r/${res.key}`);
+  await db.revision.create({ data: { entity: res.model, entityId: id, data: JSON.parse(JSON.stringify(before)), userId: session.userId } });
+  await d.delete({ where: { id } });
+  await audit(session.userId, "content.delete", res.model, id, String(before[res.titleField] ?? ""));
+  revalidatePath("/", "layout");
+  redirect(`/admin/r/${res.key}?deleted=1`);
+}
+
+/** Restores an earlier version. The current version is saved as a revision first, so this can be undone. */
+export async function restoreRevision(resourceKey: string, revisionId: string) {
+  const session = await requireStaff();
+  const res = getResource(resourceKey);
+  const rev = await db.revision.findUnique({ where: { id: revisionId } });
+  if (!res || !rev || rev.entity !== res.model) return;
+  const d = delegate(res.model);
+  const current = await d.findUnique({ where: { id: rev.entityId } });
+  const old = rev.data as Record<string, unknown>;
+  const data: Record<string, unknown> = {};
+  for (const f of res.fields) {
+    if (!(f.name in old)) continue;
+    const v = old[f.name];
+    data[f.name] = (f.type === "date" || f.type === "datetime") && typeof v === "string" ? new Date(v) : v;
+  }
+  if (current) {
+    await db.revision.create({ data: { entity: res.model, entityId: rev.entityId, data: JSON.parse(JSON.stringify(current)), userId: session.userId } });
+    await d.update({ where: { id: rev.entityId }, data });
+  } else {
+    await d.create({ data: { id: rev.entityId, ...withDefaults(res.model, data) } });
+  }
+  await audit(session.userId, "content.restore", res.model, rev.entityId, revisionId);
+  revalidatePath("/", "layout");
+  redirect(`/admin/r/${res.key}/${rev.entityId}?restored=1`);
+}
+
+// ---------------- Enquiries ----------------
+
+export async function updateEnquiry(id: string, _: AdminState, fd: FormData): Promise<AdminState> {
+  const session = await requireStaff();
+  const status = String(fd.get("status") ?? "");
+  const statuses = ["NEW", "IN_REVIEW", "QUOTED", "ACCEPTED", "IN_PROGRESS", "DELIVERED", "CLOSED"];
+  if (!statuses.includes(status)) return { ok: false, message: "Choose a valid status." };
+  const quote = String(fd.get("quoteAmount") ?? "").trim();
+  if (quote && !/^\d+(\.\d{1,2})?$/.test(quote)) return { ok: false, message: "Enter the quotation as a number.", errors: { quoteAmount: "Enter a number." } };
+  const milestones = String(fd.get("milestones") ?? "").split("\n").map((l) => l.trim()).filter(Boolean).map((l) => {
+    const [title, st] = l.split("|").map((x) => x.trim());
+    return { title, status: ["pending", "in-progress", "done"].includes(st) ? st : "pending" };
+  });
+  const clientEmail = String(fd.get("clientEmail") ?? "").trim().toLowerCase();
+  let clientUserId: string | null = null;
+  if (clientEmail) {
+    const u = await db.user.findUnique({ where: { email: clientEmail } });
+    if (!u || u.role !== "CLIENT") return { ok: false, message: "No client account uses that email. Create it under Users first.", errors: { clientEmail: "No client account with this email." } };
+    clientUserId = u.id;
+  }
+  await db.enquiry.update({
+    where: { id },
+    data: {
+      status: status as never,
+      internalNotes: String(fd.get("internalNotes") ?? "").slice(0, 10000),
+      clientMessage: String(fd.get("clientMessage") ?? "").slice(0, 10000),
+      quoteAmount: quote || null,
+      quoteCurrency: String(fd.get("quoteCurrency") ?? "GHS").slice(0, 3),
+      milestones,
+      clientUserId,
+    },
+  });
+  await audit(session.userId, "enquiry.update", "enquiry", id, status);
+  return { ok: true, message: "Enquiry updated." };
+}
+
+export async function purgeOldEnquiries() {
+  const session = await requireAdmin();
+  const cutoff = new Date(Date.now() - 730 * 86400000);
+  const { count } = await db.enquiry.deleteMany({ where: { createdAt: { lt: cutoff }, status: { in: ["NEW", "IN_REVIEW", "CLOSED"] }, clientUserId: null } });
+  await audit(session.userId, "enquiry.retention_purge", "enquiry", "", `${count} deleted`);
+  redirect(`/admin/enquiries?purged=${count}`);
+}
+
+export async function markSubmission(id: string) {
+  const session = await requireStaff();
+  await db.submission.update({ where: { id }, data: { handled: true } });
+  await audit(session.userId, "submission.handled", "submission", id);
+  revalidatePath("/admin/submissions");
+}
+
+// ---------------- Users ----------------
+
+export async function createUser(_: AdminState, fd: FormData): Promise<AdminState> {
+  const session = await requireAdmin();
+  const email = String(fd.get("email") ?? "").trim().toLowerCase();
+  const name = String(fd.get("name") ?? "").trim();
+  const role = String(fd.get("role") ?? "CLIENT");
+  const password = String(fd.get("password") ?? "");
+  const errors: Record<string, string> = {};
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) errors.email = "Enter a valid email address.";
+  if (!name) errors.name = "Enter a name.";
+  if (!["ADMIN", "EDITOR", "CLIENT"].includes(role)) errors.role = "Choose a role.";
+  const pw = passwordProblems(password);
+  if (pw.length) errors.password = pw.join(" ");
+  if (Object.keys(errors).length) return { ok: false, message: "Some fields need attention.", errors, values: { email, name, role } };
+  if (await db.user.findUnique({ where: { email } })) return { ok: false, message: "That email already has an account.", errors: { email: "Already in use." }, values: { email, name, role } };
+  const u = await db.user.create({ data: { email, name, role: role as never, passwordHash: await hashPassword(password) } });
+  await audit(session.userId, "user.create", "user", u.id, `${role} ${email}`);
+  revalidatePath("/admin/users");
+  return { ok: true, message: `Account created for ${email}. Share the password through a private channel; staff will set up two-step sign-in on first login.` };
+}
+
+export async function resetUserMfa(userId: string) {
+  const session = await requireAdmin();
+  await db.user.update({ where: { id: userId }, data: { mfaEnabled: false, totpSecret: null } });
+  await db.session.deleteMany({ where: { userId } });
+  await audit(session.userId, "user.mfa_reset", "user", userId);
+  revalidatePath("/admin/users");
+}
+
+export async function deleteUser(userId: string) {
+  const session = await requireAdmin();
+  if (userId === session.userId) return;
+  await db.user.delete({ where: { id: userId } });
+  await audit(session.userId, "user.delete", "user", userId);
+  revalidatePath("/admin/users");
+}
+
+export async function changeOwnPassword(_: AdminState, fd: FormData): Promise<AdminState> {
+  const session = await getSession();
+  if (!session) redirect("/admin/login");
+  const current = String(fd.get("current") ?? "");
+  const next = String(fd.get("next") ?? "");
+  const res = await verifyLogin(session.user.email, current);
+  if (!res.ok) return { ok: false, message: "Your current password is not correct.", errors: { current: "Not correct." } };
+  const pw = passwordProblems(next);
+  if (pw.length) return { ok: false, message: pw.join(" "), errors: { next: pw.join(" ") } };
+  await db.user.update({ where: { id: session.userId }, data: { passwordHash: await hashPassword(next) } });
+  await db.session.deleteMany({ where: { userId: session.userId, id: { not: session.id } } });
+  await audit(session.userId, "user.password_changed", "user", session.userId);
+  return { ok: true, message: "Password changed. Other sessions were signed out." };
+}
+
+// ---------------- Settings, policies and integrations ----------------
+
+export async function saveSettings(_: AdminState, fd: FormData): Promise<AdminState> {
+  const session = await requireAdmin();
+  const current = await getSettings();
+  const g = (k: string) => String(fd.get(k) ?? "").trim();
+  const lines = (k: string) => g(k).split("\n").map((l) => l.trim()).filter(Boolean);
+  const next: SiteSettings = {
+    ...current,
+    contact: { email: g("contact.email"), phone: g("contact.phone"), whatsapp: g("contact.whatsapp").replace(/\D/g, ""), address: g("contact.address"), registration: g("contact.registration") },
+    social: lines("social").map((l) => { const [label, url] = l.split("|").map((x) => x.trim()); return { label, url }; }).filter((s) => s.label && /^https:\/\//.test(s.url ?? "")),
+    founder: {
+      ...current.founder,
+      name: g("founder.name") || DEFAULT_SETTINGS.founder.name,
+      alias: g("founder.alias"),
+      portraitUrl: g("founder.portraitUrl"),
+      portraitAlt: g("founder.portraitAlt"),
+      shortBio: g("founder.shortBio"),
+      bio: g("founder.bio"),
+      education: g("founder.education"),
+      milestones: lines("founder.milestones"),
+      music: g("founder.music"),
+      publications: g("founder.publications"),
+      cvUrl: g("founder.cvUrl"),
+      show: { education: !!fd.get("show.education"), music: !!fd.get("show.music"), spirituality: !!fd.get("show.spirituality"), cv: !!fd.get("show.cv") },
+    },
+    hero: { headline: g("hero.headline") || DEFAULT_SETTINGS.hero.headline, copy: g("hero.copy") || DEFAULT_SETTINGS.hero.copy },
+    currencies: Array.from(new Set(["GHS", ...g("currencies").toUpperCase().split(/[\s,]+/).filter((c) => /^[A-Z]{3}$/.test(c))])),
+    newsletterEnabled: !!fd.get("newsletterEnabled"),
+  };
+  if (next.founder.portraitUrl && !next.founder.portraitAlt) return { ok: false, message: "Add a text alternative for the founder portrait.", errors: { "founder.portraitAlt": "Required when a portrait is set." } };
+  const before = await db.setting.findUnique({ where: { key: "site" } });
+  if (before) await db.revision.create({ data: { entity: "setting", entityId: "site", data: before.value as Prisma.InputJsonValue, userId: session.userId } });
+  await db.setting.upsert({ where: { key: "site" }, create: { key: "site", value: next }, update: { value: next } });
+  await audit(session.userId, "settings.update", "setting", "site");
+  revalidatePath("/", "layout");
+  return { ok: true, message: "Settings saved." };
+}
+
+export async function saveLegal(key: string, _: AdminState, fd: FormData): Promise<AdminState> {
+  const session = await requireAdmin();
+  if (!(key in LEGAL_TITLES)) return { ok: false, message: "Unknown policy." };
+  const body = String(fd.get("body") ?? "").slice(0, 50000);
+  const k = `legal:${key as LegalKey}`;
+  await db.setting.upsert({ where: { key: k }, create: { key: k, value: { body } }, update: { value: { body } } });
+  await audit(session.userId, "policy.update", "setting", k);
+  revalidatePath(`/${key}`);
+  return { ok: true, message: "Policy saved." };
+}
+
+export async function runGithubSync() {
+  const session = await requireStaff();
+  const results = await syncGithubReleases();
+  await audit(session.userId, "integration.github_sync", "release", "", results.map((r) => `${r.product}: ${r.message}`).join("; "));
+  revalidatePath("/admin/integrations");
+  redirect("/admin/integrations?synced=1");
+}

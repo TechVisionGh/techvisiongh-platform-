@@ -1,0 +1,12 @@
+node_modules
+.next
+out
+.env
+.env.*
+!.env.example
+storage/
+*.log
+next-env.d.ts
+.DS_Store
+coverage
+tests/output/

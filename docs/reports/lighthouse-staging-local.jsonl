@@ -1,0 +1,4 @@
+{"url": "/", "scores": {"performance": 94, "accessibility": 100, "best-practices": 100, "seo": 69}, "LCP": "2.2\u00a0s", "CLS": "0", "TBT": "240\u00a0ms", "FCP": "1.7\u00a0s"}
+{"url": "/projects/kasa-screen-reader", "scores": {"performance": 94, "accessibility": 100, "best-practices": 100, "seo": 69}, "LCP": "2.4\u00a0s", "CLS": "0", "TBT": "180\u00a0ms", "FCP": "1.8\u00a0s"}
+{"url": "/downloads/kasa-screen-reader", "scores": {"performance": 96, "accessibility": 100, "best-practices": 100, "seo": 69}, "LCP": "2.3\u00a0s", "CLS": "0.003", "TBT": "140\u00a0ms", "FCP": "1.8\u00a0s"}
+{"url": "/start-a-project", "scores": {"performance": 92, "accessibility": 100, "best-practices": 100, "seo": 69}, "LCP": "2.9\u00a0s", "CLS": "0.001", "TBT": "160\u00a0ms", "FCP": "1.8\u00a0s"}
