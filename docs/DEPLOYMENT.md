@@ -34,6 +34,10 @@ on the same plan. Hostinger builds from the GitHub repository.
 Any `SITE_URL` that is not techvissiongh.com is blocked from search engines by `robots.txt`.
 Set `ALLOW_INDEXING=true` only on production if you use a different domain.
 
+On Hostinger's temporary `*.hostingersite.com` addresses, Hostinger serves its own `robots.txt`
+and adds an `upgrade-insecure-requests` policy header. Both are harmless; the site's own robots
+rules apply once a real domain is connected.
+
 ## 3. Moving techvissiongh.com to the new site
 
 1. In hPanel, add techvissiongh.com to the Node.js website (or move the domain from the old site).

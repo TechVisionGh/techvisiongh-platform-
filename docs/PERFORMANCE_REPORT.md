@@ -20,6 +20,16 @@ design; every other SEO audit passed.
 JavaScript shipped: 103 kB shared (gzipped) plus 0.2 to 3.6 kB per page. Pages render fully on the
 server, so content and navigation work before or without JavaScript.
 
+### Staging on Hostinger (same day, real network)
+
+| Page | Performance | LCP | CLS | Total blocking time | Server response |
+| --- | --- | --- | --- | --- | --- |
+| `/` | 97 | 2.0 s | 0 | 160 ms | 160 ms |
+| `/downloads/kasa-screen-reader` | 96 | 1.4 s | 0 | 230 ms | 140 ms |
+| `/start-a-project` | 99 | 1.0 s | 0 | 140 ms | 140 ms |
+
+All three meet the LCP and CLS targets in the lab, including the enquiry form.
+
 ## 2. What was done
 
 - Server rendering for every page; no client-side data fetching for content.
@@ -38,7 +48,6 @@ pass or fail against each target, in Dashboard > Analytics. Review it two weeks 
 
 ## 4. Next steps
 
-1. After deploying to Hostinger, re-run Lighthouse against the staging address (network and server
-   differ from local).
+1. Re-run Lighthouse on the production domain after the switch.
 2. Turn on Hostinger's CDN for static assets when the production domain is connected.
 3. If field LCP exceeds 2.5 s on the enquiry form, split the form's below-the-fold sections.

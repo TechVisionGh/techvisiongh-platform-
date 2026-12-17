@@ -12,7 +12,7 @@ import { StatusTag } from "@/components/Status";
 
 export async function generateMetadata(): Promise<Metadata> {
   return pageMetadata({
-    title: "Tech Vision GH Digital Solutions | Software, accessible technology and digital businesses in Ghana",
+    title: "Software, accessible technology and digital businesses in Ghana",
     description:
       "Tech Vision GH builds software, digital businesses and assistive technology from Ghana: Kasa Screen Reader, Netwave Store, Netwave Solution and custom systems for clients.",
     path: "/",
