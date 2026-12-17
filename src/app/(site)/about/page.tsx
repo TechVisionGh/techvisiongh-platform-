@@ -6,7 +6,7 @@ import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { PageIntro } from "@/components/Section";
 
 export const metadata = pageMetadata({
-  title: "About Tech Vision GH Digital Solutions",
+  title: "About Tech Vision GH Digital Solution",
   description: "Tech Vision GH is a Ghanaian technology company building software, digital businesses and accessible technology. Who we are, how we work and what we stand for.",
   path: "/about",
 });

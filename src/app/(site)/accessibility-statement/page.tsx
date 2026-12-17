@@ -3,7 +3,7 @@ import { LegalPage } from "@/components/LegalPage";
 
 export const metadata = pageMetadata({
   title: "Accessibility statement",
-  description: "Accessibility statement for Tech Vision GH Digital Solutions.",
+  description: "Accessibility statement for Tech Vision GH Digital Solution.",
   path: "/accessibility-statement",
 });
 

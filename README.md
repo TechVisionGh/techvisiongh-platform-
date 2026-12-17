@@ -1,7 +1,7 @@
-# Tech Vision GH Digital Solutions: corporate platform
+# Tech Vision GH Digital Solution: corporate platform
 
 The website, content management system, client portal and software download centre for
-**Tech Vision GH Digital Solutions** (Accra, Ghana).
+**Tech Vision GH Digital Solution** (Accra, Ghana).
 
 *Engineering Beyond Boundaries. Innovation Beyond Sight.*
 

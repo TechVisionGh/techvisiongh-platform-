@@ -201,7 +201,7 @@ export default async function HomePage() {
               <img src={founder.portraitUrl} alt={founder.portraitAlt} className="aspect-[4/5] w-full object-cover" loading="lazy" />
             ) : (
               <div className="blueprint flex aspect-[4/5] items-end bg-paper p-6" aria-hidden="true">
-                <span className="font-display text-8xl leading-none">OVB</span>
+                <span className="font-display text-8xl leading-none">BO</span>
               </div>
             )}
           </div>

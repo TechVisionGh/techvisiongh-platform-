@@ -3,7 +3,7 @@ import { LegalPage } from "@/components/LegalPage";
 
 export const metadata = pageMetadata({
   title: "Terms of service",
-  description: "Terms of service for Tech Vision GH Digital Solutions.",
+  description: "Terms of service for Tech Vision GH Digital Solution.",
   path: "/terms",
 });
 

@@ -7,7 +7,7 @@ import { FeedbackForm } from "@/components/forms/FeedbackForm";
 
 export const metadata = pageMetadata({
   title: "Contact Tech Vision GH",
-  description: "Contact Tech Vision GH Digital Solutions in Accra, Ghana by WhatsApp, email or the contact form. For new projects, use the project request form.",
+  description: "Contact Tech Vision GH Digital Solution in Accra, Ghana by WhatsApp, email or the contact form. For new projects, use the project request form.",
   path: "/contact",
 });
 

@@ -31,7 +31,7 @@ export async function SiteHeader() {
           <img src="/brand/mark.svg" alt="" width={36} height={36} />
           <span className="leading-tight">
             <span className="block font-display text-lg font-semibold">Tech Vision GH</span>
-            <span className="hidden font-mono text-[0.65rem] uppercase tracking-[0.14em] text-muted sm:block">Digital Solutions</span>
+            <span className="hidden font-mono text-[0.65rem] uppercase tracking-[0.14em] text-muted sm:block">Digital Solution</span>
           </span>
         </Link>
         <div className="flex items-center gap-1 sm:gap-2 xl:order-2">

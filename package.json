@@ -1,7 +1,7 @@
 {
   "name": "techvisiongh-platform",
   "version": "1.0.0",
-  "description": "Tech Vision GH Digital Solutions corporate platform",
+  "description": "Tech Vision GH Digital Solution corporate platform",
   "scripts": {
     "dev": "next dev",
     "build": "prisma generate && prisma migrate deploy && tsx prisma/seed.ts && next build",

@@ -1,6 +1,7 @@
 # Resource migration report
 
-Audit date: 17 December 2026. Sources: the five public websites named in the brief, the
+Audit date: 17 December 2026. Brand: **Tech Vision GH Digital Solution**. Founder: **Benjamin Ofori** (Dr. Ancient), as confirmed by the founder.
+Sources: the five public websites named in the brief, the
 TechVisionGh GitHub account (9 repositories) and the Hostinger account.
 
 ## 1. Sites audited

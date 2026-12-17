@@ -13,7 +13,7 @@ export const LEGAL_TITLES: Record<LegalKey, string> = {
 // Starting texts. Administrators edit them in Dashboard > Settings > Policies.
 // Have a qualified adviser review them before relying on them.
 export const LEGAL_DEFAULTS: Record<LegalKey, string> = {
-  privacy: `Tech Vision GH Digital Solutions ("we") runs this website. This policy explains what we collect and why, in line with Ghana's Data Protection Act, 2012 (Act 843).
+  privacy: `Tech Vision GH Digital Solution ("we") runs this website. This policy explains what we collect and why, in line with Ghana's Data Protection Act, 2012 (Act 843).
 
 ## What we collect
 

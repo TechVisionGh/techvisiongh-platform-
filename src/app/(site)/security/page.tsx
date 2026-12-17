@@ -3,7 +3,7 @@ import { LegalPage } from "@/components/LegalPage";
 
 export const metadata = pageMetadata({
   title: "Responsible vulnerability disclosure",
-  description: "Responsible vulnerability disclosure for Tech Vision GH Digital Solutions.",
+  description: "Responsible vulnerability disclosure for Tech Vision GH Digital Solution.",
   path: "/security",
 });
 

@@ -36,7 +36,7 @@ export default async function FounderPage() {
           {f.portraitUrl ? (
             <img src={f.portraitUrl} alt={f.portraitAlt} className="aspect-[4/5] w-full object-cover" />
           ) : (
-            <div className="blueprint flex aspect-[4/5] items-end bg-surface p-6" aria-hidden="true"><span className="font-display text-8xl">OVB</span></div>
+            <div className="blueprint flex aspect-[4/5] items-end bg-surface p-6" aria-hidden="true"><span className="font-display text-8xl">BO</span></div>
           )}
         </div>
       </header>

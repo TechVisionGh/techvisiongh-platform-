@@ -501,7 +501,7 @@ async function main() {
       published: true,
       paymentOptions: "Projects can be paid in one payment or in instalments tied to milestones, agreed in writing before work starts.",
       seoTitle: `${s.name} in Ghana | Tech Vision GH`,
-      seoDescription: `${s.summary} Tech Vision GH Digital Solutions, Accra.`.slice(0, 300),
+      seoDescription: `${s.summary} Tech Vision GH Digital Solution, Accra.`.slice(0, 300),
     });
   }
 

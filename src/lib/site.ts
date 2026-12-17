@@ -4,7 +4,7 @@ import { db } from "./db";
 export const SITE_URL = (process.env.SITE_URL ?? "http://localhost:3000").replace(/\/$/, "");
 
 export const BRAND = {
-  name: "Tech Vision GH Digital Solutions",
+  name: "Tech Vision GH Digital Solution",
   short: "Tech Vision GH",
   tagline: "Engineering Beyond Boundaries. Innovation Beyond Sight.",
   statement: "Building intelligent, accessible and commercially practical digital solutions for individuals, businesses and communities.",
@@ -42,7 +42,7 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   },
   social: [{ label: "GitHub", url: "https://github.com/TechVisionGh" }],
   founder: {
-    name: "Ofori Vicar Benjamin",
+    name: "Benjamin Ofori",
     alias: "Dr. Ancient",
     portraitUrl: "",
     portraitAlt: "",
@@ -58,7 +58,7 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   },
   hero: {
     headline: "Building Technology Without Boundaries.",
-    copy: "Tech Vision GH Digital Solutions develops software, digital businesses and accessible technologies that transform how people work, connect, learn and participate in the digital economy.",
+    copy: "Tech Vision GH Digital Solution develops software, digital businesses and accessible technologies that transform how people work, connect, learn and participate in the digital economy.",
   },
   currencies: ["GHS", "USD", "GBP", "EUR", "NGN"],
   newsletterEnabled: true,

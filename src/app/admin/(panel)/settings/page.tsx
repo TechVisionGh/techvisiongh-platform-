@@ -59,7 +59,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
             <Input f={{ name: "founder.name", label: "Name", defaultValue: f.name }} />
             <Input f={{ name: "founder.alias", label: "Also known as", defaultValue: f.alias }} />
             <Input f={{ name: "founder.portraitUrl", label: "Portrait image address", defaultValue: f.portraitUrl }} />
-            <Input f={{ name: "founder.portraitAlt", label: "Portrait text alternative", defaultValue: f.portraitAlt, hint: "Describe the photo, for example: Ofori Vicar Benjamin at a keyboard, smiling." }} />
+            <Input f={{ name: "founder.portraitAlt", label: "Portrait text alternative", defaultValue: f.portraitAlt, hint: "Describe the photo, for example: Benjamin Ofori at a keyboard, smiling." }} />
             <TextArea f={{ name: "founder.shortBio", label: "Short biography (home page)", defaultValue: f.shortBio }} rows={3} />
             <TextArea f={{ name: "founder.bio", label: "Full biography (Markdown)", defaultValue: f.bio, hint: "Leave empty to use the standard text. Do not list qualifications that cannot be verified." }} rows={10} />
             <TextArea f={{ name: "founder.milestones", label: "Professional milestones", hint: "One per line, with year.", defaultValue: f.milestones.join("\n") }} rows={5} />

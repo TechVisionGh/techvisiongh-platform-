@@ -3,7 +3,7 @@ import { LegalPage } from "@/components/LegalPage";
 
 export const metadata = pageMetadata({
   title: "Service and support policy",
-  description: "Service and support policy for Tech Vision GH Digital Solutions.",
+  description: "Service and support policy for Tech Vision GH Digital Solution.",
   path: "/support-policy",
 });
 
