@@ -45,7 +45,7 @@ export const RESOURCES: ResourceDef[] = [
       { name: "description", label: "Description", type: "textarea", required: true },
       { name: "category", label: "Product category", type: "text" },
       { name: "ownership", label: "Relationship", type: "select", options: opts(ownershipLabel) },
-      { name: "partnerCredit", label: "Partner credit", type: "text", hint: "Only for collaborations, for example the partner's name." },
+      { name: "partnerCredit", label: "Partner credit or acknowledgement", type: "text", hint: "For a collaboration, the partner's name. For your own product, an acknowledgement shown separately." },
       { name: "statusLabel", label: "Status label", type: "text", hint: "For example Live, Beta or In development." },
       { name: "websiteUrl", label: "Website", type: "url" },
       { name: "logoUrl", label: "Logo image address", type: "url" },

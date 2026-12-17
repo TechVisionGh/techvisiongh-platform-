@@ -40,7 +40,7 @@ Only capabilities visible on the live sites or documented in READMEs are marked 
 
 ## 4. Needs your confirmation
 
-1. **Netwave Gig Connect ownership.** You confirmed it is a Tech Vision GH product. The live footer still credits Anointed IT and Anointed Music. Update one of them so they agree.
+1. **Netwave Gig Connect.** Built and owned by Tech Vision GH. Anointed Music is shown as an acknowledgement, not a partner. Optional: change the live site's footer wording from "collaborative technology project" to an acknowledgement so the two sites match.
 2. **Netwave Solution features** not visible publicly: agent and reseller accounts, bulk SMS, business registration services, branded reseller stores, administrative reporting. Add them in the dashboard once confirmed live.
 3. **Founder details**: portrait, full biography, education, milestones, music, Dr. Ancient publications and CV. Nothing was invented; sections stay hidden until you add them (Settings).
 4. **Public email and phone**: none could be verified. Only WhatsApp is shown.

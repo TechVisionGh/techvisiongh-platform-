@@ -68,6 +68,7 @@ export default async function ProjectPage({ params }: Props) {
           <div><dt className="text-sm text-muted">{p.ownership === "CLIENT" ? "Client (owner)" : "Owner"}</dt><dd className="font-semibold">{p.ownership === "CLIENT" ? p.clientName : "Tech Vision GH"}</dd></div>
           <div><dt className="text-sm text-muted">Industry and country</dt><dd className="font-semibold">{[p.industry, p.country].filter(Boolean).join(", ")}</dd></div>
           {p.launchDate && <div><dt className="text-sm text-muted">Launched</dt><dd className="font-semibold">{formatDate(p.launchDate)}</dd></div>}
+          {p.business?.partnerCredit && p.business.ownership !== "COLLABORATION" && <div><dt className="text-sm text-muted">Acknowledgement</dt><dd>{p.business.partnerCredit}</dd></div>}
           <div><dt className="text-sm text-muted">Technology</dt><dd className="font-semibold">{list(p.technologies).join(", ")}</dd></div>
         </dl>
         <div className="mt-10 flex flex-wrap gap-4">

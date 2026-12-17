@@ -39,7 +39,8 @@ export default async function BusinessPage({ params }: Props) {
         </div>
         <dl className="grid content-end gap-4 md:col-span-4">
           <div><dt className="text-sm text-muted">Status</dt><dd className="font-semibold">{b.statusLabel}</dd></div>
-          <div><dt className="text-sm text-muted">Relationship</dt><dd className="font-semibold">{ownershipLabel[b.ownership]}{b.partnerCredit ? `, with ${b.partnerCredit}` : ""}</dd></div>
+          <div><dt className="text-sm text-muted">Relationship</dt><dd className="font-semibold">{ownershipLabel[b.ownership]}{b.partnerCredit && b.ownership === "COLLABORATION" ? `, with ${b.partnerCredit}` : ""}</dd></div>
+          {b.partnerCredit && b.ownership !== "COLLABORATION" && <div><dt className="text-sm text-muted">Acknowledgement</dt><dd>{b.partnerCredit}</dd></div>}
           {b.websiteUrl && <div><dt className="text-sm text-muted">Website</dt><dd><a href={b.websiteUrl} rel="noopener" className="underline">{new URL(b.websiteUrl).hostname}</a></dd></div>}
         </dl>
       </header>
