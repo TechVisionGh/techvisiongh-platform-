@@ -25,5 +25,6 @@ export default async function LearnArticlePage({ params }: Props) {
   const r = await load((await params).slug);
   if (!r) notFound();
   const path = `/learn/${r.a.slug}`;
-  return <ArticleView a={r.a} path={path} preview={!r.live} crumbs={[{ name: "Learning and Resources", path: "/learn" }, { name: r.a.title, path }]} />;
+  const lessons = r.a.type === "COURSE" ? await db.lesson.findMany({ where: { courseSlug: r.a.slug, published: true }, orderBy: { position: "asc" }, select: { id: true, title: true } }) : [];
+  return <ArticleView a={r.a} path={path} preview={!r.live} lessons={lessons} crumbs={[{ name: "Learning and Resources", path: "/learn" }, { name: r.a.title, path }]} />;
 }

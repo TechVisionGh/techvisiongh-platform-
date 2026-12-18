@@ -31,11 +31,17 @@ async function upsertArticle(data: Prisma.ArticleCreateInput) {
 }
 
 async function main() {
-  // Runs once per database. Later deploys never re-create content an administrator deleted.
-  if (await db.setting.findUnique({ where: { key: "seed:v1" } })) {
-    console.log("Seed already applied; skipping.");
-    return;
+  // Each step runs once per database. Later deploys never re-create content an administrator deleted.
+  if (!(await db.setting.findUnique({ where: { key: "seed:v1" } }))) await seedV1();
+  if (!(await db.setting.findUnique({ where: { key: "seed:v2" } }))) {
+    const { seedV2 } = await import("./seed-v2");
+    await seedV2(db);
+    await db.setting.create({ data: { key: "seed:v2", value: { at: new Date().toISOString() } } });
   }
+  console.log("Seed up to date.");
+}
+
+async function seedV1() {
   // ---------------- Ecosystem ----------------
   await upsertBusiness({
     slug: "netwave-solution",
@@ -605,7 +611,6 @@ async function main() {
   });
 
   await db.setting.create({ data: { key: "seed:v1", value: { at: new Date().toISOString() } } });
-  console.log("Seed complete.");
 }
 
 main()

@@ -26,7 +26,7 @@ export default async function AboutPage() {
     getSettings(),
     Promise.all([
       db.business.count({ where: { published: true } }),
-      db.project.count({ where: { published: true } }),
+      db.project.count({ where: { published: true, confidential: false } }),
       db.product.count({ where: { published: true } }),
     ]),
   ]);
@@ -72,7 +72,7 @@ export default async function AboutPage() {
         </aside>
       </div>
 
-      <section aria-labelledby="principles" className="mt-24">
+      <section aria-labelledby="principles" className="mt-16">
         <h2 id="principles" className="text-4xl">What we stand for</h2>
         <ol className="mt-10 border-t border-ink">
           {PRINCIPLES.map(([t, d], i) => (

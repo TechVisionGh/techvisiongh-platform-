@@ -3,7 +3,7 @@ import { statusLabel } from "@/lib/content";
 
 export function StatusTag({ status }: { status: ProjectStatus }) {
   const cls = status === "LIVE" || status === "COMPLETED" ? "tag-live" : status === "BETA" || status === "IN_DEVELOPMENT" ? "tag-dev" : "";
-  return <span className={`tag tag-dot ${cls}`}>{statusLabel[status]}</span>;
+  return <span className={`tag tag-dot ${cls}`}><span className="sr-only">Status: </span>{statusLabel[status]}</span>;
 }
 
 export function StateTag({ label, tone }: { label: string; tone: "live" | "dev" | "neutral" }) {

@@ -6,24 +6,29 @@ import { logoutAction } from "../actions";
 
 export default async function PanelLayout({ children }: { children: React.ReactNode }) {
   const s = await requireStaff();
-  const [newEnquiries, openSubs, pendingReleases] = await Promise.all([
+  const [newEnquiries, openSubs, pendingReleases, openTickets] = await Promise.all([
     db.enquiry.count({ where: { status: "NEW" } }),
     db.submission.count({ where: { handled: false } }),
     db.release.count({ where: { approved: false, withdrawn: false } }),
+    db.ticket.count({ where: { status: { not: "resolved" } } }),
   ]);
   const admin = s.user.role === "ADMIN";
   const groups: { title: string; links: { href: string; label: string; count?: number; adminOnly?: boolean }[] }[] = [
     { title: "Overview", links: [{ href: "/admin", label: "Dashboard" }, { href: "/admin/analytics", label: "Analytics" }] },
     { title: "Requests", links: [
       { href: "/admin/enquiries", label: "Project enquiries", count: newEnquiries },
+      { href: "/admin/tickets", label: "Client support requests", count: openTickets },
       { href: "/admin/submissions", label: "Messages and reports", count: openSubs },
       { href: "/admin/subscribers", label: "Newsletter subscribers" },
     ] },
-    { title: "Content", links: RESOURCES.map((r) => ({ href: `/admin/r/${r.key}`, label: r.label, count: r.key === "releases" ? pendingReleases : undefined })) },
+    { title: "Content", links: [
+      ...RESOURCES.map((r) => ({ href: `/admin/r/${r.key}`, label: r.label, count: r.key === "releases" ? pendingReleases : undefined })),
+      { href: "/admin/media", label: "Media library" },
+    ] },
     { title: "Site", links: [
       { href: "/admin/seo", label: "SEO health" },
       { href: "/admin/integrations", label: "Integrations" },
-      { href: "/admin/settings", label: "Settings and policies", adminOnly: true },
+      { href: "/admin/settings", label: "Settings, pages and policies", adminOnly: true },
       { href: "/admin/users", label: "Users and permissions", adminOnly: true },
       { href: "/admin/audit", label: "Audit log", adminOnly: true },
       { href: "/admin/backup", label: "Backups", adminOnly: true },

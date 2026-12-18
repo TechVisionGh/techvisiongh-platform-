@@ -14,7 +14,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   try {
     const [businesses, projects, services, products, articles] = await Promise.all([
       db.business.findMany({ where: { published: true }, select: { slug: true, updatedAt: true, logoUrl: true } }),
-      db.project.findMany({ where: { published: true }, select: { slug: true, updatedAt: true, coverImage: true } }),
+      db.project.findMany({ where: { published: true, confidential: false }, select: { slug: true, updatedAt: true, coverImage: true } }),
       db.service.findMany({ where: { published: true }, select: { slug: true, updatedAt: true } }),
       db.product.findMany({ where: { published: true }, select: { slug: true, updatedAt: true } }),
       db.article.findMany({ where: liveArticleWhere(), select: { slug: true, type: true, updatedAt: true, coverImage: true } }),

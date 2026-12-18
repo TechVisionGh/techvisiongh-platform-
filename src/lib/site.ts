@@ -15,6 +15,7 @@ export type SiteSettings = {
   social: { label: string; url: string }[];
   founder: {
     name: string;
+    knownAs: string;
     alias: string;
     portraitUrl: string;
     portraitAlt: string;
@@ -42,16 +43,25 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   },
   social: [{ label: "GitHub", url: "https://github.com/TechVisionGh" }],
   founder: {
-    name: "Benjamin Ofori",
+    name: "Ofori Vicar Benjamin",
+    knownAs: "Benjamin Ofori",
     alias: "Dr. Ancient",
     portraitUrl: "",
     portraitAlt: "",
     shortBio:
       "Founder of Tech Vision GH. A blind software developer, entrepreneur, educator and keyboardist who builds screen readers, marketplaces and business systems in Ghana.",
     bio: "",
-    show: { education: false, music: true, spirituality: false, cv: false },
-    education: "",
-    milestones: [],
+    show: { education: true, music: true, spirituality: false, cv: false },
+    education: "Trained in **Special Education** and **Social Studies**.",
+    milestones: [
+      "January 2025: Opened the TechVisionGh software account where Tech Vision GH's code is published.",
+      "October 2026: Netwave Solution data platform built; Netwave Store opened to its first sellers.",
+      "October to November 2026: Development began on client systems for Prime Farms, Go Drops Logistics and Natural Brains Academy.",
+      "6 December 2026: Chat Media Access 1.0.0, the WhatsApp add-on for NVDA, released.",
+      "December 2026: Chat Media Access listed in the official NVDA Add-on Store.",
+      "11 December 2026: Kasa Screen Reader published as free, open-source software, followed by frequent beta releases.",
+      "12 December 2026: Netwave Gig Connect Android app 2.2.0 released.",
+    ],
     music: "",
     publications: "",
     cvUrl: "",

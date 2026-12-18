@@ -6,6 +6,7 @@ import { categoryLabel, list, ownershipLabel, statusLabel } from "@/lib/content"
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { PageIntro } from "@/components/Section";
 import { StatusTag } from "@/components/Status";
+import { FocusOnLoad } from "@/components/FocusOnLoad";
 
 export const metadata = pageMetadata({
   title: "Projects and case studies",
@@ -25,6 +26,7 @@ export default async function ProjectsPage({ searchParams }: { searchParams: Sea
 
   const where: Prisma.ProjectWhereInput = {
     published: true,
+    confidential: false,
     ...(category ? { category } : {}),
     ...(status ? { status } : {}),
     ...(ownership ? { ownership } : {}),
@@ -85,7 +87,8 @@ export default async function ProjectsPage({ searchParams }: { searchParams: Sea
       </form>
 
       <h2 className="sr-only">Results</h2>
-      <p className="mt-8 text-muted" role="status">{projects.length} {projects.length === 1 ? "project" : "projects"}{filtered ? " match your filters" : ""}.</p>
+      <p id="results-count" className="mt-8 text-muted">{projects.length} {projects.length === 1 ? "project" : "projects"}{filtered ? " match your filters" : ""}.</p>
+      <FocusOnLoad id="results-count" when={filtered} />
 
       <ul className="mt-6 grid gap-px border border-line bg-line md:grid-cols-2 xl:grid-cols-3">
         {projects.map((p) => (

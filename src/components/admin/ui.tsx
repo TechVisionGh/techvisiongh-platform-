@@ -3,7 +3,7 @@
 import { createContext, useActionState, useContext, useEffect, useRef } from "react";
 import type { AdminState } from "@/app/admin/actions";
 
-export function Status({ state, labels = {} }: { state: AdminState; labels?: Record<string, string> }) {
+export function Status({ state, labels = {}, prefix = "" }: { state: AdminState; labels?: Record<string, string>; prefix?: string }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => { if (state.message) ref.current?.focus(); }, [state]);
   if (!state.message) return null;
@@ -13,7 +13,7 @@ export function Status({ state, labels = {} }: { state: AdminState; labels?: Rec
       <p className={`font-semibold ${state.ok ? "text-ok" : "text-danger"}`}>{state.message}</p>
       {errs.length > 0 && (
         <ul className="mt-2 list-disc pl-5">
-          {errs.map(([k, m]) => <li key={k}><a href={`#f-${k}`} className="underline">{labels[k] ?? k}: {m}</a></li>)}
+          {errs.map(([k, m]) => <li key={k}><a href={`#${prefix}f-${k}`} className="underline">{labels[k] ?? k}: {m}</a></li>)}
         </ul>
       )}
     </div>
@@ -23,10 +23,11 @@ export function Status({ state, labels = {} }: { state: AdminState; labels?: Rec
 type Simple = { name: string; label: string; type?: string; hint?: string; required?: boolean; defaultValue?: string; autoComplete?: string; inputMode?: "numeric" };
 
 const StateCtx = createContext<AdminState>({ ok: false, message: "" });
+const PrefixCtx = createContext("");
 
 export function Input({ f }: { f: Simple }) {
   const state = useContext(StateCtx);
-  const id = `f-${f.name}`;
+  const id = `${useContext(PrefixCtx)}f-${f.name}`;
   const err = state.errors?.[f.name];
   const desc = [f.hint ? `${id}-h` : "", err ? `${id}-e` : ""].filter(Boolean).join(" ") || undefined;
   return (
@@ -41,17 +42,18 @@ export function Input({ f }: { f: Simple }) {
 }
 
 /** A small form bound to a server action, with focus moved to the result message. */
-export function ActionForm({ action, children, submit, labels }: {
+export function ActionForm({ action, children, submit, labels, idPrefix = "" }: {
   action: (s: AdminState, fd: FormData) => Promise<AdminState>;
   children: React.ReactNode;
   submit: string;
   labels?: Record<string, string>;
+  idPrefix?: string;
 }) {
   const [state, formAction, pending] = useActionState<AdminState, FormData>(action, { ok: false, message: "" });
   return (
     <form action={formAction} noValidate className="grid gap-5">
-      <Status state={state} labels={labels} />
-      <StateCtx.Provider value={state}>{children}</StateCtx.Provider>
+      <Status state={state} labels={labels} prefix={idPrefix} />
+      <PrefixCtx.Provider value={idPrefix}><StateCtx.Provider value={state}>{children}</StateCtx.Provider></PrefixCtx.Provider>
       <div><button type="submit" className="btn btn-primary" disabled={pending}>{pending ? "Working" : submit}</button></div>
     </form>
   );
@@ -71,7 +73,7 @@ export function ConfirmButton({ label, confirmText, className = "btn btn-ghost" 
 
 export function TextArea({ f, rows = 8 }: { f: Simple; rows?: number }) {
   const state = useContext(StateCtx);
-  const id = `f-${f.name}`;
+  const id = `${useContext(PrefixCtx)}f-${f.name}`;
   const err = state.errors?.[f.name];
   const desc = [f.hint ? `${id}-h` : "", err ? `${id}-e` : ""].filter(Boolean).join(" ") || undefined;
   return (

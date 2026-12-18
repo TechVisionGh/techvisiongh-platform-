@@ -32,9 +32,11 @@ def axe(page, label):
     serious = [v for v in r if v["impact"] in ("serious", "critical")]
     check(f"axe {label}", not serious, "; ".join(f"{v['id']}: {v['nodes']}" for v in serious))
 
-PUBLIC = ["/", "/about", "/about/founder", "/ecosystem", "/ecosystem/netwave-store", "/projects", "/projects/kasa-screen-reader",
-          "/services", "/services/school-management-software", "/accessibility-innovation", "/accessibility-innovation/research/whatsapp-accessibility-with-nvda",
-          "/downloads", "/downloads/kasa-screen-reader", "/learn", "/contact", "/start-a-project", "/privacy", "/accessibility-statement", "/does-not-exist"]
+PUBLIC = ["/", "/about", "/about/founder", "/ecosystem", "/ecosystem/netwave-store", "/apps", "/projects", "/projects/kasa-screen-reader",
+          "/projects/go-drops-logistics", "/services", "/services/school-management-software", "/accessibility-innovation",
+          "/accessibility-innovation/research/whatsapp-accessibility-with-nvda", "/downloads", "/downloads/kasa-screen-reader",
+          "/downloads/kasa-assistant", "/learn", "/learn/getting-started-with-kasa-screen-reader", "/search?q=kasa", "/contact",
+          "/start-a-project", "/start-a-project/detailed", "/instalments", "/privacy", "/accessibility-statement", "/does-not-exist"]
 
 with sync_playwright() as p:
     browser = p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--no-sandbox"])
@@ -64,6 +66,12 @@ with sync_playwright() as p:
     check("skip link moves focus to main", page.evaluate("document.activeElement.id") == "main")
 
     # ---- Keyboard: ecosystem disclosure menu ----
+    # ---- Keyboard: product showcase tabs ----
+    first_tab = page.get_by_role("tab").first
+    first_tab.focus(); page.keyboard.press("ArrowDown")
+    check("arrow key moves to the next platform tab", page.evaluate("document.activeElement.getAttribute('aria-selected')") == "true" and page.evaluate("document.activeElement.id") != first_tab.get_attribute("id"))
+    check("only the selected tab panel is shown", page.locator("[role=tabpanel]:not([hidden])").count() == 1)
+
     btn = page.get_by_role("button", name="Our Ecosystem")
     btn.focus(); page.keyboard.press("Enter")
     check("ecosystem menu opens with Enter", btn.get_attribute("aria-expanded") == "true")
@@ -105,8 +113,26 @@ with sync_playwright() as p:
     for path, name in [("/projects/kasa-screen-reader", "case-study"), ("/downloads/kasa-screen-reader", "download"), ("/start-a-project", "enquiry")]:
         page.goto(BASE + path, wait_until="networkidle"); page.screenshot(path=str(OUT / f"{name}.png"), full_page=True)
 
-    # ---- Enquiry form: validation then success ----
+    # ---- Quick enquiry ----
     page.goto(BASE + "/start-a-project", wait_until="networkidle")
+    page.get_by_role("button", name="Send request").click()
+    page.wait_for_selector("[id='q-error-summary']", timeout=10000)
+    check("quick form shows focused error summary", page.evaluate("document.activeElement.getAttribute('aria-labelledby')") == "q-error-summary")
+    page.fill("#q-name", "Quick Tester"); page.fill("#q-contact", "024 123 4567"); page.select_option("#q-projectType", "Website"); page.fill("#q-description", "A small website for my shop.")
+    page.get_by_role("button", name="Send request").click()
+    page.wait_for_selector("text=Request received", timeout=15000)
+    check("quick enquiry accepts a phone number and returns a reference", re.match(r"TVGH-\d{8}-[0-9A-F]{6}", page.locator("strong.font-mono").inner_text()) is not None)
+
+    # ---- Search ----
+    page.goto(BASE + "/search?q=WhatsApp", wait_until="networkidle")
+    check("search results heading receives focus", page.evaluate("document.activeElement.id") == "results-summary")
+    check("search finds Chat Media Access", page.get_by_role("link", name="Chat Media Access").count() >= 1)
+    page.goto(BASE + "/search?q=qqqzzz", wait_until="networkidle")
+    check("empty search offers suggestions", "Check the spelling" in page.content())
+    check("confidential or draft projects never appear in search", "kasa-browser" not in page.content())
+
+    # ---- Detailed enquiry form: validation then success ----
+    page.goto(BASE + "/start-a-project/detailed", wait_until="networkidle")
     page.get_by_role("button", name="Send project request").click()
     page.wait_for_selector("#error-summary, [id$='error-summary']", timeout=10000)
     focused = page.evaluate("document.activeElement.getAttribute('aria-labelledby') || ''")
@@ -126,7 +152,8 @@ with sync_playwright() as p:
     check("success heading receives focus", page.evaluate("document.activeElement.tagName") == "H2")
 
     # Malicious upload is rejected
-    page.goto(BASE + "/start-a-project", wait_until="networkidle")
+    page.goto(BASE + "/start-a-project/detailed", wait_until="networkidle")
+    if page.get_by_role("button", name="Start again").count(): page.get_by_role("button", name="Start again").click()
     page.select_option("#projectType", "Consultation"); page.fill("#functionality", "x"); page.fill("#name", "x"); page.fill("#email", "x@test.local"); page.check("#consent")
     page.locator("#documents").set_input_files([{"name": "invoice.pdf", "mimeType": "application/pdf", "buffer": b"MZ\x90\x00 fake exe"}])
     page.get_by_role("button", name="Send project request").click()
@@ -160,16 +187,13 @@ with sync_playwright() as p:
     ap.goto(BASE + "/admin", wait_until="networkidle"); ap.screenshot(path=str(OUT / "admin-dashboard.png"), full_page=True)
 
     # Staff can preview a draft client project
-    ap.goto(BASE + "/projects/go-drops-logistics")
-    check("staff can preview unpublished client project", "Preview: not published" in ap.content())
-
-    # Publishing a client project without approval is refused
+    # Publishing a confidential project is refused
     ap.goto(BASE + "/admin/r/projects")
     ap.get_by_role("link", name="Go Drops Logistics").click()
-    ap.wait_for_selector("#f-published")
-    ap.check("#f-published"); ap.get_by_role("button", name="Save changes").click()
-    ap.wait_for_selector("text=only after the client has approved")
-    check("client project cannot be published without approval", True)
+    ap.wait_for_selector("#f-confidential")
+    ap.check("#f-confidential"); ap.get_by_role("button", name="Save changes").click()
+    ap.wait_for_selector("text=confidential project cannot be published")
+    check("confidential project cannot be published", True)
 
     # Edit, revision, restore
     ap.reload(); ap.fill("#f-tagline", "") if ap.locator("#f-tagline").count() else None
@@ -195,6 +219,31 @@ with sync_playwright() as p:
     ap.get_by_role("button", name="Save enquiry").click(); ap.wait_for_selector("text=Enquiry updated")
     check("staff links enquiry to client", True)
     att = ap.locator("a[href^='/api/admin/attachment/']").first.get_attribute("href")
+    ap.fill("#inv-f-title", "Milestone 1: design"); ap.fill("#inv-f-amount", "1500")
+    ap.get_by_role("button", name="Create invoice").click(); ap.wait_for_selector("text=created. The client can see it")
+    ap.fill("#pay-f-amount", "500"); ap.fill("#pay-f-paidAt", "2026-12-18")
+    ap.get_by_role("button", name="Record payment").click(); ap.wait_for_selector("text=Payment recorded")
+    check("staff can invoice and record a payment", True)
+    ap.locator("#doc-f-files").set_input_files([{"name": "contract.pdf", "mimeType": "application/pdf", "buffer": b"%PDF-1.4 contract"}])
+    ap.get_by_role("button", name="Share with client").click(); ap.wait_for_selector("text=shared with the client")
+    doc = ap.locator("a[href^='/api/portal/document/']").first.get_attribute("href")
+
+    # Media library refuses SVG (can carry script) and accepts PNG with a description
+    ap.goto(BASE + "/admin/media")
+    ap.locator("#f-file").set_input_files([{"name": "logo.svg", "mimeType": "image/svg+xml", "buffer": b"<svg onload='alert(1)'/>"}])
+    ap.fill("#f-alt", "Test"); ap.get_by_role("button", name="Upload").click()
+    ap.wait_for_selector("text=Use a PNG, JPEG or WebP image")
+    check("media library refuses SVG uploads", True)
+    import struct as _s, zlib as _z
+    def png():
+        raw = b"\x00\xff\x00\x00"
+        chunk = lambda t, d: _s.pack(">I", len(d)) + t + d + _s.pack(">I", _z.crc32(t + d) & 0xffffffff)
+        return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", _s.pack(">IIBBBBB", 1, 1, 8, 2, 0, 0, 0)) + chunk(b"IDAT", _z.compress(raw)) + chunk(b"IEND", b"")
+    ap.locator("#f-file").set_input_files([{"name": "dot.png", "mimeType": "image/png", "buffer": png()}])
+    ap.fill("#f-alt", "A single red dot used for testing"); ap.get_by_role("button", name="Upload").click()
+    ap.wait_for_selector("text=Its address is /media/")
+    media_url = re.search(r"/media/[A-Za-z0-9_-]+\.png", ap.content()).group(0)
+    check("uploaded image is served publicly with a safe policy", "sandbox" in browser.new_context().request.get(BASE + media_url).headers.get("content-security-policy", ""))
 
     # ---- Client portal isolation ----
     def portal(email, pw):
@@ -205,6 +254,15 @@ with sync_playwright() as p:
     ca, cpa = portal("client-a@test.local", "client-a-password-1")
     check("client A sees own project", ref in cpa.content())
     cpa.goto(BASE + f"/portal/{ref}"); check("client A sees milestones", "Build" in cpa.content())
+    check("client A sees invoice and outstanding balance", "Milestone 1: design" in cpa.content() and "GHS 1,000.00" in cpa.content())
+    check("client A can download a shared document", cpa.request.get(BASE + doc).status == 200)
+    cpa.fill("#msg-f-body", "Thank you, the design looks good."); cpa.get_by_role("button", name="Send message").click()
+    cpa.wait_for_selector("text=Message sent.")
+    check("client A can send a project message", True)
+    cpa.goto(BASE + "/portal/support/new"); cpa.fill("#f-subject", "Button not working"); cpa.fill("#f-body", "The pay button does nothing.")
+    cpa.get_by_role("button", name="Send request").click(); cpa.wait_for_url("**/portal/support/TKT-*")
+    ticket_url = cpa.url
+    check("client A can open a support request", True)
     axe(cpa, "portal project")
     cb, cpb = portal("client-b@test.local", "client-b-password-1")
     check("client B does not see A's project in list", ref not in cpb.content())
@@ -212,6 +270,8 @@ with sync_playwright() as p:
     check("client B gets 404 for A's reference", resp.status == 404)
     cpb.goto(BASE + "/admin"); check("client cannot open dashboard", "/admin" not in cpb.url or "login" in cpb.url or "mfa" in cpb.url)
     r = cpb.request.get(BASE + att); check("client cannot download enquiry attachments", r.status == 404)
+    check("client B cannot download client A's documents", cpb.request.get(BASE + doc).status == 404)
+    check("client B cannot open client A's support request", cpb.goto(ticket_url).status == 404)
     r = cpb.request.get(BASE + "/api/admin/export?what=content"); check("client cannot export content", r.status == 404)
     anon = browser.new_context().request
     check("anonymous attachment request denied", anon.get(BASE + att).status == 404)
@@ -239,7 +299,9 @@ with sync_playwright() as p:
         page.goto(BASE + path); titles.add(page.title())
     check("unique page titles", len(titles) == len(PUBLIC) - 1, f"{len(titles)} unique of {len(PUBLIC)-1}")
     sm = anon.get(BASE + "/sitemap.xml").text()
-    check("sitemap lists published pages only", "/projects/kasa-screen-reader" in sm and "go-drops" not in sm and "kasa-browser" not in sm)
+    check("sitemap lists published pages only", "/projects/kasa-screen-reader" in sm and "kasa-browser" not in sm)
+    check("staging pages carry noindex", "noindex" in anon.get(BASE + "/").headers.get("x-robots-tag", ""))
+    check("social image renders", anon.get(BASE + "/og?title=Kasa").headers.get("content-type", "").startswith("image/png"))
 
     browser.close()
 

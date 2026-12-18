@@ -25,6 +25,11 @@ export function middleware(request: NextRequest) {
 
   const response = NextResponse.next({ request: { headers: requestHeaders } });
   response.headers.set("Content-Security-Policy", csp);
+  // Staging and preview addresses must never be indexed.
+  const host = request.headers.get("host") ?? "";
+  if (!/^(www\.)?techvisiongh\.com$/.test(host) && process.env.ALLOW_INDEXING !== "true") {
+    response.headers.set("X-Robots-Tag", "noindex, nofollow");
+  }
   if (request.nextUrl.pathname.startsWith("/admin") || request.nextUrl.pathname.startsWith("/portal")) {
     response.headers.set("X-Robots-Tag", "noindex, nofollow");
     response.headers.set("Cache-Control", "no-store");
@@ -33,5 +38,5 @@ export function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: [{ source: "/((?!_next/static|_next/image|favicon.ico|fonts|brand).*)" }],
+  matcher: [{ source: "/((?!_next/static|_next/image|favicon.ico|fonts|media/).*)" }],
 };

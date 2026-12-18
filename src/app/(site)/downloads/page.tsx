@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { db } from "@/lib/db";
 import { pageMetadata } from "@/lib/seo";
-import { formatDate } from "@/lib/content";
+import { formatBytes, formatDate } from "@/lib/content";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { PageIntro } from "@/components/Section";
 
@@ -25,8 +25,9 @@ export default async function DownloadsPage() {
           Versions and dates come from our published releases. Files are hosted on GitHub Releases, where you can check each release yourself.
         </PageIntro>
       </div>
-      <table className="table mt-16">
-        <caption className="sr-only">Available software</caption>
+      <div className="scroll-region mt-12" role="region" aria-labelledby="dl-cap" tabIndex={0}>
+      <table className="table">
+        <caption id="dl-cap" className="sr-only">Available software</caption>
         <thead>
           <tr><th scope="col">Software</th><th scope="col">Platform</th><th scope="col">Latest version</th><th scope="col">Stage</th></tr>
         </thead>
@@ -40,13 +41,14 @@ export default async function DownloadsPage() {
                   <p className="mt-1 max-w-xl font-normal text-muted">{p.summary}</p>
                 </th>
                 <td>{p.platform}</td>
-                <td>{r ? <>{r.version}<br /><span className="text-sm text-muted">{formatDate(r.publishedAt)}</span></> : <span className="text-muted">Included with Kasa</span>}</td>
+                <td>{p.distribution === "included" ? <span className="text-muted">Included with Kasa Screen Reader</span> : r ? <>{r.version}<br /><span className="text-sm text-muted">{formatDate(r.publishedAt)}{r.assetSize ? ` · ${formatBytes(r.assetSize)}` : ""}</span></> : <span className="text-muted">No release yet</span>}</td>
                 <td><span className="tag">{p.stage}</span></td>
               </tr>
             );
           })}
         </tbody>
       </table>
+      </div>
     </div>
   );
 }

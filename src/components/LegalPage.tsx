@@ -7,7 +7,7 @@ export async function LegalPage({ k }: { k: LegalKey }) {
   return (
     <article className="shell py-14">
       <Breadcrumbs items={[{ name: LEGAL_TITLES[k], path: `/${k}` }]} />
-      <h1 className="mt-10 text-5xl md:text-6xl">{LEGAL_TITLES[k]}</h1>
+      <h1 className="mt-10 text-4xl md:text-5xl">{LEGAL_TITLES[k]}</h1>
       {updatedAt && <p className="mt-4 text-muted">Last updated {formatDate(updatedAt)}</p>}
       <div className="prose-tv mt-10 text-lg" dangerouslySetInnerHTML={{ __html: renderMarkdown(body) }} />
     </article>

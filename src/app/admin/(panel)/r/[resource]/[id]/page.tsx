@@ -30,7 +30,7 @@ export default async function ResourceEdit({ params, searchParams }: Props) {
 
   const defaults: Record<string, unknown> = {
     published: false, permanent: true, ownership: "OWNED", status: res.model === "article" ? "DRAFT" : "IN_DEVELOPMENT", category: "WEBSITE",
-    channel: "STABLE", type: "ARTICLE", country: "Ghana", author: "Tech Vision GH", researchStage: "",
+    channel: "STABLE", type: "ARTICLE", country: "Ghana", author: "Tech Vision GH", researchStage: "", distribution: "standalone", directory: "",
   };
   const initial = Object.fromEntries(res.fields.map((f) => [f.name, toInput(f, record ? record[f.name] : defaults[f.name])]));
 

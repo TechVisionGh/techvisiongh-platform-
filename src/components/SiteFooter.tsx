@@ -6,7 +6,7 @@ export async function SiteFooter() {
   const s = await getSettings();
   const year = new Date().getFullYear();
   return (
-    <footer className="mt-24 bg-navy text-[#eef0f5]" data-theme="dark">
+    <footer className="mt-16 bg-navy text-[#eef0f5]" data-theme="dark">
       <div className="shell grid gap-12 py-16 md:grid-cols-12">
         <div className="md:col-span-5">
           <p className="font-display text-3xl leading-tight">{BRAND.tagline}</p>
@@ -22,6 +22,9 @@ export async function SiteFooter() {
               <li><Link href="/ecosystem">Ecosystem</Link></li>
               <li><Link href="/projects">Projects</Link></li>
               <li><Link href="/services">Services</Link></li>
+              <li><Link href="/apps">Product directory</Link></li>
+              <li><Link href="/instalments">Instalment plans</Link></li>
+              <li><Link href="/search">Search</Link></li>
               <li><Link href="/contact">Contact</Link></li>
             </ul>
           </div>

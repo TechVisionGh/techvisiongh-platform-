@@ -9,7 +9,7 @@ import { JsonLd } from "@/components/JsonLd";
 export async function generateMetadata() {
   const s = await getSettings();
   return pageMetadata({
-    title: `${s.founder.name} (${s.founder.alias}), founder of Tech Vision GH`,
+    title: `${s.founder.name}, founder of Tech Vision GH`,
     description: `${s.founder.name}, also known as ${s.founder.alias}, founded Tech Vision GH. Software developer, accessibility innovator, entrepreneur, educator and keyboardist in Ghana.`,
     path: "/about/founder",
     type: "website",
@@ -19,7 +19,7 @@ export async function generateMetadata() {
 export default async function FounderPage() {
   const s = await getSettings();
   const f = s.founder;
-  const projects = await db.project.findMany({ where: { published: true, ownership: "OWNED" }, orderBy: { sortOrder: "asc" }, select: { slug: true, name: true, summary: true } });
+  const projects = await db.project.findMany({ where: { published: true, confidential: false, ownership: "OWNED" }, orderBy: { sortOrder: "asc" }, select: { slug: true, name: true, summary: true } });
   const research = await db.article.findMany({ where: { status: "PUBLISHED", type: "RESEARCH" }, select: { slug: true, title: true }, take: 6 });
 
   return (
@@ -28,15 +28,15 @@ export default async function FounderPage() {
       <header className="mt-10 grid gap-12 md:grid-cols-12 md:items-end">
         <div className="md:col-span-7">
           <p className="eyebrow">Founder profile</p>
-          <h1 className="mt-5 text-5xl md:text-7xl">{f.name}</h1>
-          <p className="mt-3 font-mono text-muted">Also known as {f.alias}</p>
+          <h1 className="mt-5 text-4xl md:text-5xl">{f.name}</h1>
+          <p className="mt-3 text-lg text-muted">Known as {[f.knownAs, f.alias].filter(Boolean).join(" and ")}</p>
           <p className="mt-8 text-xl md:text-2xl">{f.shortBio}</p>
         </div>
         <div className="md:col-span-4 md:col-start-9">
           {f.portraitUrl ? (
             <img src={f.portraitUrl} alt={f.portraitAlt} className="aspect-[4/5] w-full object-cover" />
           ) : (
-            <div className="blueprint flex aspect-[4/5] items-end bg-surface p-6" aria-hidden="true"><span className="font-display text-8xl">BO</span></div>
+            <div className="blueprint flex aspect-[4/5] items-end bg-surface p-6" aria-hidden="true"><span className="font-display text-8xl">OVB</span></div>
           )}
         </div>
       </header>
@@ -83,7 +83,8 @@ export default async function FounderPage() {
 
           {f.milestones.length > 0 && (
             <section aria-labelledby="milestones" className="mt-16">
-              <h2 id="milestones" className="text-3xl">Milestones</h2>
+              <h2 id="milestones" className="text-3xl">Professional journey</h2>
+              <p className="mt-2 text-muted">Only dates that can be checked against published records are listed.</p>
               <ol className="mt-6 space-y-3 border-l-2 border-accent pl-6">
                 {f.milestones.map((m) => <li key={m}>{m}</li>)}
               </ol>
@@ -118,7 +119,7 @@ export default async function FounderPage() {
       </div>
 
       {f.show.spirituality && f.publications && (
-        <section aria-labelledby="ancient" className="mt-24 border-t-4 border-double border-line pt-12">
+        <section aria-labelledby="ancient" className="mt-16 border-t-4 border-double border-line pt-12">
           <p className="eyebrow">Separate from Tech Vision GH's services</p>
           <h2 id="ancient" className="mt-4 text-3xl">{f.alias}: inspirational writing and personal development</h2>
           <div className="prose-tv mt-6" dangerouslySetInnerHTML={{ __html: renderMarkdown(f.publications) }} />
@@ -127,7 +128,7 @@ export default async function FounderPage() {
 
       <JsonLd data={{
         "@context": "https://schema.org", "@type": "Person", "@id": `${SITE_URL}/about/founder#person`,
-        name: f.name, alternateName: f.alias, jobTitle: "Founder",
+        name: f.name, alternateName: [f.knownAs, f.alias].filter(Boolean), jobTitle: "Founder",
         worksFor: { "@id": `${SITE_URL}/#organization` }, url: `${SITE_URL}/about/founder`,
         knowsAbout: ["Software development", "Accessibility", "Assistive technology", "Screen readers", "Digital entrepreneurship", "Music"],
         ...(f.portraitUrl ? { image: f.portraitUrl.startsWith("http") ? f.portraitUrl : `${SITE_URL}${f.portraitUrl}` } : {}),

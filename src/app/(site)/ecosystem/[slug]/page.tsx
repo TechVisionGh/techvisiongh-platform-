@@ -6,11 +6,13 @@ import { pageMetadata } from "@/lib/seo";
 import { capabilities, capabilityStateLabel, ownershipLabel } from "@/lib/content";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { StatusTag } from "@/components/Status";
+import { Gallery } from "@/components/Gallery";
+import { gallery } from "@/lib/content";
 
 type Props = { params: Promise<{ slug: string }> };
 
 async function load(slug: string) {
-  const b = await db.business.findUnique({ where: { slug }, include: { projects: { where: { published: true }, orderBy: { sortOrder: "asc" } } } });
+  const b = await db.business.findUnique({ where: { slug }, include: { projects: { where: { published: true, confidential: false }, orderBy: { sortOrder: "asc" } } } });
   if (!b || (!b.published && !(await canPreview()))) return null;
   return b;
 }
@@ -33,8 +35,9 @@ export default async function BusinessPage({ params }: Props) {
       <Breadcrumbs items={[{ name: "Our Ecosystem", path: "/ecosystem" }, { name: b.name, path: `/ecosystem/${b.slug}` }]} />
       <header className="mt-10 grid gap-10 border-b border-ink pb-14 md:grid-cols-12">
         <div className="md:col-span-8">
+          {b.logoUrl && <img src={b.logoUrl} alt={b.logoAlt} width={64} height={64} className="mb-4 h-16 w-auto rounded-xl bg-[#0a1630] p-1" />}
           <p className="eyebrow">{b.category}</p>
-          <h1 className="mt-5 text-5xl md:text-7xl">{b.name}</h1>
+          <h1 className="mt-5 text-4xl md:text-5xl">{b.name}</h1>
           <p className="mt-6 text-2xl text-muted">{b.tagline}</p>
         </div>
         <dl className="grid content-end gap-4 md:col-span-4">
@@ -48,7 +51,13 @@ export default async function BusinessPage({ params }: Props) {
       <div className="mt-14 grid gap-14 lg:grid-cols-12">
         <div className="lg:col-span-7">
           <p className="text-xl leading-relaxed">{b.description}</p>
-          {b.websiteUrl && <a href={b.websiteUrl} rel="noopener" className="btn btn-primary mt-8">Go to {b.name}</a>}
+          <div className="mt-8 flex flex-wrap gap-3">
+            {b.websiteUrl && <a href={b.websiteUrl} rel="noopener" className="btn btn-primary">Go to {b.name}</a>}
+            {b.appUrl && <a href={b.appUrl} rel="noopener" className="btn btn-ghost">Get the {b.name} app</a>}
+            {b.supportUrl && <a href={b.supportUrl} rel="noopener" className="btn-quiet">Support</a>}
+          </div>
+          {b.appSummary && <p className="mt-3 text-muted">{b.appSummary}</p>}
+          {gallery(b.gallery).length > 0 && <div className="mt-10 max-w-5xl"><Gallery shots={gallery(b.gallery)} label={`${b.name} screenshots`} /></div>}
         </div>
         <section aria-labelledby="caps" className="lg:col-span-5">
           <h2 id="caps" className="text-3xl">Capabilities</h2>

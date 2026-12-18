@@ -31,7 +31,7 @@ export default async function ServicePage({ params }: Props) {
       <Breadcrumbs items={[{ name: "Services", path: "/services" }, { name: s.name, path: `/services/${s.slug}` }]} />
       <header className="mt-10 max-w-4xl">
         <p className="eyebrow">Service</p>
-        <h1 className="mt-5 text-5xl md:text-7xl">{s.name}</h1>
+        <h1 className="mt-5 text-4xl md:text-5xl">{s.name}</h1>
         <p className="mt-6 text-2xl text-muted">{s.summary}</p>
       </header>
 
@@ -64,7 +64,7 @@ export default async function ServicePage({ params }: Props) {
           <div className="border border-ink p-7">
             <h2 id="consult" className="text-2xl">Consultation and payment</h2>
             <p className="mt-3">{s.paymentOptions}</p>
-            <Link href={`/start-a-project?type=${encodeURIComponent(s.name)}`} className="btn btn-primary mt-6 w-full">Request a quotation</Link>
+            <Link href={`/start-a-project/detailed?type=${encodeURIComponent(s.name)}`} className="btn btn-primary mt-6 w-full">Request a quotation</Link>
             <Link href="/contact" className="btn btn-ghost mt-3 w-full">Ask a question first</Link>
           </div>
           <h2 className="mt-10 font-sans text-lg font-semibold">Other services</h2>

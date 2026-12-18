@@ -45,6 +45,11 @@ export function EnquiryEditor({ action, initial, currencies }: {
         <textarea id="f-clientMessage" name="clientMessage" rows={4} defaultValue={initial.clientMessage} className="input" />
       </div>
       <div className="field">
+        <label htmlFor="f-deliveryInfo">Delivery information shown to the client</label>
+        <span id="h-di" className="hint">Links, handover notes and access instructions. Never put passwords here.</span>
+        <textarea id="f-deliveryInfo" name="deliveryInfo" rows={4} defaultValue={initial.deliveryInfo} className="input" aria-describedby="h-di" />
+      </div>
+      <div className="field">
         <label htmlFor="f-clientEmail">Client portal account email</label>
         <span id="h-ce" className="hint">Links this enquiry to a client account so they can follow it in the portal. Leave empty for none.</span>
         <input id="f-clientEmail" name="clientEmail" type="email" defaultValue={initial.clientEmail} className="input" aria-describedby={`h-ce${err("clientEmail") ? " e-ce" : ""}`} aria-invalid={err("clientEmail") ? true : undefined} />

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useActionState } from "react";
 import { submitEnquiry, type FormState } from "@/app/actions/public";
 import { FormStatus, Honeypot, SelectField, SuccessPanel, TextField } from "./Field";
+import { DraftSaver } from "./DraftSaver";
 
 const LABELS: Record<string, string> = {
   projectType: "Type of project", businessName: "Business or organisation", industry: "Industry", functionality: "What it needs to do",
@@ -34,7 +35,8 @@ export function EnquiryForm({ currencies, initialType = "" }: { currencies: stri
   }
 
   return (
-    <form action={action} noValidate className="relative">
+    <form id="detailed-enquiry" action={action} noValidate className="relative">
+      <DraftSaver formId="detailed-enquiry" storageKey="tvgh-enquiry-draft" />
       <FormStatus state={state} labels={LABELS} />
       <fieldset className="grid gap-6 border-t border-line pt-6 md:grid-cols-2">
         <legend className="mb-4 font-display text-2xl">1. The project</legend>

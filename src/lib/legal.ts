@@ -1,6 +1,6 @@
 import { db } from "./db";
 
-export type LegalKey = "privacy" | "terms" | "accessibility-statement" | "security" | "support-policy";
+export type LegalKey = "privacy" | "terms" | "accessibility-statement" | "security" | "support-policy" | "instalments";
 
 export const LEGAL_TITLES: Record<LegalKey, string> = {
   privacy: "Privacy policy",
@@ -8,11 +8,13 @@ export const LEGAL_TITLES: Record<LegalKey, string> = {
   "accessibility-statement": "Accessibility statement",
   security: "Responsible vulnerability disclosure",
   "support-policy": "Service and support policy",
+  instalments: "Instalment development plans",
 };
 
 // Starting texts. Administrators edit them in Dashboard > Settings > Policies.
 // Have a qualified adviser review them before relying on them.
 export const LEGAL_DEFAULTS: Record<LegalKey, string> = {
+  instalments: "",
   privacy: `Tech Vision GH Digital Solution ("we") runs this website. This policy explains what we collect and why, in line with Ghana's Data Protection Act, 2012 (Act 843).
 
 ## What we collect
@@ -96,6 +98,28 @@ Each client agreement states the support period, response times and what is incl
 - Urgent problems that stop a live service are acknowledged within one working day.
 - Changes and new features after handover are quoted separately or covered by a maintenance plan.`,
 };
+
+LEGAL_DEFAULTS.instalments = `Many clients pay for software in parts rather than all at once. This page explains how that works. The amounts, number of payments and dates for your project are set in your written quotation; nothing on this page is a price.
+
+## How it works
+
+1. **Discovery.** We talk about what you need, then send a written scope.
+2. **Written quotation.** It lists the total price, the milestones, what each payment covers and when it is due.
+3. **Agreement.** Work starts when you accept the quotation in writing and make the first agreed payment.
+4. **Milestones.** Each stage ends with something you can see and test, such as a design, a working preview or a finished feature. The next payment falls due when a milestone is delivered.
+5. **Handover.** When the final payment is received, we hand over the finished software, documentation and any agreed access.
+
+## Following your plan
+
+Clients with an account can see their milestones, invoices, payments and outstanding balance in the [client portal](/portal).
+
+## Maintenance
+
+After handover, ongoing maintenance can be added as a separate agreement. Its scope and price are set out in writing.
+
+## Questions
+
+[Start a project](/start-a-project) or contact us to discuss a payment plan that suits your budget.`;
 
 export async function getLegal(key: LegalKey) {
   try {

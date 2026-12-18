@@ -1,4 +1,4 @@
-import { categoryLabel, ownershipLabel, stageLabel, statusLabel } from "../content";
+import { categoryLabel, DIRECTORY, ownershipLabel, stageLabel, statusLabel } from "../content";
 
 export type FieldType =
   | "text" | "textarea" | "markdown" | "url" | "select" | "checkbox" | "date" | "datetime" | "number"
@@ -17,7 +17,7 @@ export type FieldDef = {
 
 export type ResourceDef = {
   key: string;
-  model: "business" | "project" | "service" | "product" | "release" | "article" | "testimonial" | "redirect";
+  model: "business" | "project" | "service" | "product" | "release" | "article" | "testimonial" | "redirect" | "lesson";
   label: string;
   singular: string;
   titleField: string;
@@ -28,6 +28,8 @@ export type ResourceDef = {
 };
 
 const opts = (rec: Record<string, string>) => Object.entries(rec).map(([value, label]) => ({ value, label }));
+const DIR_OPTIONS = [{ value: "", label: "Not listed in the product directory" }, ...DIRECTORY.map((d) => ({ value: d.key, label: d.label }))];
+const GALLERY_HINT = "One screenshot per line: image address | text description | caption (optional). Upload images in Media library. Never include customer data.";
 const SEO: FieldDef[] = [
   { name: "seoTitle", label: "Search title", type: "text", max: 70, group: "Search and sharing", hint: "Up to about 60 characters. Leave empty to use the name." },
   { name: "seoDescription", label: "Search description", type: "textarea", max: 320, group: "Search and sharing", hint: "One or two sentences, about 150 characters." },
@@ -51,6 +53,11 @@ export const RESOURCES: ResourceDef[] = [
       { name: "logoUrl", label: "Logo image address", type: "url" },
       { name: "logoAlt", label: "Logo text alternative", type: "text" },
       { name: "capabilities", label: "Capabilities", type: "capabilities", hint: "One per line: capability | live, in-development or planned" },
+      { name: "gallery", label: "Screenshots", type: "gallery", hint: GALLERY_HINT },
+      { name: "directory", label: "Product directory category", type: "select", options: DIR_OPTIONS },
+      { name: "appUrl", label: "Official app download page", type: "url", hint: "Only an official page or verified store listing." },
+      { name: "appSummary", label: "App details", type: "text", hint: "For example: Android app 2.2.0 (5.9 MB, Android 9 or newer)." },
+      { name: "supportUrl", label: "Support link", type: "url" },
       { name: "sortOrder", label: "Order", type: "number" },
       { name: "published", label: "Published", type: "checkbox" },
       ...SEO,
@@ -59,7 +66,7 @@ export const RESOURCES: ResourceDef[] = [
   {
     key: "projects", model: "project", label: "Projects and case studies", singular: "project", titleField: "name",
     publicPath: (r) => `/projects/${r.slug}`,
-    listColumns: [{ name: "name", label: "Name" }, { name: "ownership", label: "Type" }, { name: "status", label: "Status" }, { name: "published", label: "Published" }],
+    listColumns: [{ name: "name", label: "Name" }, { name: "ownership", label: "Type" }, { name: "status", label: "Status" }, { name: "published", label: "Published" }, { name: "confidential", label: "Confidential" }],
     fields: [
       { name: "name", label: "Project name", type: "text", required: true, group: "Basics" },
       { name: "slug", label: "Web address name (slug)", type: "text", required: true, group: "Basics" },
@@ -67,6 +74,10 @@ export const RESOURCES: ResourceDef[] = [
       { name: "ownership", label: "Ownership", type: "select", options: opts(ownershipLabel), group: "Basics", hint: "Client projects are owned by the client, even though we built them." },
       { name: "clientName", label: "Client or product owner", type: "text", group: "Basics" },
       { name: "clientApproved", label: "Client has approved publication", type: "checkbox", group: "Basics", hint: "Required before a client project can be published." },
+      { name: "confidential", label: "Confidential: keep this project internal", type: "checkbox", group: "Basics", hint: "Confidential projects can never be published and are hidden from the public site and search." },
+      { name: "logoUrl", label: "Client-approved logo address", type: "url", group: "Basics" },
+      { name: "logoAlt", label: "Logo text alternative", type: "text", group: "Basics" },
+      { name: "directory", label: "Product directory category", type: "select", options: DIR_OPTIONS, group: "Basics" },
       { name: "businessId", label: "Part of ecosystem business", type: "business", group: "Basics" },
       { name: "industry", label: "Industry", type: "text", group: "Basics" },
       { name: "country", label: "Country", type: "text", group: "Basics" },
@@ -77,8 +88,10 @@ export const RESOURCES: ResourceDef[] = [
       { name: "features", label: "Key features", type: "lines", hint: "One per line.", group: "Basics" },
       { name: "problem", label: "Business or user problem", type: "markdown", group: "Case study" },
       { name: "objectives", label: "Objectives", type: "markdown", group: "Case study" },
+      { name: "requirements", label: "Project requirements", type: "markdown", group: "Case study" },
       { name: "approach", label: "Development approach", type: "markdown", group: "Case study" },
       { name: "architecture", label: "System architecture overview", type: "markdown", group: "Case study", hint: "No credentials, internal hostnames or exploitable details." },
+      { name: "decisions", label: "Key technical decisions", type: "markdown", group: "Case study" },
       { name: "experience", label: "User experience", type: "markdown", group: "Case study" },
       { name: "accessibility", label: "Accessibility implementation", type: "markdown", group: "Case study" },
       { name: "challenges", label: "Technical challenges", type: "markdown", group: "Case study" },
@@ -90,7 +103,8 @@ export const RESOURCES: ResourceDef[] = [
       { name: "videoUrl", label: "Demonstration video (YouTube)", type: "url", group: "Links and media" },
       { name: "coverImage", label: "Cover image address", type: "url", group: "Links and media" },
       { name: "coverAlt", label: "Cover image text alternative", type: "text", group: "Links and media" },
-      { name: "gallery", label: "Screenshots", type: "gallery", group: "Links and media", hint: "One per line: image address | text alternative" },
+      { name: "gallery", label: "Screenshots", type: "gallery", group: "Links and media", hint: GALLERY_HINT },
+      { name: "relatedServices", label: "Related services", type: "lines", group: "Links and media", hint: "Service web address names (slugs), one per line, for example ecommerce-development." },
       { name: "needsReview", label: "Notes for administrators", type: "textarea", group: "Publishing" },
       { name: "featured", label: "Feature on the home page", type: "checkbox", group: "Publishing" },
       { name: "sortOrder", label: "Order", type: "number", group: "Publishing" },
@@ -127,6 +141,17 @@ export const RESOURCES: ResourceDef[] = [
       { name: "platform", label: "Platform", type: "text" },
       { name: "stage", label: "Stage", type: "text", hint: "Stable, Beta, Prototype…" },
       { name: "githubRepo", label: "Public GitHub repository", type: "text", hint: "owner/name. Releases are synchronised from here. Never a private repository." },
+      { name: "autoPublish", label: "Publish synchronised releases automatically", type: "checkbox", hint: "Only normal (not pre-release) GitHub releases with an installer that has a SHA-256 checksum are published automatically. Others wait for approval." },
+      { name: "distribution", label: "How it is distributed", type: "select", options: [{ value: "standalone", label: "Separate download" }, { value: "included", label: "Included in another product" }] },
+      { name: "includedIn", label: "Included in (product slug)", type: "text", hint: "For example kasa-screen-reader." },
+      { name: "logoUrl", label: "Logo address", type: "url" },
+      { name: "logoAlt", label: "Logo text alternative", type: "text" },
+      { name: "gallery", label: "Screenshots", type: "gallery", hint: GALLERY_HINT },
+      { name: "videoUrl", label: "Demonstration video (YouTube)", type: "url" },
+      { name: "transcript", label: "Video transcript", type: "markdown" },
+      { name: "storeListingUrl", label: "Official store listing", type: "url", hint: "For example the NVDA Add-on Store. Verified listings only." },
+      { name: "storeListingLabel", label: "Store listing name", type: "text" },
+      { name: "directory", label: "Product directory category", type: "select", options: DIR_OPTIONS },
       { name: "license", label: "Licence", type: "text" },
       { name: "body", label: "Description and features", type: "markdown" },
       { name: "systemRequirements", label: "System requirements", type: "markdown" },
@@ -147,7 +172,7 @@ export const RESOURCES: ResourceDef[] = [
       { name: "productId", label: "Product", type: "product", required: true },
       { name: "version", label: "Version", type: "text", required: true },
       { name: "title", label: "Title", type: "text" },
-      { name: "channel", label: "Channel", type: "select", options: [{ value: "STABLE", label: "Stable" }, { value: "BETA", label: "Beta" }] },
+      { name: "channel", label: "Channel", type: "select", options: [{ value: "STABLE", label: "Release" }, { value: "BETA", label: "Pre-release for testers" }] },
       { name: "publishedAt", label: "Release date", type: "datetime", required: true },
       { name: "notes", label: "Release notes", type: "markdown" },
       { name: "pageUrl", label: "Release page", type: "url" },
@@ -155,6 +180,7 @@ export const RESOURCES: ResourceDef[] = [
       { name: "assetName", label: "File name", type: "text" },
       { name: "assetSize", label: "File size in bytes", type: "number" },
       { name: "sha256", label: "SHA-256 checksum", type: "text" },
+      { name: "osSupport", label: "Works on", type: "text", hint: "For example Windows 10 and 11, 64-bit." },
       { name: "approved", label: "Published (approved)", type: "checkbox" },
       { name: "withdrawn", label: "Withdrawn", type: "checkbox", hint: "Hides the release and stops downloads, but keeps the record." },
     ],
@@ -181,6 +207,22 @@ export const RESOURCES: ResourceDef[] = [
       { name: "status", label: "Status", type: "select", options: opts({ DRAFT: "Draft", SCHEDULED: "Scheduled", PUBLISHED: "Published", ARCHIVED: "Archived" }) },
       { name: "publishAt", label: "Publish date and time", type: "datetime", hint: "Needed for scheduled items." },
       ...SEO,
+    ],
+  },
+  {
+    key: "lessons", model: "lesson", label: "Course lessons", singular: "lesson", titleField: "title",
+    publicPath: (r) => `/learn/${r.courseSlug}/${r.id}`,
+    listColumns: [{ name: "title", label: "Title" }, { name: "courseSlug", label: "Course" }, { name: "position", label: "Order" }, { name: "published", label: "Published" }],
+    fields: [
+      { name: "courseSlug", label: "Course (web address name of the course)", type: "text", required: true, hint: "Create the course first under Articles, courses and research, with type Course." },
+      { name: "title", label: "Lesson title", type: "text", required: true },
+      { name: "position", label: "Order in the course", type: "number" },
+      { name: "body", label: "Lesson content", type: "markdown", required: true },
+      { name: "videoUrl", label: "Video (YouTube)", type: "url" },
+      { name: "transcript", label: "Video transcript", type: "markdown", hint: "Required for every video." },
+      { name: "fileUrl", label: "Downloadable material address", type: "url", hint: "Accessible PDF, Word or text file." },
+      { name: "fileLabel", label: "Download description", type: "text", hint: "For example: Lesson notes, accessible PDF, 120 KB." },
+      { name: "published", label: "Published", type: "checkbox" },
     ],
   },
   {

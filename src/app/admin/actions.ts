@@ -13,6 +13,9 @@ import { parseForm } from "@/lib/admin/form";
 import { syncGithubReleases } from "@/lib/github";
 import { LEGAL_TITLES, type LegalKey } from "@/lib/legal";
 import { DEFAULT_SETTINGS, getSettings, type SiteSettings } from "@/lib/site";
+import { notify } from "@/lib/mail";
+import { storeUploads } from "@/lib/uploads";
+import { removeMediaFile, storeMedia } from "@/lib/media";
 
 export type AdminState = { ok: boolean; message: string; errors?: Record<string, string>; values?: Record<string, string> };
 
@@ -202,6 +205,7 @@ export async function updateEnquiry(id: string, _: AdminState, fd: FormData): Pr
       status: status as never,
       internalNotes: String(fd.get("internalNotes") ?? "").slice(0, 10000),
       clientMessage: String(fd.get("clientMessage") ?? "").slice(0, 10000),
+      deliveryInfo: String(fd.get("deliveryInfo") ?? "").slice(0, 10000),
       quoteAmount: quote || null,
       quoteCurrency: String(fd.get("quoteCurrency") ?? "GHS").slice(0, 3),
       milestones,
@@ -294,6 +298,7 @@ export async function saveSettings(_: AdminState, fd: FormData): Promise<AdminSt
     founder: {
       ...current.founder,
       name: g("founder.name") || DEFAULT_SETTINGS.founder.name,
+      knownAs: g("founder.knownAs"),
       alias: g("founder.alias"),
       portraitUrl: g("founder.portraitUrl"),
       portraitAlt: g("founder.portraitAlt"),
@@ -358,4 +363,111 @@ export async function setupFirstAdmin(_: AdminState, fd: FormData): Promise<Admi
   const u = await db.user.create({ data: { email, name, role: "ADMIN", passwordHash: await hashPassword(password) } });
   await audit(u.id, "setup.first_admin", "user", u.id);
   redirect("/admin/login");
+}
+
+// ---------------- Client projects: invoices, payments, messages, documents ----------------
+
+function amountOk(s: string) { return /^\d+(\.\d{1,2})?$/.test(s); }
+
+export async function createInvoice(enquiryId: string, _: AdminState, fd: FormData): Promise<AdminState> {
+  const session = await requireStaff();
+  const title = String(fd.get("title") ?? "").trim().slice(0, 160);
+  const amount = String(fd.get("amount") ?? "").trim();
+  const currency = String(fd.get("currency") ?? "GHS").slice(0, 3).toUpperCase();
+  const due = String(fd.get("dueAt") ?? "");
+  const errors: Record<string, string> = {};
+  if (!title) errors.title = "Say what the invoice is for, for example Milestone 1: design.";
+  if (!amountOk(amount)) errors.amount = "Enter the amount as a number, for example 1500.";
+  if (due && Number.isNaN(Date.parse(due))) errors.dueAt = "Enter a valid date.";
+  if (Object.keys(errors).length) return { ok: false, message: "Some fields need attention.", errors };
+  const count = await db.invoice.count();
+  const number = `INV-${new Date().getUTCFullYear()}-${String(count + 1).padStart(4, "0")}`;
+  await db.invoice.create({ data: { enquiryId, number, title, amount, currency, dueAt: due ? new Date(due) : null, notes: String(fd.get("notes") ?? "").slice(0, 2000) } });
+  await audit(session.userId, "invoice.create", "enquiry", enquiryId, `${number} ${currency} ${amount}`);
+  revalidatePath(`/admin/enquiries/${enquiryId}`);
+  return { ok: true, message: `Invoice ${number} created. The client can see it in the portal.` };
+}
+
+export async function recordPayment(enquiryId: string, _: AdminState, fd: FormData): Promise<AdminState> {
+  const session = await requireStaff();
+  const invoiceId = String(fd.get("invoiceId") ?? "");
+  const amount = String(fd.get("amount") ?? "").trim();
+  const paidAt = String(fd.get("paidAt") ?? "");
+  const inv = await db.invoice.findFirst({ where: { id: invoiceId, enquiryId }, include: { payments: true } });
+  const errors: Record<string, string> = {};
+  if (!inv) errors.invoiceId = "Choose an invoice.";
+  if (!amountOk(amount)) errors.amount = "Enter the amount as a number.";
+  if (!paidAt || Number.isNaN(Date.parse(paidAt))) errors.paidAt = "Enter the date the payment was received.";
+  if (Object.keys(errors).length || !inv) return { ok: false, message: "Some fields need attention.", errors };
+  await db.payment.create({ data: { invoiceId, amount, paidAt: new Date(paidAt), method: String(fd.get("method") ?? "").slice(0, 60), reference: String(fd.get("reference") ?? "").slice(0, 120) } });
+  const paid = inv.payments.reduce((n, p) => n + Number(p.amount), 0) + Number(amount);
+  if (paid >= Number(inv.amount)) await db.invoice.update({ where: { id: inv.id }, data: { status: "paid" } });
+  await audit(session.userId, "payment.record", "invoice", inv.id, `${inv.currency} ${amount}`);
+  revalidatePath(`/admin/enquiries/${enquiryId}`);
+  return { ok: true, message: "Payment recorded." };
+}
+
+export async function staffMessage(enquiryId: string, _: AdminState, fd: FormData): Promise<AdminState> {
+  const session = await requireStaff();
+  const body = String(fd.get("body") ?? "").trim().slice(0, 5000);
+  if (!body) return { ok: false, message: "Write a message first.", errors: { body: "Write a message." } };
+  const e = await db.enquiry.findUnique({ where: { id: enquiryId }, include: { clientUser: true } });
+  if (!e) return { ok: false, message: "Enquiry not found." };
+  await db.message.create({ data: { enquiryId, fromClient: false, authorName: session.user.name, body } });
+  if (e.clientUser) await notify(`New message about your project ${e.reference}`, `${session.user.name} wrote a message. Sign in to the client portal to read it.`, e.clientUser.email);
+  await audit(session.userId, "message.send", "enquiry", enquiryId);
+  revalidatePath(`/admin/enquiries/${enquiryId}`);
+  return { ok: true, message: e.clientUser ? "Message sent. The client was notified by email." : "Message saved. Link a client account so they can read it." };
+}
+
+export async function staffUpload(enquiryId: string, _: AdminState, fd: FormData): Promise<AdminState> {
+  const session = await requireStaff();
+  const files = fd.getAll("files").filter((f): f is File => f instanceof File && f.size > 0);
+  if (!files.length) return { ok: false, message: "Choose a file.", errors: { files: "Choose a file." } };
+  const stored = await storeUploads(files);
+  if (!stored.ok) return { ok: false, message: stored.error, errors: { files: stored.error } };
+  for (const f of stored.files) await db.clientDocument.create({ data: { enquiryId, stored: f.stored, original: f.original, size: f.size, type: f.type, fromClient: false } });
+  await audit(session.userId, "document.upload", "enquiry", enquiryId);
+  revalidatePath(`/admin/enquiries/${enquiryId}`);
+  return { ok: true, message: `${stored.files.length} document(s) shared with the client.` };
+}
+
+export async function staffTicketReply(ticketId: string, _: AdminState, fd: FormData): Promise<AdminState> {
+  const session = await requireStaff();
+  const body = String(fd.get("body") ?? "").trim().slice(0, 5000);
+  const status = String(fd.get("status") ?? "");
+  const t = await db.ticket.findUnique({ where: { id: ticketId }, include: { clientUser: true } });
+  if (!t) return { ok: false, message: "Request not found." };
+  if (body) await db.message.create({ data: { ticketId, fromClient: false, authorName: session.user.name, body } });
+  if (["open", "in-progress", "resolved"].includes(status)) await db.ticket.update({ where: { id: ticketId }, data: { status } });
+  if (body) await notify(`Update on your request ${t.reference}`, "Sign in to the client portal to read the reply.", t.clientUser.email);
+  await audit(session.userId, "ticket.update", "ticket", ticketId, status);
+  revalidatePath(`/admin/tickets/${ticketId}`);
+  return { ok: true, message: "Request updated." };
+}
+
+// ---------------- Media library ----------------
+
+export async function uploadMedia(_: AdminState, fd: FormData): Promise<AdminState> {
+  const session = await requireStaff();
+  const file = fd.get("file");
+  const alt = String(fd.get("alt") ?? "").trim().slice(0, 400);
+  if (!(file instanceof File) || file.size === 0) return { ok: false, message: "Choose an image.", errors: { file: "Choose an image." } };
+  if (!alt && fd.get("decorative") !== "on") return { ok: false, message: "Describe the image, or mark it as decorative.", errors: { alt: "Describe what the image shows." } };
+  const res = await storeMedia(file);
+  if (!res.ok) return { ok: false, message: res.error, errors: { file: res.error } };
+  await db.media.create({ data: { stored: res.stored, original: file.name.slice(0, 120), alt, mime: res.mime, size: file.size, width: res.width, height: res.height } });
+  await audit(session.userId, "media.upload", "media", res.stored);
+  revalidatePath("/admin/media");
+  return { ok: true, message: `Uploaded. Its address is /media/${res.stored}` };
+}
+
+export async function deleteMedia(id: string) {
+  const session = await requireAdmin();
+  const m = await db.media.findUnique({ where: { id } });
+  if (!m) return;
+  await db.media.delete({ where: { id } });
+  await removeMediaFile(m.stored);
+  await audit(session.userId, "media.delete", "media", m.stored);
+  revalidatePath("/admin/media");
 }

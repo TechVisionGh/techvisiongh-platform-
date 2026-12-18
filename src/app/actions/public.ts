@@ -135,3 +135,34 @@ export async function subscribe(_: FormState, fd: FormData): Promise<FormState> 
   await db.subscriber.upsert({ where: { email: parsed.data }, create: { email: parsed.data }, update: {} });
   return { ok: true, message: "You are subscribed. We write only when there is a release or a new publication." };
 }
+
+/** Four-question enquiry: name, a way to reply, project type and a short description. */
+export async function submitQuickEnquiry(_: FormState, fd: FormData): Promise<FormState> {
+  const v = values(fd);
+  if (isBot(fd)) return { ok: true, message: "Thank you. Your request has been received.", reference: "—" };
+  if (!(await rateLimit("enquiry", 5, 3600))) {
+    return { ok: false, message: "Too many requests from this connection. Please try again in an hour, or contact us on WhatsApp.", values: v };
+  }
+  const schema = z.object({
+    name: required("your name", 120),
+    contact: required("a phone number or email address", 200).refine(
+      (c) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c) || /^\+?[\d\s()-]{7,20}$/.test(c),
+      "Enter an email address like name@example.com or a phone number like 024 123 4567.",
+    ),
+    projectType: required("the type of project", 120),
+    description: required("a short description", 2000),
+  });
+  const parsed = schema.safeParse(v);
+  if (!parsed.success) return { ok: false, message: "Some answers need attention.", errors: fieldErrors(parsed.error), values: v };
+  const d = parsed.data;
+  const isEmail = d.contact.includes("@");
+  const reference = makeReference();
+  await db.enquiry.create({
+    data: {
+      reference, kind: "quick", projectType: d.projectType, functionality: d.description, name: d.name,
+      email: isEmail ? d.contact.toLowerCase() : "", phone: isEmail ? "" : d.contact, attachments: [], milestones: [],
+    },
+  });
+  await notify(`New quick enquiry ${reference}`, `${d.name} (${d.contact}) asked about: ${d.projectType}\n\n${d.description}`);
+  return { ok: true, message: "Your request has been received.", reference };
+}

@@ -26,7 +26,7 @@ export function TextField({ name, label, hint, state, required, prefix = "", typ
   };
   return (
     <div className="field">
-      <label htmlFor={id}>{label}{!required && <span className="font-normal text-muted"> (optional)</span>}</label>
+      <label htmlFor={id}>{label}<span className="font-normal text-muted">{required ? " (required)" : " (optional)"}</span></label>
       {hint && <span id={`${id}-hint`} className="hint">{hint}</span>}
       {multiline ? <textarea {...props} rows={5} /> : <input {...props} type={type} inputMode={inputMode} />}
       {error && <span id={`${id}-error`} className="error-text">Error: {error}</span>}
@@ -39,7 +39,7 @@ export function SelectField({ name, label, hint, state, required, prefix = "", o
   const id = `${prefix}${name}`;
   return (
     <div className="field">
-      <label htmlFor={id}>{label}{!required && <span className="font-normal text-muted"> (optional)</span>}</label>
+      <label htmlFor={id}>{label}<span className="font-normal text-muted">{required ? " (required)" : " (optional)"}</span></label>
       {hint && <span id={`${id}-hint`} className="hint">{hint}</span>}
       <select id={id} name={name} className="input" required={required} defaultValue={state.values?.[name] ?? ""}
         aria-invalid={error ? true : undefined} aria-describedby={describedBy(id, hint, error)}>

@@ -12,7 +12,7 @@ export function toInput(def: FieldDef, value: unknown): string {
     case "capabilities":
       return Array.isArray(value) ? value.map((c: { label: string; state: string }) => `${c.label} | ${c.state}`).join("\n") : "";
     case "gallery":
-      return Array.isArray(value) ? value.map((g: { src: string; alt: string }) => `${g.src} | ${g.alt}`).join("\n") : "";
+      return Array.isArray(value) ? value.map((g: { src: string; alt: string; caption?: string }) => [g.src, g.alt, g.caption].filter((x) => x !== undefined && x !== "").join(" | ")).join("\n") : "";
     case "date":
       return value instanceof Date ? value.toISOString().slice(0, 10) : String(value).slice(0, 10);
     case "datetime":
@@ -82,14 +82,19 @@ export function parseForm(res: ResourceDef, fd: FormData): { data: Data; errors:
         });
         break;
       case "gallery":
-        data[def.name] = v.split("\n").map((l) => l.trim()).filter(Boolean).map((l) => {
-          const [src, ...alt] = l.split("|");
-          return { src: safeUrl(src.trim()), alt: alt.join("|").trim() };
-        }).filter((g) => g.src);
+        {
+          const items = v.split("\n").map((l) => l.trim()).filter(Boolean).map((l) => {
+            const [src, alt = "", caption = ""] = l.split("|").map((x) => x.trim());
+            return { src: safeUrl(src), alt, ...(caption ? { caption } : {}) };
+          });
+          if (items.some((g) => !g.src)) errors[def.name] = "Each line must start with an image address beginning with / or https://.";
+          else if (items.some((g) => !g.alt)) errors[def.name] = "Every screenshot needs a text description after the first |.";
+          data[def.name] = items.filter((g) => g.src);
+        }
         break;
       case "select":
         if (def.options && !def.options.some((o) => o.value === v)) errors[def.name] = "Choose an option from the list.";
-        else data[def.name] = v === "" ? null : v;
+        else data[def.name] = v === "" ? (def.name === "researchStage" ? null : "") : v;
         break;
       case "business":
       case "product":
@@ -109,6 +114,9 @@ export function parseForm(res: ResourceDef, fd: FormData): { data: Data; errors:
       if (!p.startsWith("/") || p.startsWith("//")) errors[k] = "Start with a single /.";
     }
   }
+  if (res.model === "project" && data.published && data.confidential) {
+    errors.published = "A confidential project cannot be published. Untick Confidential first if it may be shown.";
+  }
   if (res.model === "project" && data.published && data.ownership === "CLIENT" && !data.clientApproved) {
     errors.published = "A client project can be published only after the client has approved publication.";
   }
@@ -118,8 +126,8 @@ export function parseForm(res: ResourceDef, fd: FormData): { data: Data; errors:
   if (res.model === "article" && data.status === "SCHEDULED" && !data.publishAt) {
     errors.publishAt = "Choose when this item should be published.";
   }
-  if (res.model === "release" && data.assetUrl && !/^https:\/\/(github\.com|objects\.githubusercontent\.com)\//.test(String(data.assetUrl))) {
-    errors.assetUrl = "Download files must be hosted on github.com.";
+  if (res.model === "release" && data.assetUrl && !/^https:\/\/github\.com\/[^/]+\/[^/]+\/releases\/download\//.test(String(data.assetUrl))) {
+    errors.assetUrl = "Download files must be GitHub release files (github.com/owner/repository/releases/download/...).";
   }
   return { data, errors, values };
 }

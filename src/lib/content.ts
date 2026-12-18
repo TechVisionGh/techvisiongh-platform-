@@ -92,3 +92,14 @@ export function formatBytes(n: number | null | undefined) {
 export function slugify(s: string) {
   return s.toLowerCase().normalize("NFKD").replace(/[^\w\s-]/g, "").trim().replace(/[\s_]+/g, "-").replace(/-+/g, "-").slice(0, 80);
 }
+
+export const DIRECTORY: { key: string; label: string; blurb: string }[] = [
+  { key: "commerce", label: "Shopping and commerce", blurb: "Buy, sell and book from shops and service providers." },
+  { key: "telecom", label: "Telecommunications", blurb: "Mobile data and digital services." },
+  { key: "entertainment", label: "Entertainment and recruitment", blurb: "Find, hire and book musicians and studios." },
+  { key: "accessible", label: "Accessible computing", blurb: "Free tools for blind and low-vision computer users." },
+  { key: "education", label: "Education", blurb: "School administration and learning." },
+  { key: "business", label: "Business management", blurb: "Run sales, stock and staff." },
+  { key: "logistics", label: "Logistics", blurb: "Shipping, forwarding and delivery." },
+  { key: "operations", label: "Financial and operational management", blurb: "Payments, cash handling and accountability." },
+];

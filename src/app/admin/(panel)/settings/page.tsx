@@ -19,7 +19,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
     <div className="max-w-3xl">
       <h1 className="text-4xl">Settings and policies</h1>
       <nav aria-label="Policies" className="mt-6">
-        <h2 className="font-sans text-lg font-semibold">Edit a policy page</h2>
+        <h2 className="font-sans text-lg font-semibold">Edit a page or policy</h2>
         <ul className="mt-2 flex flex-wrap gap-x-5 gap-y-2">
           {Object.entries(LEGAL_TITLES).map(([k, t]) => <li key={k}><Link href={`/admin/settings?policy=${k}`} className="underline" aria-current={k === key ? "page" : undefined}>{t}</Link></li>)}
         </ul>
@@ -57,7 +57,8 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
           <fieldset className="mt-8 grid gap-5 border-t border-line pt-6">
             <legend className="pr-3 font-display text-2xl">Founder profile</legend>
             <Input f={{ name: "founder.name", label: "Name", defaultValue: f.name }} />
-            <Input f={{ name: "founder.alias", label: "Also known as", defaultValue: f.alias }} />
+            <Input f={{ name: "founder.knownAs", label: "Commonly known as", defaultValue: f.knownAs }} />
+            <Input f={{ name: "founder.alias", label: "Pen name", defaultValue: f.alias }} />
             <Input f={{ name: "founder.portraitUrl", label: "Portrait image address", defaultValue: f.portraitUrl }} />
             <Input f={{ name: "founder.portraitAlt", label: "Portrait text alternative", defaultValue: f.portraitAlt, hint: "Describe the photo, for example: Benjamin Ofori at a keyboard, smiling." }} />
             <TextArea f={{ name: "founder.shortBio", label: "Short biography (home page)", defaultValue: f.shortBio }} rows={3} />

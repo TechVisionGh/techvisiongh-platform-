@@ -9,7 +9,7 @@ function youtubeEmbed(url: string) {
   return m ? `https://www.youtube-nocookie.com/embed/${m[1]}` : null;
 }
 
-export function ArticleView({ a, crumbs, path, preview }: { a: Article; crumbs: { name: string; path: string }[]; path: string; preview: boolean }) {
+export function ArticleView({ a, crumbs, path, preview, lessons = [] }: { a: Article; crumbs: { name: string; path: string }[]; path: string; preview: boolean; lessons?: { id: string; title: string }[] }) {
   const date = a.publishAt ?? a.createdAt;
   const video = a.videoUrl ? youtubeEmbed(a.videoUrl) : null;
   const isCourse = a.type === "COURSE";
@@ -19,7 +19,7 @@ export function ArticleView({ a, crumbs, path, preview }: { a: Article; crumbs: 
       <Breadcrumbs items={crumbs} />
       <header className="mt-10 max-w-4xl">
         <p className="eyebrow">{a.category || a.type.toLowerCase()}</p>
-        <h1 className="mt-5 text-4xl md:text-6xl">{a.title}</h1>
+        <h1 className="mt-5 text-3xl md:text-5xl">{a.title}</h1>
         <p className="mt-6 text-xl text-muted">{a.excerpt}</p>
         <p className="mt-6 text-sm text-muted">
           {a.author} · <time dateTime={date.toISOString()}>{formatDate(date)}</time>
@@ -41,6 +41,16 @@ export function ArticleView({ a, crumbs, path, preview }: { a: Article; crumbs: 
         </section>
       )}
       <div className="prose-tv mt-12 text-lg" dangerouslySetInnerHTML={{ __html: renderMarkdown(a.body) }} />
+      {isCourse && lessons.length > 0 && (
+        <section aria-labelledby="lessons" className="mt-12 max-w-3xl">
+          <h2 id="lessons" className="text-2xl md:text-3xl">Lessons</h2>
+          <ol className="mt-4 border-t border-line">
+            {lessons.map((l, i) => (
+              <li key={l.id} className="border-b border-line py-3"><a href={`${path}/${l.id}`} className="font-semibold">{i + 1}. {l.title}</a></li>
+            ))}
+          </ol>
+        </section>
+      )}
       <JsonLd data={isCourse ? {
         "@context": "https://schema.org", "@type": "Course", name: a.title, description: a.excerpt,
         provider: { "@id": `${SITE_URL}/#organization` }, url: `${SITE_URL}${path}`,

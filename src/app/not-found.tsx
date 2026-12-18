@@ -7,9 +7,9 @@ export default function NotFound() {
     <>
       <a href="#main" className="skip-link">Skip to main content</a>
       <main id="main" className="blueprint flex min-h-screen items-center">
-        <div className="shell py-24">
+        <div className="shell py-16 md:py-20">
           <p className="eyebrow">Error 404</p>
-          <h1 className="mt-5 text-5xl md:text-7xl">This page could not be found</h1>
+          <h1 className="mt-5 text-4xl md:text-5xl">This page could not be found</h1>
           <p className="mt-6 max-w-xl text-xl text-muted">The address may be mistyped, or the page may have moved when we rebuilt this website.</p>
           <ul className="mt-10 flex flex-wrap gap-4">
             <li><Link href="/" className="btn btn-primary">Go to the home page</Link></li>

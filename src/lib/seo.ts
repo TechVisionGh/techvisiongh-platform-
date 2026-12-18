@@ -1,6 +1,11 @@
 import type { Metadata } from "next";
 import { BRAND, SITE_URL } from "./site";
 
+/** Only the real public domain may be indexed; staging addresses stay out of search engines. */
+export function isProduction() {
+  return /^https:\/\/(www\.)?techvisiongh\.com$/.test(SITE_URL) || process.env.ALLOW_INDEXING === "true";
+}
+
 type MetaInput = {
   title: string;
   description: string;
@@ -12,14 +17,16 @@ type MetaInput = {
 
 export function pageMetadata({ title, description, path, image, type = "website", noindex }: MetaInput): Metadata {
   const url = `${SITE_URL}${path}`;
-  const images = image ? [{ url: image.startsWith("http") ? image : `${SITE_URL}${image}` }] : [{ url: `${SITE_URL}/og-default.png` }];
+  const fallback = `/og?title=${encodeURIComponent(title.replace(/ \| Tech Vision GH$/, ""))}`;
+  const src = image || fallback;
+  const images = [{ url: src.startsWith("http") ? src : `${SITE_URL}${src}`, width: 1200, height: 630 }];
   return {
     title,
     description,
     alternates: { canonical: url },
     openGraph: { title, description, url, siteName: BRAND.name, type, locale: "en_GH", images },
     twitter: { card: "summary_large_image", title, description, images: images.map((i) => i.url) },
-    robots: noindex ? { index: false, follow: false } : { index: true, follow: true, "max-image-preview": "large" },
+    robots: noindex || !isProduction() ? { index: false, follow: false } : { index: true, follow: true, "max-image-preview": "large" },
   };
 }
 

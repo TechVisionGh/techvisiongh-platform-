@@ -1,12 +1,12 @@
 @import "tailwindcss";
-@import "@fontsource-variable/fraunces";
+@import "@fontsource-variable/space-grotesk";
 @import "@fontsource-variable/schibsted-grotesk";
 @import "@fontsource-variable/jetbrains-mono";
 
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 @theme {
-  --font-display: "Fraunces Variable", "Iowan Old Style", Georgia, serif;
+  --font-display: "Space Grotesk Variable", "Segoe UI", system-ui, sans-serif;
   --font-sans: "Schibsted Grotesk Variable", "Segoe UI", system-ui, sans-serif;
   --font-mono: "JetBrains Mono Variable", ui-monospace, "Cascadia Mono", monospace;
   --color-paper: var(--paper);
@@ -18,7 +18,9 @@
   --color-accent: var(--accent);
   --color-accent-ink: var(--accent-ink);
   --color-cyan: var(--cyan);
-  --color-navy: #0b1426;
+  --color-navy: #0a1630;
+  --color-graphite: #161b26;
+  --color-royal: #2347e8;
   --color-ok: var(--ok);
   --color-warn: var(--warn);
   --color-danger: var(--danger);
@@ -27,13 +29,13 @@
 /* ---------- Tokens ---------- */
 :root {
   color-scheme: light;
-  --paper: #f3f0e8;
-  --surface: #fbfaf6;
+  --paper: #f4f6fa;
+  --surface: #ffffff;
   --raised: #ffffff;
-  --ink: #0b1426;
-  --muted: #4a5163;
-  --line: #d6cfc1;
-  --accent: #1d47e6;
+  --ink: #0a1630;
+  --muted: #4b5468;
+  --line: #d9dee8;
+  --accent: #2347e8;
   --accent-ink: #ffffff;
   --cyan: #00718a;
   --cyan-glow: #19c3dd;
@@ -48,9 +50,9 @@
 
 [data-theme="dark"] {
   color-scheme: dark;
-  --paper: #070d1a;
-  --surface: #0d1526;
-  --raised: #141d31;
+  --paper: #080e1c;
+  --surface: #0f1729;
+  --raised: #161f35;
   --ink: #eef0f5;
   --muted: #a7afc2;
   --line: #26314a;
@@ -62,6 +64,13 @@
   --warn: #f2b85b;
   --danger: #ff8a80;
   --focus: #9fb3ff;
+}
+
+/* Re-map utility colours wherever a theme is set, so dark sections inside a light page get dark-theme colours. */
+[data-theme] {
+  --color-paper: var(--paper); --color-surface: var(--surface); --color-raised: var(--raised); --color-ink: var(--ink);
+  --color-muted: var(--muted); --color-line: var(--line); --color-accent: var(--accent); --color-accent-ink: var(--accent-ink);
+  --color-cyan: var(--cyan); --color-ok: var(--ok); --color-warn: var(--warn); --color-danger: var(--danger);
 }
 
 [data-contrast="more"] {
@@ -80,11 +89,13 @@
 /* ---------- Base ---------- */
 html { background: var(--paper); color: var(--ink); -webkit-text-size-adjust: 100%; }
 body { font-family: var(--font-sans); line-height: var(--leading); font-feature-settings: "ss01"; }
-h1, h2, h3, .display { font-family: var(--font-display); font-optical-sizing: auto; letter-spacing: -0.015em; line-height: 1.08; text-wrap: balance; }
+h1, h2, h3, .display { font-family: var(--font-display); font-weight: 600; letter-spacing: -0.025em; line-height: 1.1; text-wrap: balance; }
 p { text-wrap: pretty; }
 a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
 a:hover { text-decoration-thickness: 2px; }
 ::selection { background: var(--accent); color: var(--accent-ink); }
+
+h1[tabindex="-1"]:focus { outline: none; }
 
 :focus-visible {
   outline: 3px solid var(--focus);
@@ -140,7 +151,8 @@ a:hover { text-decoration-thickness: 2px; }
 .prose-tv a { color: var(--accent); text-decoration: underline; }
 .prose-tv code, .prose-tv kbd { font-family: var(--font-mono); font-size: 0.9em; background: var(--raised); border: 1px solid var(--line); padding: 0.05em 0.35em; }
 .prose-tv pre { overflow-x: auto; background: var(--raised); border: 1px solid var(--line); padding: 1rem; }
-.prose-tv blockquote { border-left: 3px solid var(--accent); padding-left: 1rem; font-family: var(--font-display); font-size: 1.2rem; }
+.prose-tv blockquote { border-left: 3px solid var(--accent); padding-left: 1rem; font-size: 1.15rem; }
+.prose-tv h2, .prose-tv h3 { font-weight: 600; }
 
 /* ---------- Controls ---------- */
 .btn {
@@ -191,4 +203,27 @@ textarea.input { min-height: 8rem; }
 .table th, .table td { text-align: left; padding: 0.7rem 0.6rem; border-bottom: 1px solid var(--line); vertical-align: top; }
 .table th { font-family: var(--font-mono); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
 .table caption { text-align: left; font-weight: 600; padding-bottom: 0.5rem; }
+}
+
+@layer components {
+  /* Dark storytelling bands */
+  .band-navy { background: radial-gradient(120% 80% at 85% 0%, #1b2f6b 0%, transparent 55%), #0a1630; color: #eef1f8; }
+  .band-graphite { background: #161b26; color: #eef1f8; }
+  .band-navy .muted, .band-graphite .muted { color: #b3bbcc; }
+  .on-dark :focus-visible, .band-navy :focus-visible, .band-graphite :focus-visible { outline-color: #9fb3ff; }
+
+  /* Browser frame for real screenshots */
+  .frame { border-radius: 10px; overflow: hidden; background: #0f1729; box-shadow: 0 24px 60px -20px rgba(5, 12, 30, 0.55), 0 0 0 1px rgba(255,255,255,0.08); }
+  .frame-bar { display: flex; align-items: center; gap: 6px; height: 28px; padding: 0 12px; background: #1b2438; }
+  .frame-bar i { width: 9px; height: 9px; border-radius: 50%; background: #3a4560; display: block; }
+  .frame-bar span { margin-left: 10px; font-family: var(--font-mono); font-size: 11px; color: #9aa4bb; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .frame img { display: block; width: 100%; height: auto; }
+
+  .chip { display: inline-flex; align-items: center; gap: .5rem; border-radius: 999px; padding: .35rem .8rem; font-size: .85rem; font-weight: 600; border: 1px solid currentColor; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; }
+  .scroll-region { overflow-x: auto; }
+  .scroll-region:focus-visible { outline-offset: 2px; }
+
+  @keyframes float-in { from { transform: translateY(18px); } to { transform: none; } }
+  .float-in { animation: float-in 900ms cubic-bezier(0.2, 0.7, 0.2, 1) both; }
 }

@@ -8,7 +8,7 @@ export async function seoAudit(): Promise<Issue[]> {
   const issues: Issue[] = [];
   const [businesses, projects, services, products, articles, redirects] = await Promise.all([
     db.business.findMany({ where: { published: true } }),
-    db.project.findMany({ where: { published: true } }),
+    db.project.findMany({ where: { published: true, confidential: false } }),
     db.service.findMany({ where: { published: true } }),
     db.product.findMany({ where: { published: true } }),
     db.article.findMany({ where: { status: { in: ["PUBLISHED", "SCHEDULED"] } } }),

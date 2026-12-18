@@ -13,12 +13,7 @@ export const metadata = pageMetadata({
   path: "/learn",
 });
 
-const TYPES: { type: ArticleType; label: string }[] = [
-  { type: "COURSE", label: "Courses" },
-  { type: "GUIDE", label: "Guides and documentation" },
-  { type: "ARTICLE", label: "Articles" },
-  { type: "ANNOUNCEMENT", label: "Announcements" },
-];
+const TYPE_LABEL: Record<ArticleType, string> = { COURSE: "Courses", GUIDE: "Guides and documentation", ARTICLE: "Articles", ANNOUNCEMENT: "Announcements", RESEARCH: "Research" };
 
 export default async function LearnPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
   const q = ((await searchParams).q ?? "").trim().slice(0, 100);
@@ -28,12 +23,20 @@ export default async function LearnPage({ searchParams }: { searchParams: Promis
     },
     orderBy: [{ publishAt: "desc" }, { createdAt: "desc" }],
   });
+  // Only categories with published content are shown; unfinished categories stay hidden.
+  const byCat = new Map<string, typeof items>();
+  for (const a of items) {
+    const cat = a.category || TYPE_LABEL[a.type];
+    byCat.set(cat, [...(byCat.get(cat) ?? []), a]);
+  }
+  const groups = [...byCat.entries()];
+  const slug = (c: string) => c.toLowerCase().replace(/[^a-z0-9]+/g, "-");
   return (
     <div className="shell py-14">
       <Breadcrumbs items={[{ name: "Learning and Resources", path: "/learn" }]} />
       <div className="mt-10">
         <PageIntro eyebrow="Learning and resources" title="Learn with Tech Vision GH">
-          Courses, guides and articles, written to work with screen readers. Videos include captions and transcripts.
+          Courses, tutorials and documentation, written to work with screen readers. Every video comes with a transcript.
         </PageIntro>
       </div>
       <form role="search" method="get" className="mt-12 flex max-w-xl items-end gap-3">
@@ -43,20 +46,24 @@ export default async function LearnPage({ searchParams }: { searchParams: Promis
       {items.length === 0 && (
         <p className="mt-12 text-lg">{q ? "Nothing matches that search yet." : "New courses and articles are being prepared. Subscribe at the bottom of this page to hear when they are published."}</p>
       )}
-      {TYPES.map(({ type, label }) => {
-        const group = items.filter((i) => i.type === type);
-        if (!group.length) return null;
+      {groups.length > 1 && (
+        <nav aria-label="Categories" className="mt-10">
+          <ul className="flex flex-wrap gap-2">{groups.map(([cat, list]) => <li key={cat}><a href={`#c-${slug(cat)}`} className="chip text-ink no-underline">{cat} ({list.length})</a></li>)}</ul>
+        </nav>
+      )}
+      {groups.map(([cat, group]) => {
         return (
-          <section key={type} aria-labelledby={`t-${type}`} className="mt-16">
-            <h2 id={`t-${type}`} className="text-3xl">{label}</h2>
+          <section key={cat} aria-labelledby={`c-${slug(cat)}`} className="mt-14">
+            <h2 id={`c-${slug(cat)}`} className="text-2xl md:text-3xl">{cat}</h2>
             <ul className="mt-6 border-t border-ink">
               {group.map((a) => (
                 <li key={a.id} className="grid gap-2 border-b border-line py-6 md:grid-cols-[10rem_1fr]">
                   <span className="font-mono text-sm text-muted">{formatDate(a.publishAt ?? a.createdAt)}</span>
                   <div>
-                    <h3 className="font-display text-2xl"><Link href={`/learn/${a.slug}`}>{a.title}</Link></h3>
+                    <h3 className="text-xl md:text-2xl"><Link href={`/learn/${a.slug}`}>{a.title}</Link></h3>
+                    <p className="text-sm text-muted">{TYPE_LABEL[a.type].replace(/s$/, "")}</p>
                     <p className="mt-1 text-muted">{a.excerpt}</p>
-                    {type === "COURSE" && <p className="mt-2 text-sm">{a.isPaid ? a.priceLabel || "Paid" : "Free"}</p>}
+                    {a.type === "COURSE" && <p className="mt-2 text-sm">{a.isPaid ? a.priceLabel || "Paid" : "Free"}</p>}
                   </div>
                 </li>
               ))}
