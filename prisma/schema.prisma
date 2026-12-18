@@ -97,6 +97,7 @@ model User {
   role         Role      @default(CLIENT)
   totpSecret   String?
   mfaEnabled   Boolean   @default(false)
+  mfaMethod    String    @default("totp") @db.VarChar(10)
   failedLogins Int       @default(0)
   lockedUntil  DateTime?
   createdAt    DateTime  @default(now())
@@ -113,6 +114,10 @@ model Session {
   userId     String
   user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   mfaPassed  Boolean  @default(false)
+  emailCodeHash     String?   @db.VarChar(64)
+  emailCodeExpires  DateTime?
+  emailCodeSentAt   DateTime?
+  emailCodeAttempts Int       @default(0)
   expiresAt  DateTime
   createdAt  DateTime @default(now())
   userAgent  String?  @db.VarChar(255)

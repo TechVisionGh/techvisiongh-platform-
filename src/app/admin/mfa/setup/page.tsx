@@ -1,18 +1,44 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import QRCode from "qrcode";
 import { db } from "@/lib/db";
 import { getSession, isStaff } from "@/lib/auth";
 import { totpUri } from "@/lib/totp";
-import { mfaBeginSetup, mfaConfirmSetupAction } from "../../actions";
+import { EMAIL_CODE_MINUTES, emailConfigured, maskEmail } from "@/lib/email-code";
+import { mfaBeginSetup, mfaConfirmEmailSetupAction, mfaConfirmSetupAction, sendEmailCodeAction } from "../../actions";
 import { ActionForm, Input } from "@/components/admin/ui";
 import { AuthShell } from "@/components/admin/AuthShell";
 
 export const metadata = { title: "Set up two-step sign-in" };
 
-export default async function MfaSetupPage() {
+export default async function MfaSetupPage({ searchParams }: { searchParams: Promise<{ method?: string }> }) {
   const s = await getSession();
   if (!s || !isStaff(s.user.role)) redirect("/admin/login");
   if (s.user.mfaEnabled) redirect("/admin/mfa");
+  const { method } = await searchParams;
+  const canEmail = emailConfigured();
+  const useApp = method === "app" || !canEmail;
+
+  if (!useApp) {
+    return (
+      <AuthShell title="Set up two-step sign-in">
+        <p>Staff accounts need a second step at every sign-in. Each time you sign in, we will email a 6-digit code to <strong>{maskEmail(s.user.email)}</strong>. Codes expire after {EMAIL_CODE_MINUTES} minutes and work once.</p>
+        <p className="mt-3 text-sm text-muted">Keep this email account protected with its own strong password and two-step verification, because anyone who can read it can receive your codes.</p>
+        <div className="mt-6">
+          <ActionForm action={sendEmailCodeAction} submit="Email me a code" idPrefix="s-">
+            <input type="hidden" name="purpose" value="setup" />
+          </ActionForm>
+        </div>
+        <div className="mt-6 border-t border-line pt-6">
+          <ActionForm action={mfaConfirmEmailSetupAction} submit="Turn on two-step sign-in" idPrefix="c-">
+            <Input f={{ name: "code", label: "6-digit code from the email", inputMode: "numeric", autoComplete: "one-time-code", required: true }} />
+          </ActionForm>
+        </div>
+        <p className="mt-6 text-sm"><Link href="/admin/mfa/setup?method=app">Use an authenticator app instead</Link></p>
+      </AuthShell>
+    );
+  }
+
   await mfaBeginSetup();
   const user = await db.user.findUniqueOrThrow({ where: { id: s.userId } });
   const uri = totpUri(user.totpSecret!, user.email);
@@ -33,6 +59,7 @@ export default async function MfaSetupPage() {
           <Input f={{ name: "code", label: "Enter the 6-digit code your app now shows", inputMode: "numeric", autoComplete: "one-time-code", required: true }} />
         </ActionForm>
       </div>
+      {canEmail && <p className="mt-6 text-sm"><Link href="/admin/mfa/setup">Get codes by email instead</Link></p>}
     </AuthShell>
   );
 }

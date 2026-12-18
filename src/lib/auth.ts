@@ -55,7 +55,7 @@ export async function verifyLogin(email: string, password: string) {
 export async function createSession(userId: string, mfaPassed: boolean) {
   const token = randomToken();
   const h = await headers();
-  await db.session.create({
+  const session = await db.session.create({
     data: {
       tokenHash: sha256(token),
       userId,
@@ -71,6 +71,7 @@ export async function createSession(userId: string, mfaPassed: boolean) {
     path: "/",
     maxAge: SESSION_HOURS * 3600,
   });
+  return session;
 }
 
 export async function destroySession() {
