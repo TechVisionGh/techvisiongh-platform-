@@ -1,22 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { base32Decode, base32Encode, totpCode, verifyTotp } from "../../src/lib/totp";
+import { maskEmail } from "../../src/lib/email-code";
 import { parseForm } from "../../src/lib/admin/form";
 import { getResource } from "../../src/lib/admin/resources";
 import { renderMarkdown } from "../../src/lib/content";
 import { uploadPath } from "../../src/lib/uploads";
 
-describe("TOTP (RFC 6238)", () => {
-  // RFC 6238 test secret "12345678901234567890" (SHA-1), T = 59 s -> 94287082 (8 digits) -> 287082 (6 digits)
-  const secret = base32Encode(Buffer.from("12345678901234567890"));
-  it("matches the RFC test vector", () => expect(totpCode(secret, Math.floor(59 / 30))).toBe("287082"));
-  it("round-trips base32", () => expect(base32Decode(secret).toString()).toBe("12345678901234567890"));
-  it("accepts one step of clock drift and rejects older codes", () => {
-    const now = 1_700_000_000_000;
-    const c = Math.floor(now / 30000);
-    expect(verifyTotp(secret, totpCode(secret, c - 1), now)).toBe(true);
-    expect(verifyTotp(secret, totpCode(secret, c - 3), now)).toBe(false);
-    expect(verifyTotp(secret, "abc123", now)).toBe(false);
-  });
+describe("email codes", () => {
+  it("masks the address", () => expect(maskEmail("benoforikeys@gmail.com")).toBe("be••••••••••@gmail.com"));
 });
 
 describe("admin form parsing", () => {

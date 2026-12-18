@@ -23,7 +23,7 @@ with sync_playwright() as p:
     pg.goto(BASE + "/admin/login")
     pg.fill("#f-email", "admin@test.local"); pg.fill("#f-password", "correct-horse-battery-tvgh")
     pg.get_by_role("button", name="Continue").click(); pg.wait_for_url("**/admin/mfa/setup")
-    check("setup offers email codes when email is configured", pg.get_by_text("we will email a 6-digit code").count() > 0)
+    check("setup offers email codes", pg.get_by_text("we will email a 6-digit code").count() > 0)
     check("address is masked", "ad•••" in pg.content() or "ad••" in pg.content())
     n = 0
     pg.get_by_role("button", name="Email me a code").click(); pg.wait_for_selector("text=Code sent")

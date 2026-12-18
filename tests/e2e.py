@@ -9,6 +9,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 BASE = sys.argv[1] if len(sys.argv) > 1 else "http://localhost:3000"
+INBOX = Path(sys.argv[2] if len(sys.argv) > 2 else "/home/claude/mailtest/inbox.txt")
 AXE = Path("node_modules/axe-core/axe.min.js").read_text()
 OUT = Path("tests/output"); OUT.mkdir(parents=True, exist_ok=True)
 results = {"axe": {}, "checks": [], "console_errors": []}
@@ -172,14 +173,26 @@ with sync_playwright() as p:
     ap.wait_for_url("**/admin/mfa/setup")
     check("first staff sign-in forces MFA setup", True)
     axe(ap, "admin mfa setup")
-    secret = ap.locator("p.select-all").inner_text().replace(" ", "")
+    check("setup asks for the Gmail app password when mail is not ready", ap.get_by_label("Gmail app password").count() == 1)
     ap.goto(BASE + "/admin")
     check("dashboard blocked until MFA completed", "/admin/mfa" in ap.url)
     ap.goto(BASE + "/admin/mfa/setup")
-    ap.fill("#f-code", "000000"); ap.get_by_role("button", name="Turn on two-step sign-in").click()
-    ap.wait_for_selector("text=did not match")
+    ap.fill("#m-f-smtpPass", "abcd efgh ijkl mnop"); ap.get_by_role("button", name="Save app password").click()
+    ap.wait_for_selector("text=Now press Email me a code")
+    check("app password saved from the setup page", True)
+    ap.reload(); check("password field hidden once mail works", ap.get_by_label("Gmail app password").count() == 0)
+    n0 = len(re.findall(r"sign-in code is (\d{6})", INBOX.read_text() if INBOX.exists() else ""))
+    ap.get_by_role("button", name="Email me a code").click(); ap.wait_for_selector("text=Code sent")
+    code = None
+    for _ in range(40):
+        codes = re.findall(r"sign-in code is (\d{6})", INBOX.read_text() if INBOX.exists() else "")
+        if len(codes) > n0: code = codes[-1]; break
+        time.sleep(0.25)
+    check("setup code emailed", code is not None)
+    ap.fill("#c-f-code", "000000" if code != "000000" else "111111"); ap.get_by_role("button", name="Turn on two-step sign-in").click()
+    ap.wait_for_selector("text=not correct")
     check("wrong MFA code rejected", True)
-    ap.fill("#f-code", totp(secret)); ap.get_by_role("button", name="Turn on two-step sign-in").click()
+    ap.fill("#c-f-code", code); ap.get_by_role("button", name="Turn on two-step sign-in").click()
     ap.wait_for_url(BASE + "/admin")
     check("MFA setup completes and opens dashboard", True)
     for path in ["/admin", "/admin/r/projects", "/admin/enquiries", "/admin/settings", "/admin/seo", "/admin/analytics", "/admin/users"]:

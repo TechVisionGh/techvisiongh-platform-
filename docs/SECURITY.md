@@ -36,3 +36,10 @@
   framework injects some; scripts are nonce-only.
 - Rate limits are per network address; many users behind one mobile carrier address share a limit.
 - Sessions are not bound to IP addresses, so that mobile users changing networks stay signed in.
+
+
+## Two-step sign-in by email (18 December 2026)
+
+Staff sign in with a password, then a 6-digit code emailed to the account's own address. Codes are random, bound to the session, stored only as an HMAC, valid for 10 minutes, single use, replaced by any newer code, limited to one send a minute and 6 sends per 15 minutes, and refused after 5 wrong attempts. The authenticator-app option was removed at the owner's request.
+
+Mail is sent through Gmail SMTP (`SMTP_HOST`, `SMTP_PORT`, `SMTP_USER` in the hosting settings). The Gmail app password can be held in `SMTP_PASS` or pasted in Dashboard → Settings → Email sending, where it is stored encrypted with AES-256-GCM (key derived from `AUTH_SECRET`) and never displayed. While email is not working, a staff member who has passed the password step may paste it on the two-step page so the first sign-in can finish; codes still go only to the account's own address. Rotating `AUTH_SECRET` makes the stored password unreadable: paste it again.

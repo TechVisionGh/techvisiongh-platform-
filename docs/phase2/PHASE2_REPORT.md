@@ -171,7 +171,8 @@ Total blocking time on the simulated slow phone mostly comes from the shared Rea
   - The editor accepts only fields on its allowlist.
   - Every change is audited and can be restored.
 - **Downloads:** redirects go only to `github.com/<own repo>/releases/download/`.
-- **npm audit (6 findings):**
+- **npm audit:** 0 findings since 18 Dec 2026. The 6 earlier findings were fixed by pinning patched versions (`postcss` 8.5.35, `effect` 3.22.6, `deepmerge-ts` 8.0.2) through `overrides` in package.json. Earlier note, kept for history:
+- **npm audit (6 findings, now fixed):**
   - Five come from the Prisma 6 command-line tooling (`effect`, `deepmerge-ts`). They run only at build time.
   - The other is the PostCSS copy inside Next 15, which processes only this project's own CSS.
   - None of them handle visitor input. The fixes need major upgrades (Prisma 7, Next 16), which I recommend as a separate, tested change.

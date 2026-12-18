@@ -4,6 +4,8 @@ import { getSettings } from "@/lib/site";
 import { getLegal, LEGAL_TITLES, type LegalKey } from "@/lib/legal";
 import { saveLegal, saveSettings } from "../../actions";
 import { ActionForm, Check, Input, TextArea } from "@/components/admin/ui";
+import { MailPasswordForm } from "@/components/admin/MailPasswordForm";
+import { smtpAccount, smtpConfig } from "@/lib/mail";
 
 export const metadata = { title: "Settings and policies" };
 
@@ -14,6 +16,8 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
   const key = policy && policy in LEGAL_TITLES ? (policy as LegalKey) : null;
   const legal = key ? await getLegal(key) : null;
   const f = s.founder;
+  const mailAccount = smtpAccount();
+  const mail = await smtpConfig();
 
   return (
     <div className="max-w-3xl">
@@ -24,6 +28,16 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
           {Object.entries(LEGAL_TITLES).map(([k, t]) => <li key={k}><Link href={`/admin/settings?policy=${k}`} className="underline" aria-current={k === key ? "page" : undefined}>{t}</Link></li>)}
         </ul>
       </nav>
+
+      <section aria-labelledby="mail" className="mt-10 border border-line p-6">
+        <h2 id="mail" className="text-2xl">Email sending</h2>
+        {mailAccount ? (
+          <>
+            <p className="mt-2">Sign-in codes, enquiry alerts and client notices are sent from <strong>{mailAccount}</strong>. {mail ? <>Status: <strong>set up</strong>{mail.source === "server" ? " (password held in the hosting settings, which take priority)" : ""}.</> : <>Status: <strong>needs the app password</strong>.</>}</p>
+            <div className="mt-4"><MailPasswordForm account={mailAccount} submit={mail ? "Replace and send a test email" : "Save and send a test email"} /></div>
+          </>
+        ) : <p className="mt-2">No sending account is set in the hosting settings (SMTP_HOST and SMTP_USER).</p>}
+      </section>
 
       {key && legal && (
         <section aria-labelledby="policy" className="mt-10 border-2 border-ink p-6">

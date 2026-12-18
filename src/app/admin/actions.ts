@@ -6,15 +6,14 @@ import { Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
 import { audit } from "@/lib/audit";
 import { createSession, destroySession, getSession, hashPassword, isStaff, passwordProblems, requireAdmin, requireStaff, verifyLogin } from "@/lib/auth";
-import { generateTotpSecret, verifyTotp } from "@/lib/totp";
 import { rateLimit, safeEqual } from "@/lib/security";
 import { getResource } from "@/lib/admin/resources";
 import { parseForm } from "@/lib/admin/form";
 import { syncGithubReleases } from "@/lib/github";
 import { LEGAL_TITLES, type LegalKey } from "@/lib/legal";
 import { DEFAULT_SETTINGS, getSettings, type SiteSettings } from "@/lib/site";
-import { notify } from "@/lib/mail";
-import { EMAIL_CODE_MESSAGES, checkEmailCode, sendEmailCode } from "@/lib/email-code";
+import { notify, saveSmtpPassword } from "@/lib/mail";
+import { EMAIL_CODE_MESSAGES, checkEmailCode, emailConfigured, sendEmailCode } from "@/lib/email-code";
 import { storeUploads } from "@/lib/uploads";
 import { removeMediaFile, storeMedia } from "@/lib/media";
 
@@ -51,11 +50,9 @@ export async function loginAction(_: AdminState, fd: FormData): Promise<AdminSta
   const created = await createSession(res.user.id, false);
   await audit(res.user.id, "login.password_ok", "user", res.user.id);
   if (!staff) redirect("/portal");
-  if (res.user.mfaEnabled && res.user.mfaMethod === "email") {
-    const sent = await sendEmailCode(created, res.user.email);
-    redirect(sent === "sent" ? "/admin/mfa?sent=1" : "/admin/mfa");
-  }
-  redirect(res.user.mfaEnabled ? "/admin/mfa" : "/admin/mfa/setup");
+  if (!res.user.mfaEnabled) redirect("/admin/mfa/setup");
+  const sent = await sendEmailCode(created, res.user.email);
+  redirect(sent === "sent" ? "/admin/mfa?sent=1" : "/admin/mfa");
 }
 
 export async function mfaVerifyAction(_: AdminState, fd: FormData): Promise<AdminState> {
@@ -63,41 +60,13 @@ export async function mfaVerifyAction(_: AdminState, fd: FormData): Promise<Admi
   if (!session) redirect("/admin/login");
   if (!(await rateLimit("mfa", 10, 900))) return { ok: false, message: "Too many attempts. Wait 15 minutes." };
   const code = String(fd.get("code") ?? "");
-  if (session.user.mfaMethod === "email") {
-    const result = await checkEmailCode(session, code);
-    if (result !== "ok") {
-      await audit(session.userId, "mfa.failed", "user", session.userId, "email");
-      return { ok: false, message: EMAIL_CODE_MESSAGES[result] };
-    }
-  } else if (!session.user.totpSecret || !verifyTotp(session.user.totpSecret, code)) {
-    await audit(session.userId, "mfa.failed", "user", session.userId);
-    return { ok: false, message: "That code is not correct or has expired. Enter the current 6-digit code from your authenticator app." };
+  const result = await checkEmailCode(session, code);
+  if (result !== "ok") {
+    await audit(session.userId, "mfa.failed", "user", session.userId, "email");
+    return { ok: false, message: EMAIL_CODE_MESSAGES[result] };
   }
   await db.session.update({ where: { id: session.id }, data: { mfaPassed: true } });
   await audit(session.userId, "login.success", "user", session.userId);
-  redirect("/admin");
-}
-
-export async function mfaBeginSetup() {
-  const session = await getSession();
-  if (!session || !isStaff(session.user.role)) redirect("/admin/login");
-  if (session.user.mfaEnabled) redirect("/admin/mfa");
-  if (!session.user.totpSecret) {
-    await db.user.update({ where: { id: session.userId }, data: { totpSecret: generateTotpSecret() } });
-  }
-}
-
-export async function mfaConfirmSetupAction(_: AdminState, fd: FormData): Promise<AdminState> {
-  const session = await getSession();
-  if (!session || !isStaff(session.user.role)) redirect("/admin/login");
-  if (session.user.mfaEnabled) redirect("/admin/mfa");
-  const user = await db.user.findUniqueOrThrow({ where: { id: session.userId } });
-  if (!user.totpSecret || !verifyTotp(user.totpSecret, String(fd.get("code") ?? ""))) {
-    return { ok: false, message: "That code did not match. Check the time on your phone is correct and enter the current code." };
-  }
-  await db.user.update({ where: { id: user.id }, data: { mfaEnabled: true, mfaMethod: "totp" } });
-  await db.session.update({ where: { id: session.id }, data: { mfaPassed: true } });
-  await audit(user.id, "mfa.enabled", "user", user.id);
   redirect("/admin");
 }
 
@@ -107,7 +76,7 @@ export async function sendEmailCodeAction(_: AdminState, fd: FormData): Promise<
   if (!session || !isStaff(session.user.role)) redirect("/admin/login");
   if (session.mfaPassed && session.user.mfaEnabled) redirect("/admin");
   const forSetup = fd.get("purpose") === "setup";
-  if (forSetup ? session.user.mfaEnabled : session.user.mfaMethod !== "email") redirect("/admin/mfa");
+  if (forSetup ? session.user.mfaEnabled : !session.user.mfaEnabled) redirect("/admin/mfa");
   if (!(await rateLimit("mfa-email", 6, 900))) return { ok: false, message: "Too many codes requested. Wait 15 minutes." };
   const result = await sendEmailCode(session, session.user.email);
   if (result !== "sent") return { ok: false, message: EMAIL_CODE_MESSAGES[result] };
@@ -126,6 +95,29 @@ export async function mfaConfirmEmailSetupAction(_: AdminState, fd: FormData): P
   await db.session.update({ where: { id: session.id }, data: { mfaPassed: true } });
   await audit(session.userId, "mfa.enabled", "user", session.userId, "email");
   redirect("/admin");
+}
+
+/**
+ * Saves the Gmail app password used to send email. Allowed for a fully signed-in administrator, or, while email is
+ * not working yet, for a staff member who has just passed the password step, so the first sign-in can be completed.
+ * Codes always go to the account's own address, so this cannot redirect them.
+ */
+export async function saveMailPasswordAction(_: AdminState, fd: FormData): Promise<AdminState> {
+  const session = await getSession();
+  if (!session || !isStaff(session.user.role)) redirect("/admin/login");
+  const full = session.mfaPassed && session.user.mfaEnabled;
+  if (full ? session.user.role !== "ADMIN" : await emailConfigured()) return { ok: false, message: "Only an administrator can change this." };
+  if (!(await rateLimit("mail-pass", 5, 900))) return { ok: false, message: "Too many attempts. Wait 15 minutes." };
+  const pass = String(fd.get("smtpPass") ?? "").replace(/\s+/g, "");
+  if (pass.length < 8 || pass.length > 100) return { ok: false, message: "Some fields need attention.", errors: { smtpPass: "Paste the 16-letter app password from Google." } };
+  await saveSmtpPassword(pass);
+  await audit(session.userId, "settings.mail_password", "setting", "mail:smtpPass");
+  if (!full) return { ok: true, message: "Saved. Now press Email me a code." };
+  const ok = await notify("Tech Vision GH: email is working", "This test message confirms the website can send email.", session.user.email);
+  revalidatePath("/admin/settings");
+  return ok
+    ? { ok: true, message: `Saved. A test email was sent to ${session.user.email}.` }
+    : { ok: false, message: "Saved, but the test email could not be sent. Check the app password and try again." };
 }
 
 export async function logoutAction() {
@@ -293,7 +285,7 @@ export async function createUser(_: AdminState, fd: FormData): Promise<AdminStat
 
 export async function resetUserMfa(userId: string) {
   const session = await requireAdmin();
-  await db.user.update({ where: { id: userId }, data: { mfaEnabled: false, totpSecret: null, mfaMethod: "totp" } });
+  await db.user.update({ where: { id: userId }, data: { mfaEnabled: false, totpSecret: null, mfaMethod: "email" } });
   await db.session.deleteMany({ where: { userId } });
   await audit(session.userId, "user.mfa_reset", "user", userId);
   revalidatePath("/admin/users");

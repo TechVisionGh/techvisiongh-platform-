@@ -1,7 +1,7 @@
 import { randomInt } from "node:crypto";
 import { db } from "@/lib/db";
 import { hmac, safeEqual } from "@/lib/security";
-import { notify } from "@/lib/mail";
+import { notify, smtpConfig } from "@/lib/mail";
 
 export const EMAIL_CODE_MINUTES = 10;
 const RESEND_SECONDS = 60;
@@ -9,9 +9,8 @@ const MAX_ATTEMPTS = 5;
 
 type CodeSession = { id: string; emailCodeHash: string | null; emailCodeExpires: Date | null; emailCodeSentAt: Date | null; emailCodeAttempts: number };
 
-export function emailConfigured() {
-  const { SMTP_HOST, SMTP_USER, SMTP_PASS } = process.env;
-  return !!(SMTP_HOST && SMTP_USER && SMTP_PASS);
+export async function emailConfigured() {
+  return !!(await smtpConfig());
 }
 
 /** Mask an address for display: be••••@gmail.com */
@@ -27,7 +26,7 @@ const digest = (sessionId: string, code: string) => hmac(`email-code:${sessionId
  * stored only as an HMAC, valid for 10 minutes and replaced by any newer code.
  */
 export async function sendEmailCode(session: CodeSession, email: string): Promise<"sent" | "wait" | "unavailable" | "failed"> {
-  if (!emailConfigured()) return "unavailable";
+  if (!(await emailConfigured())) return "unavailable";
   if (session.emailCodeSentAt && Date.now() - session.emailCodeSentAt.getTime() < RESEND_SECONDS * 1000) return "wait";
   const code = String(randomInt(0, 1_000_000)).padStart(6, "0");
   await db.session.update({
@@ -61,8 +60,8 @@ export async function checkEmailCode(session: CodeSession, input: string): Promi
 
 export const EMAIL_CODE_MESSAGES = {
   wait: "A code was sent less than a minute ago. Check your inbox and spam folder, or wait a minute before asking for another.",
-  unavailable: "Email sending is not set up on this site yet. Use your authenticator app, or ask the administrator to set up email.",
-  failed: "The email could not be sent. Try again in a minute.",
+  unavailable: "Email sending is not set up yet. Add the Gmail app password first.",
+  failed: "The email could not be sent. Check the Gmail app password, then try again.",
   wrong: "That code is not correct. Check the latest email and try again.",
   expired: "That code has expired or was replaced. Send a new code.",
   locked: "Too many wrong codes. Send a new code.",

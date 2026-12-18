@@ -26,7 +26,6 @@
     "marked": "^18.4.2",
     "next": "^15.5.31",
     "nodemailer": "^10.6.7",
-    "qrcode": "^1.5.4",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "sanitize-html": "^2.19.0",
@@ -38,7 +37,6 @@
     "@types/bcryptjs": "^2.4.6",
     "@types/node": "^26.6.12",
     "@types/nodemailer": "^8.0.2",
-    "@types/qrcode": "^1.5.6",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@types/sanitize-html": "^2.16.2",
@@ -66,5 +64,10 @@
     "safari >= 15.4",
     "ios_saf >= 15.4",
     "samsung >= 21"
-  ]
+  ],
+  "overrides": {
+    "effect": "^3.22.6",
+    "deepmerge-ts": "^8.0.2",
+    "postcss": "^8.5.35"
+  }
 }
