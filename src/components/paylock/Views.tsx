@@ -2,6 +2,7 @@ import Link from "next/link";
 import { money } from "@/lib/portal";
 import { SITE_URL } from "@/lib/site";
 import { isLate, type LockResult } from "@/lib/paylock/state";
+import { privatePayUrl } from "@/lib/paylock/service";
 
 const fmt = (d: Date) => d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
 export const STATE_WORDS: Record<LockResult["state"], string> = { ok: "Online", warn: "Payment late, warning showing", locked: "Paused" };
@@ -61,7 +62,7 @@ export function SiteDetail({ site, state }: { site: Detail; state: LockResult })
           <div><dt className="text-sm text-muted">{state.locksAt ? "Pauses on" : "Next instalment"}</dt><dd className="text-xl">{state.locksAt ? fmt(state.locksAt) : state.nextDue ? `${money(state.nextDue.amount, site.currency)} on ${fmt(state.nextDue.dueAt)}` : "None"}</dd></div>
         </dl>
         {Number(site.credit) > 0 && <p className="mt-4">Part payment held towards the next instalment: {money(Number(site.credit), site.currency)}</p>}
-        <p className="mt-4 break-all">Client payment page: <a href={`${SITE_URL}/pay/${site.siteKey}`} className="underline">{`${SITE_URL}/pay/${site.siteKey}`}</a></p>
+        <p className="mt-4 break-all">Client payment page (private link, send it only to the client): <a href={privatePayUrl(SITE_URL, site.siteKey)} className="underline">{privatePayUrl(SITE_URL, site.siteKey)}</a></p>
       </section>
 
       {site.codeMissingSince && (

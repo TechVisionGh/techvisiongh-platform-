@@ -52,6 +52,8 @@ export async function issueKeyAction(agencyId: string, _: AdminState, fd: FormDa
   if (fd.get("confirm") !== "on") return { ok: false, message: "Tick the box to confirm the old key will stop working.", errors: { confirm: "Please confirm" } };
   const key = await issueApiKey(agencyId);
   await audit(s.userId, "paylock.api_key_issued", "paylockAgency", agencyId);
+  const co = await db.paylockAgency.findUnique({ where: { id: agencyId } });
+  if (co) { const { securityNotice } = await import("@/lib/paylock/company"); await securityNotice(co, "Tech Vision GH created a new PayLock API key for you; the old one stopped working"); }
   return { ok: true, message: `New API key, shown only this once. Copy it now and give it to the company privately: ${key}` };
 }
 
@@ -71,7 +73,8 @@ export async function addSiteAction(agencyId: string, _: AdminState, fd: FormDat
   const s = await requireStaff();
   const r = readSiteForm(fd);
   if (!r.ok) return { ok: false, message: "Please correct the highlighted fields.", errors: r.errors, values: r.values };
-  const site = await createSite(agencyId, r.site, r.instalments);
+  const site = await createSite(agencyId, r.site, r.instalments).catch((e: Error) => { if (e.message === "SITE_LIMIT") return null; throw e; });
+  if (!site) return { ok: false, message: "This account has reached its limit of 1,000 websites. Contact Tech Vision GH." };
   await audit(s.userId, "paylock.site_add", "paylockSite", site.id, site.name);
   revalidatePath("/admin/paylock");
   return { ok: true, message: `${site.name} was added with ${site.instalments.length} instalments. Open it to copy the code for the website.` };
@@ -127,7 +130,8 @@ export async function enquiryPlanAction(enquiryId: string, _: AdminState, fd: Fo
   const r = readSiteForm(form);
   if (!r.ok) return { ok: false, message: "Please correct the highlighted fields.", errors: r.errors, values: r.values };
   const company = await managedCompany();
-  const site = await createSite(company.id, r.site, r.instalments, enquiryId);
+  const site = await createSite(company.id, r.site, r.instalments, enquiryId).catch((e: Error) => { if (e.message === "SITE_LIMIT") return null; throw e; });
+  if (!site) return { ok: false, message: "This account has reached its limit of 1,000 websites. Contact Tech Vision GH." };
   await audit(s.userId, "paylock.plan_from_enquiry", "enquiry", enquiryId, site.siteKey);
   // No page refresh here, so the confirmation stays in focus; the plan summary shows on the next visit.
   return { ok: true, message: `Instalment plan created with ${site.instalments.length} payments. The client sees it in their portal, and reminders start automatically. Reload this page for the link to the plan and the code for the website.` };

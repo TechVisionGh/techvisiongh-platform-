@@ -8,7 +8,7 @@ import { agencyLive, confirmPayment, loadSite, newPaymentRef, siteState } from "
 
 /** Starts a payment for what is overdue now, or the next instalment. The amount comes from our records, never the form. */
 export async function startPayment(siteKey: string, form: FormData) {
-  if (!(await rateLimit("paylock-pay", 20, 3600))) redirect(`/pay/${siteKey}?error=busy`);
+  if (!(await rateLimit("paylock-pay", 10, 3600))) redirect(`/pay/${siteKey}?error=busy`);
   const site = await loadSite(siteKey);
   if (!site || !agencyLive(site.agency)) redirect(`/pay/${siteKey}`);
   const s = siteState(site);

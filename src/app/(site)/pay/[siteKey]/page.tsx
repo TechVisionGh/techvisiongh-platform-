@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { agencyLive, loadSite, siteState } from "@/lib/paylock/service";
+import { agencyLive, loadSite, payToken, siteState } from "@/lib/paylock/service";
+import { safeEqual } from "@/lib/security";
 import { isLate } from "@/lib/paylock/state";
 import { providerFor } from "@/lib/paylock/providers";
 import { money } from "@/lib/portal";
@@ -11,7 +12,7 @@ export const metadata: Metadata = { title: "Pay your website instalment", robots
 
 const fmt = (d: Date) => d.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
 
-export default async function PayPage({ params, searchParams }: { params: Promise<{ siteKey: string }>; searchParams: Promise<{ paid?: string; error?: string }> }) {
+export default async function PayPage({ params, searchParams }: { params: Promise<{ siteKey: string }>; searchParams: Promise<{ paid?: string; error?: string; t?: string }> }) {
   const { siteKey } = await params;
   const q = await searchParams;
   const site = await loadSite(siteKey);
@@ -19,6 +20,8 @@ export default async function PayPage({ params, searchParams }: { params: Promis
   const s = siteState(site);
   const payNow = s.overdueAmount > 0 ? s.overdueAmount : (s.nextDue?.amount ?? 0);
   const pay = startPayment.bind(null, siteKey);
+  // Full details only with the private link; the public link (from the website's notice) shows what is due.
+  const full = !!q.t && safeEqual(q.t, payToken(siteKey));
   const live = agencyLive(site.agency);
   const hosted = live ? (providerFor(site.agency)?.hostedChoice ?? false) : false;
 
@@ -35,7 +38,7 @@ export default async function PayPage({ params, searchParams }: { params: Promis
     <div className="shell max-w-2xl py-14">
       <p className="text-sm text-muted">{site.agency.name} · PayLock</p>
       <h1 className="mt-2 text-4xl">{site.name}</h1>
-      <p className="mt-2 text-lg">Payment plan for {site.clientName}</p>
+      {full && <p className="mt-2 text-lg">Payment plan for {site.clientName}</p>}
 
       {q.paid && <p role="status" className="mt-6 rounded-lg border p-4">Thank you. Your payment was received{s.state === "ok" ? " and the website is fully online." : "."}</p>}
       {q.error === "provider" && <p role="alert" className="mt-6 rounded-lg border p-4">Online payment is not available right now. Please contact {site.agency.name}.</p>}
@@ -48,9 +51,9 @@ export default async function PayPage({ params, searchParams }: { params: Promis
         </h2>
         <dl className="mt-4 grid gap-3 sm:grid-cols-2">
           <div><dt className="text-sm text-muted">Due now</dt><dd className="text-xl">{money(s.overdueAmount, site.currency)}</dd></div>
-          <div><dt className="text-sm text-muted">Remaining balance</dt><dd className="text-xl">{money(s.balance, site.currency)}</dd></div>
+          {full && <div><dt className="text-sm text-muted">Remaining balance</dt><dd className="text-xl">{money(s.balance, site.currency)}</dd></div>}
           {s.locksAt && <div><dt className="text-sm text-muted">Pauses on</dt><dd>{fmt(s.locksAt)}</dd></div>}
-          {s.nextDue && <div><dt className="text-sm text-muted">Next instalment</dt><dd>{money(s.nextDue.amount, site.currency)} on {fmt(s.nextDue.dueAt)}</dd></div>}
+          {full && s.nextDue && <div><dt className="text-sm text-muted">Next instalment</dt><dd>{money(s.nextDue.amount, site.currency)} on {fmt(s.nextDue.dueAt)}</dd></div>}
         </dl>
       </section>
 
@@ -89,7 +92,8 @@ export default async function PayPage({ params, searchParams }: { params: Promis
         </section>
       )}
 
-      <section aria-labelledby="schedule" className="mt-8">
+      {!full && <p className="mt-8">The full payment plan is in the link we send with each reminder, or in your client portal.</p>}
+      {full && <section aria-labelledby="schedule" className="mt-8">
         <h2 id="schedule" className="text-2xl">Schedule</h2>
         <table className="mt-4 w-full text-left">
           <thead><tr><th scope="col" className="py-2">Instalment</th><th scope="col">Due</th><th scope="col">Amount</th><th scope="col">Status</th></tr></thead>
@@ -102,7 +106,7 @@ export default async function PayPage({ params, searchParams }: { params: Promis
             ))}
           </tbody>
         </table>
-      </section>
+      </section>}
     </div>
   );
 }

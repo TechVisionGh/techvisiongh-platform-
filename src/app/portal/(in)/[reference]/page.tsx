@@ -6,7 +6,7 @@ import { invoiceTotals, money, ownedEnquiry } from "@/lib/portal";
 import { sendProjectMessage, uploadProjectDocument } from "../../actions";
 import { ActionForm, TextArea } from "@/components/admin/ui";
 import { db } from "@/lib/db";
-import { agencyLive, siteState } from "@/lib/paylock/service";
+import { agencyLive, privatePayUrl, siteState } from "@/lib/paylock/service";
 
 export const metadata = { title: "Project" };
 
@@ -70,7 +70,7 @@ export default async function PortalProject({ params }: { params: Promise<{ refe
             <div><dt className="text-sm text-muted">Next payment</dt><dd className="text-xl">{planState.nextDue ? `${money(planState.nextDue.amount, plan.currency)} on ${formatDate(planState.nextDue.dueAt)}` : "None"}</dd></div>
           </dl>
           {planState.state !== "ok" && <p className="mt-4 font-semibold">{planState.state === "locked" ? "Your website is paused until the late payment is made. It comes back online as soon as you pay." : `A payment is late. Your website will be paused on ${planState.locksAt ? formatDate(planState.locksAt) : "soon"} unless it is paid.`}</p>}
-          {planState.balance > 0 && <p className="mt-4"><a href={`/pay/${plan.siteKey}`} className="btn btn-primary">See the plan and pay</a></p>}
+          {planState.balance > 0 && <p className="mt-4"><a href={privatePayUrl("", plan.siteKey)} className="btn btn-primary">See the plan and pay</a></p>}
           <p className="mt-3 text-sm text-muted">Pay by Mobile Money or card. You get a reminder before each payment.</p>
         </section>
       )}

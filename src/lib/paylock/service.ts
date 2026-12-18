@@ -1,8 +1,22 @@
 import "server-only";
-import { randomBytes } from "node:crypto";
+import { createHmac, randomBytes } from "node:crypto";
 import { db } from "@/lib/db";
 import { computeLockState, type LockResult } from "./state";
 import { subscriptionActive } from "./plan";
+
+/**
+ * The website's PayLock key is public (it is in the page code), so the pay page shows only what is due.
+ * The full plan and the client's name need this private token, which goes only into reminders and dashboards.
+ */
+export function payToken(siteKey: string) {
+  const secret = process.env.AUTH_SECRET;
+  if (!secret || secret.length < 32) throw new Error("AUTH_SECRET must be set to at least 32 characters");
+  return createHmac("sha256", secret).update(`paylock-pay:${siteKey}`).digest("base64url").slice(0, 24);
+}
+
+export function privatePayUrl(base: string, siteKey: string) {
+  return `${base}/pay/${siteKey}?t=${payToken(siteKey)}`;
+}
 
 export function newSiteKey() {
   return `pl_${randomBytes(12).toString("hex")}`;

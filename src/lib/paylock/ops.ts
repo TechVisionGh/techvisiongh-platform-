@@ -22,7 +22,10 @@ export const SiteInput = z.object({
 });
 export type SiteInputT = z.infer<typeof SiteInput>;
 
+export const MAX_SITES_PER_COMPANY = 1000;
+
 export async function createSite(agencyId: string, s: SiteInputT, instalments: DraftInstalment[], enquiryId?: string) {
+  if ((await db.paylockSite.count({ where: { agencyId } })) >= MAX_SITES_PER_COMPANY) throw new Error("SITE_LIMIT");
   return db.paylockSite.create({
     data: {
       agencyId, siteKey: newSiteKey(), name: s.name, domain: s.domain,

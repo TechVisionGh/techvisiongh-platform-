@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { requireClient } from "@/lib/auth";
+import { requireCompanyPage } from "@/lib/paylock/company";
 import { db } from "@/lib/db";
 import { money } from "@/lib/portal";
 import { settleFee } from "@/lib/paylock/fees";
@@ -11,7 +11,7 @@ const fmt = (d: Date) => d.toLocaleDateString("en-GB", { day: "numeric", month: 
 
 /** After paying the fee: asks Bridge, never trusts the address. Refreshes while waiting. */
 export default async function FeeStatus({ searchParams }: { searchParams: Promise<{ ref?: string; momo?: string }> }) {
-  const s = await requireClient();
+  const { s } = await requireCompanyPage();
   const { ref = "", momo } = await searchParams;
   const p = await db.paylockFeePayment.findFirst({ where: { providerRef: ref, agency: { ownerUserId: s.userId } }, include: { agency: true } });
   if (!p) notFound();

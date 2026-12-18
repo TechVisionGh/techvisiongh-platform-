@@ -45,6 +45,7 @@ export async function POST(req: Request) {
     a.agency.id,
     { name: b.name, domain: b.domain.toLowerCase(), clientName: b.client.name, clientEmail: b.client.email, clientPhone: b.client.phone, graceDays: b.graceDays, warnDays: b.warnDays },
     b.instalments,
-  );
+  ).catch((e: Error) => { if (e.message === "SITE_LIMIT") return null; throw e; });
+  if (!site) return apiError(409, "Your account has reached its limit of 1,000 websites. Contact Tech Vision GH.");
   return apiOk({ site: siteView(site, siteState({ ...site, agency: a.agency })) }, 201);
 }

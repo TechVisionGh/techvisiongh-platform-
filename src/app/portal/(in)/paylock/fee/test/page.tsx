@@ -1,5 +1,6 @@
 import { notFound, redirect } from "next/navigation";
 import { requireClient } from "@/lib/auth";
+import { requireCompanyPage } from "@/lib/paylock/company";
 import { db } from "@/lib/db";
 import { money } from "@/lib/portal";
 import { applyFee } from "@/lib/paylock/fees";
@@ -10,7 +11,7 @@ export const dynamic = "force-dynamic";
 /** Test mode only: stands in for the Bridge checkout. */
 export default async function FeeTest({ searchParams }: { searchParams: Promise<{ ref?: string }> }) {
   if (!testModeOn()) notFound();
-  const s = await requireClient();
+  const { s } = await requireCompanyPage();
   const { ref = "" } = await searchParams;
   const p = await db.paylockFeePayment.findFirst({ where: { providerRef: ref, provider: "test", agency: { ownerUserId: s.userId } } });
   if (!p) notFound();

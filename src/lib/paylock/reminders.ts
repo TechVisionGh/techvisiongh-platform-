@@ -4,7 +4,7 @@ import { db } from "@/lib/db";
 import { money } from "@/lib/portal";
 import { SITE_URL } from "@/lib/site";
 import { feeReminderKind } from "./plan";
-import { agencyLive, siteState } from "./service";
+import { agencyLive, privatePayUrl, siteState } from "./service";
 import { reminderKind } from "./state";
 import { emailReady, sendEmail, sendSms, sendWhatsApp, smsReady, whatsappReady, type Sent } from "./channels";
 
@@ -60,7 +60,7 @@ export async function runReminders(now = new Date()): Promise<RunReport> {
     const kind = reminderKind(inst.dueAt, now, site.graceDays);
     if (!kind) continue;
     const amount = money(kind === "before-due" || kind === "due" ? Math.max(Number(inst.amount), state.overdueAmount) : state.overdueAmount, site.currency);
-    const m = clientMessage(kind, { client: site.clientName, site: site.name, agency: site.agency.name, amount, dueAt: inst.dueAt, pausesOn: new Date(inst.dueAt.getTime() + site.graceDays * DAY), payUrl: `${SITE_URL}/pay/${site.siteKey}` });
+    const m = clientMessage(kind, { client: site.clientName, site: site.name, agency: site.agency.name, amount, dueAt: inst.dueAt, pausesOn: new Date(inst.dueAt.getTime() + site.graceDays * DAY), payUrl: privatePayUrl(SITE_URL, site.siteKey) });
     const channels: [string, () => Promise<Sent>][] = [];
     if (site.clientPhone && smsReady()) channels.push(["sms", () => sendSms(site.clientPhone, m.text, `pl-${inst.id}-${kind}`)]);
     if (site.clientPhone && whatsappReady()) channels.push(["whatsapp", () => sendWhatsApp(site.clientPhone, m.whatsapp)]);

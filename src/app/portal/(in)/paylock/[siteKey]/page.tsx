@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { requireClient } from "@/lib/auth";
+import { requireCompanyPage } from "@/lib/paylock/company";
 import { db } from "@/lib/db";
 import { agencyLive, siteState } from "@/lib/paylock/service";
 import { ManualPaymentForm, SiteSettingsForm } from "@/components/paylock/Forms";
@@ -10,7 +10,7 @@ import { companyManualPayment, companySiteSettings } from "../../../paylock-acti
 export const dynamic = "force-dynamic";
 
 export default async function CompanySite({ params }: { params: Promise<{ siteKey: string }> }) {
-  const s = await requireClient();
+  const { s } = await requireCompanyPage();
   const { siteKey } = await params;
   // Only a site of the company this account runs.
   const site = await db.paylockSite.findFirst({

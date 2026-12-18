@@ -11,7 +11,7 @@ Companies read the public guide at `/paylock-guide`. This file is for Tech Visio
 | Variable | What |
 |---|---|
 | `BRIDGE_SERVICE_ID`, `BRIDGE_CLIENT_KEY`, `BRIDGE_SECRET_KEY` | Tech Vision GH's Bridge account, for managed projects |
-| `PAYLOCK_CRON_SECRET` | A random string of 32 or more characters, for the daily job |
+| `PAYLOCK_CRON_SECRET` | Optional; the daily job works without it (see section 2) |
 | `MOOLRE_VAS_KEY` | Moolre SMS key (the same provider as Netwave Store) |
 | `PAYLOCK_SMS_SENDER` | Sender name approved by Moolre, up to 11 letters, e.g. `TechVision` |
 | `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_ID`, `WHATSAPP_TEMPLATE` | Optional, see section 3 |
@@ -20,14 +20,12 @@ Companies read the public guide at `/paylock-guide`. This file is for Tech Visio
 3. In Bridge, set the callback address to `https://techvisiongh.com/api/paylock/webhook/bridge`.
 4. In Admin, PayLock: add **Tech Vision GH** as a company on the **Managed** plan, for your own projects.
 
-## 2. Daily reminders (Hostinger cron)
+## 2. Daily job (Hostinger cron)
 
-In hPanel, Advanced, Cron Jobs, add a job once a day (for example 08:00) with this command,
-replacing SECRET with `PAYLOCK_CRON_SECRET`:
-
-```
-curl -fsS -X POST -H "Authorization: Bearer SECRET" https://techvisiongh.com/api/paylock/cron
-```
+Admin, PayLock, Reminders shows the exact command (its password is worked out from AUTH_SECRET, so nothing
+extra needs setting; PAYLOCK_CRON_SECRET of 32+ characters overrides it). In hPanel: Advanced, Cron Jobs,
+Custom, paste the command, run once a day, save. The job runs at most once every 5 minutes, whoever calls it.
+The admin page shows when it last ran.
 
 Clients get a reminder 3 days before, on the day, while late, and when the website pauses.
 Companies on their own gateway get one a week before their fee, on the day, and when their service pauses.

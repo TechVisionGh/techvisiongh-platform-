@@ -178,8 +178,8 @@ export function VerifyEmailForm({ action }: { action: Act }) {
   );
 }
 
-export function ResendCodeForm({ action }: { action: (s: AdminState) => Promise<AdminState> }) {
-  return <ActionForm action={action} submit="Send a new code">{null}</ActionForm>;
+export function ResendCodeForm({ action, label = "Send a new code" }: { action: () => Promise<AdminState>; label?: string }) {
+  return <ActionForm action={action} submit={label}>{null}</ActionForm>;
 }
 
 /** Pay the PayLock monthly fee to Tech Vision GH: Mobile Money prompt or card. */

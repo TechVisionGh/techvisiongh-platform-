@@ -1,7 +1,7 @@
 import "server-only";
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
-import { safeEqual } from "@/lib/security";
+import { clientKey, rateLimit, safeEqual } from "@/lib/security";
 import { apiKeyHash } from "./secrets";
 import { agencyLive } from "./service";
 
@@ -11,12 +11,19 @@ export type ApiAgency = NonNullable<Awaited<ReturnType<typeof db.paylockAgency.f
  * Checks "Authorization: Bearer plk_live_..." and returns the company it belongs to.
  * 401 for a missing or wrong key, 402 when the monthly fee has lapsed. Keys are stored only as hashes.
  */
+/** Wrong keys from one address: after 20 in an hour, that address is refused for the rest of the hour. */
+async function tooManyBadKeys() {
+  const row = await db.rateLimit.findUnique({ where: { key: `paylock-badkey:${await clientKey()}` } });
+  return !!row && row.resetAt > new Date() && row.count >= 20;
+}
+
 export async function apiAgency(req: Request): Promise<{ agency: ApiAgency } | { error: NextResponse }> {
+  if (await tooManyBadKeys()) return { error: apiError(429, "Too many wrong API keys from this address. Try again in an hour.") };
   const m = /^Bearer (plk_live_[A-Za-z0-9_-]{32})$/.exec(req.headers.get("authorization") ?? "");
-  if (!m) return { error: apiError(401, "Send your PayLock API key as: Authorization: Bearer plk_live_...") };
+  if (!m) { await rateLimit("paylock-badkey", 20, 3600); return { error: apiError(401, "Send your PayLock API key as: Authorization: Bearer plk_live_...") }; }
   const hash = apiKeyHash(m[1]);
   const agency = await db.paylockAgency.findUnique({ where: { apiKeyHash: hash } });
-  if (!agency || !agency.apiKeyHash || !safeEqual(agency.apiKeyHash, hash)) return { error: apiError(401, "This API key is not valid.") };
+  if (!agency || !agency.apiKeyHash || !safeEqual(agency.apiKeyHash, hash)) { await rateLimit("paylock-badkey", 20, 3600); return { error: apiError(401, "This API key is not valid.") }; }
   if (!agency.active) return { error: apiError(403, "Your PayLock account has been switched off by Tech Vision GH. Your clients' websites stay online. Contact Tech Vision GH.") };
   if (!agencyLive(agency)) {
     return { error: apiError(402, "Your PayLock subscription has lapsed. Your clients' websites stay online; pay the monthly fee to use the API again.") };

@@ -33,7 +33,8 @@ export interface PaymentProvider {
 
 type AgencyLike = { plan: "MANAGED" | "OWN_GATEWAY"; gateway: string; gatewaySecrets: unknown };
 
-export const testModeOn = () => process.env.PAYLOCK_TEST_MODE === "true";
+/** Test payments (no real money). Impossible in a production build, whatever the settings say. */
+export const testModeOn = () => process.env.PAYLOCK_TEST_MODE === "true" && process.env.NODE_ENV !== "production";
 
 function bridgeProvider(c: BridgeCreds): PaymentProvider {
   return {

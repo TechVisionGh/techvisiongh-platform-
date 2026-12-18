@@ -1,53 +1,33 @@
 import "server-only";
-import { lookup } from "node:dns/promises";
-import { isPrivateAddress, snippetPresent } from "./watch";
+import { safeRequest } from "./safefetch";
+import { snippetPresent } from "./watch";
 
 /**
  * Visits a client's website and reports whether the PayLock code is on its home page.
- * Safe against being pointed at our own network: https only, the address is resolved first and
- * private addresses are refused, redirects are followed by hand (max 3) and each one re-checked,
- * at most 1 MB is read, 15 seconds in all.
+ * Uses safeRequest (https only, private addresses refused when connecting). Redirects are followed
+ * by hand (at most 3), each re-checked. It looks like an ordinary browser, so a website cannot show
+ * the code only to PayLock.
  */
 export type ScanResult = { reachable: true; found: boolean } | { reachable: false; reason: string };
 
-export async function scanSite(domain: string, siteKey: string): Promise<ScanResult> {
+const BROWSER_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36";
+
+export async function scanSite(domain: string, siteKey: string, request = safeRequest): Promise<ScanResult> {
   let url = `https://${domain.replace(/^https?:\/\//, "").replace(/\/.*$/, "")}/`;
-  const deadline = AbortSignal.timeout(15_000);
   for (let hop = 0; hop < 4; hop++) {
-    let u: URL;
-    try { u = new URL(url); } catch { return { reachable: false, reason: "bad address" }; }
-    if (u.protocol !== "https:") return { reachable: false, reason: "not https" };
+    let r;
     try {
-      const addrs = await lookup(u.hostname, { all: true });
-      if (!addrs.length || addrs.some((a) => isPrivateAddress(a.address))) return { reachable: false, reason: "private address" };
-    } catch {
-      return { reachable: false, reason: "domain not found" };
+      r = await request(url, { headers: { "User-Agent": BROWSER_UA, Accept: "text/html,application/xhtml+xml", "Accept-Language": "en-GB,en;q=0.9" }, stopWhen: (html) => snippetPresent(html, siteKey) });
+    } catch (e) {
+      return { reachable: false, reason: (e as Error).message === "private address refused" ? "private address" : "no answer" };
     }
-    let r: Response;
-    try {
-      r = await fetch(u, { redirect: "manual", signal: deadline, headers: { "User-Agent": "PayLock-Check/1.0 (+https://techvisiongh.com/paylock-guide)", Accept: "text/html" } });
-    } catch {
-      return { reachable: false, reason: "no answer" };
-    }
-    if (r.status >= 300 && r.status < 400 && r.headers.get("location")) {
-      url = new URL(r.headers.get("location")!, u).toString();
+    if (r.status >= 300 && r.status < 400 && r.headers.location) {
+      try { url = new URL(r.headers.location, url).toString(); } catch { return { reachable: false, reason: "bad redirect" }; }
+      if (!url.startsWith("https://")) return { reachable: false, reason: "not https" };
       continue;
     }
-    if (r.status !== 200 || !/text\/html/i.test(r.headers.get("content-type") ?? "")) return { reachable: false, reason: `status ${r.status}` };
-    const reader = r.body?.getReader();
-    let html = "";
-    if (reader) {
-      const dec = new TextDecoder();
-      for (let total = 0; total < 1_048_576; ) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        total += value.length;
-        html += dec.decode(value, { stream: true });
-        if (snippetPresent(html, siteKey)) { reader.cancel().catch(() => {}); return { reachable: true, found: true }; }
-      }
-      reader.cancel().catch(() => {});
-    }
-    return { reachable: true, found: snippetPresent(html, siteKey) };
+    if (r.status !== 200 || !/text\/html/i.test(r.headers["content-type"] ?? "")) return { reachable: false, reason: `status ${r.status}` };
+    return { reachable: true, found: snippetPresent(r.body, siteKey) };
   }
   return { reachable: false, reason: "too many redirects" };
 }

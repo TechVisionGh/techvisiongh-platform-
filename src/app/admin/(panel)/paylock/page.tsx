@@ -6,6 +6,7 @@ import { daysToRenewal } from "@/lib/paylock/plan";
 import { agencyLive, siteState } from "@/lib/paylock/service";
 import { AddCompanyForm, RunRemindersForm, SignupFeeForm } from "@/components/paylock/Forms";
 import { signupFee } from "@/lib/paylock/signup";
+import { cronCommand } from "@/lib/paylock/cron";
 import { smsReady, whatsappReady } from "@/lib/paylock/channels";
 import { smtpAccount } from "@/lib/mail";
 import { addCompanyAction, runRemindersAction, setSignupFeeAction } from "../../paylock-actions";
@@ -17,6 +18,7 @@ const fmt = (d: Date) => d.toLocaleDateString("en-GB", { day: "numeric", month: 
 
 export default async function PaylockHome() {
   const s = await requireStaff();
+  const lastRun = await db.setting.findUnique({ where: { key: "paylock:cronLastRun" } });
   const companies = await db.paylockAgency.findMany({ orderBy: [{ plan: "asc" }, { name: "asc" }], include: { sites: { include: { instalments: true } } } });
   const now = new Date();
   const rows = companies.map((a) => {
@@ -74,6 +76,17 @@ export default async function PaylockHome() {
             <li>Email: {smtpAccount() ? "on" : "off, set up mail in Settings"}</li>
           </ul>
           <div className="mt-6"><RunRemindersForm action={runRemindersAction} /></div>
+          <h3 className="mt-10 text-xl">Daily job (Hostinger cron)</h3>
+          {(() => { const last = lastRun?.value as { at?: string; sent?: number; scanned?: number; codeMissing?: number } | null; return (
+            <p className="mt-2">{last?.at ? `Last run ${new Date(last.at).toLocaleString("en-GB", { timeZone: "Africa/Accra", dateStyle: "medium", timeStyle: "short" })}: ${last.sent ?? 0} reminders sent, ${last.scanned ?? 0} websites checked${last.codeMissing ? `, code missing on ${last.codeMissing}` : ""}.` : "It has not run yet. Set it up with the steps below."}</p>
+          ); })()}
+          <ol className="mt-3 list-decimal space-y-1 pl-6">
+            <li>In hPanel, open Advanced, then Cron Jobs.</li>
+            <li>Choose Custom, and paste the command below.</li>
+            <li>Set it to run once a day (for example minute 0, hour 7, every day, month and weekday), then save.</li>
+          </ol>
+          <label htmlFor="cron-cmd" className="mt-4 block font-semibold">Cron command (keep it private)</label>
+          <textarea id="cron-cmd" readOnly rows={3} className="input mt-1 w-full font-mono text-sm" value={cronCommand() ?? "AUTH_SECRET is not set"} />
         </section>
       )}
 

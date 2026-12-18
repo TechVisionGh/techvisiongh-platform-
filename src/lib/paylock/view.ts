@@ -1,5 +1,6 @@
 import { SITE_URL } from "@/lib/site";
 import type { LockResult } from "./state";
+import { privatePayUrl } from "./service";
 
 type SiteRow = {
   siteKey: string; name: string; domain: string; clientName: string; clientEmail: string; clientPhone: string;
@@ -16,6 +17,6 @@ export function siteView(s: SiteRow, state: LockResult) {
     state: state.state, overdueAmount: state.overdueAmount, balance: state.balance, locksAt: state.locksAt,
     instalments: s.instalments.map((i) => ({ id: i.id, label: i.label, amount: Number(i.amount), dueAt: i.dueAt, paidAt: i.paidAt })),
     snippet: `<script src="${SITE_URL}/api/paylock/lock.js" data-key="${s.siteKey}" defer></script>`,
-    payUrl: `${SITE_URL}/pay/${s.siteKey}`,
+    payUrl: privatePayUrl(SITE_URL, s.siteKey),
   };
 }

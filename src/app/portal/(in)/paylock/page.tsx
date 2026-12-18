@@ -1,5 +1,4 @@
-import { redirect } from "next/navigation";
-import { requireClient } from "@/lib/auth";
+import { requireCompanyPage } from "@/lib/paylock/company";
 import { db } from "@/lib/db";
 import { money } from "@/lib/portal";
 import { SITE_URL } from "@/lib/site";
@@ -14,10 +13,8 @@ export const dynamic = "force-dynamic";
 const fmt = (d: Date) => d.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
 
 export default async function CompanyDashboard({ searchParams }: { searchParams: Promise<{ verified?: string }> }) {
-  const s = await requireClient();
-  const a = await db.paylockAgency.findFirst({ where: { ownerUserId: s.userId }, include: { sites: { include: { instalments: true }, orderBy: { createdAt: "desc" } } } });
-  if (!a) redirect("/portal");
-  if (a.selfSignup && !a.emailVerifiedAt) redirect("/portal/paylock/verify");
+  const { agency: me } = await requireCompanyPage();
+  const a = await db.paylockAgency.findUniqueOrThrow({ where: { id: me.id }, include: { sites: { include: { instalments: true }, orderBy: { createdAt: "desc" } } } });
   const { verified } = await searchParams;
   const live = agencyLive(a);
   const connected = (x: typeof a) => x.plan === "MANAGED" || !!openKeys(x.gatewaySecrets);

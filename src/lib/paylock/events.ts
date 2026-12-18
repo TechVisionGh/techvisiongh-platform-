@@ -1,8 +1,7 @@
 import "server-only";
 import { createHmac } from "node:crypto";
-import { lookup } from "node:dns/promises";
 import { openSecret } from "./secrets";
-import { isPrivateAddress } from "./watch";
+import { safeRequest } from "./safefetch";
 
 /**
  * Notifications to a company's own system ("webhooks"), signed with its webhook secret:
@@ -21,17 +20,13 @@ export async function emit(agency: { webhookUrl: string; webhookSecret: unknown 
     if (!agency.webhookUrl) return false;
     const secret = openSecret(agency.webhookSecret);
     if (!secret) return false;
-    const u = new URL(agency.webhookUrl);
-    if (u.protocol !== "https:") return false;
-    const addrs = await lookup(u.hostname, { all: true });
-    if (!addrs.length || addrs.some((a) => isPrivateAddress(a.address))) return false;
     const body = JSON.stringify({ type, created: new Date().toISOString(), data });
-    const r = await fetch(u, {
-      method: "POST", redirect: "manual", signal: AbortSignal.timeout(10_000),
-      headers: { "Content-Type": "application/json", "User-Agent": "PayLock-Webhook/1.0", "X-PayLock-Signature": signBody(secret, body) },
-      body,
+    // safeRequest: https only, private addresses refused at connect time, no redirects, 10 seconds.
+    const r = await safeRequest(agency.webhookUrl, {
+      method: "POST", timeoutMs: 10_000, maxBytes: 16_384, body,
+      headers: { "Content-Type": "application/json", "Content-Length": String(Buffer.byteLength(body)), "User-Agent": "PayLock-Webhook/1.0", "X-PayLock-Signature": signBody(secret, body) },
     });
-    return r.ok;
+    return r.status >= 200 && r.status < 300;
   } catch {
     return false;
   }

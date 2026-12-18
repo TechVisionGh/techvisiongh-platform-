@@ -1,45 +1,60 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import crypto from "node:crypto";
 vi.mock("server-only", () => ({}));
-const lookup = vi.fn();
-vi.mock("node:dns/promises", () => ({ lookup: (...a: unknown[]) => lookup(...a) }));
 const { scanSite } = await import("../../src/lib/paylock/scan");
 const { signBody } = await import("../../src/lib/paylock/events");
+const { safeRequest } = await import("../../src/lib/paylock/safefetch");
 
 const key = "pl_" + "c".repeat(24);
-const page = (body: string, status = 200, headers: Record<string, string> = { "content-type": "text/html; charset=utf-8" }) => new Response(body, { status, headers });
+type R = { status: number; headers: Record<string, string>; body: string };
+const html = (body: string): R => ({ status: 200, headers: { "content-type": "text/html; charset=utf-8" }, body });
+const fake = (...answers: (R | Error)[]) => {
+  const calls: string[] = [];
+  const fn = async (url: string, o?: { headers?: Record<string, string> }) => {
+    calls.push(url + " " + (o?.headers?.["User-Agent"] ?? ""));
+    const a = answers.shift()!;
+    if (a instanceof Error) throw a;
+    return a;
+  };
+  return Object.assign(fn, { calls });
+};
 
 describe("daily website check", () => {
-  beforeEach(() => { lookup.mockReset(); lookup.mockResolvedValue([{ address: "93.184.216.34", family: 4 }]); });
-
-  it("finds the code", async () => {
-    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(page(`<html><head><script src="https://techvisiongh.com/api/paylock/lock.js" data-key="${key}" defer></script></head></html>`)));
-    expect(await scanSite("kofishop.com", key)).toEqual({ reachable: true, found: true });
+  it("finds the code, looking like an ordinary browser", async () => {
+    const f = fake(html(`<script src="https://techvisiongh.com/api/paylock/lock.js" data-key="${key}" defer></script>`));
+    expect(await scanSite("kofishop.com", key, f as never)).toEqual({ reachable: true, found: true });
+    expect(f.calls[0]).toMatch(/^https:\/\/kofishop\.com\/ Mozilla\/5\.0/);
   });
   it("notices the code is gone", async () => {
-    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(page("<html><head></head><body>Shop</body></html>")));
-    expect(await scanSite("kofishop.com", key)).toEqual({ reachable: true, found: false });
+    expect(await scanSite("kofishop.com", key, fake(html("<p>Shop</p>")) as never)).toEqual({ reachable: true, found: false });
   });
-  it("follows redirects (www) and checks each address", async () => {
-    const f = vi.fn().mockResolvedValueOnce(page("", 301, { location: "https://www.kofishop.com/" })).mockResolvedValueOnce(page(`<script src="/api/paylock/lock.js" data-key="${key}"></script>`));
-    vi.stubGlobal("fetch", f);
-    expect(await scanSite("kofishop.com", key)).toEqual({ reachable: true, found: true });
-    expect(lookup).toHaveBeenCalledTimes(2);
+  it("follows https redirects", async () => {
+    const f = fake({ status: 301, headers: { location: "https://www.kofishop.com/" }, body: "" }, html(`<script src="/api/paylock/lock.js" data-key="${key}"></script>`));
+    expect(await scanSite("kofishop.com", key, f as never)).toEqual({ reachable: true, found: true });
+    expect(f.calls[1]).toMatch(/^https:\/\/www\.kofishop\.com\//);
   });
-  it("refuses to visit private addresses, even after a redirect", async () => {
-    lookup.mockResolvedValueOnce([{ address: "93.184.216.34", family: 4 }]).mockResolvedValueOnce([{ address: "169.254.169.254", family: 4 }]);
-    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(page("", 302, { location: "https://metadata.internal/" })));
-    expect(await scanSite("kofishop.com", key)).toEqual({ reachable: false, reason: "private address" });
+  it("refuses redirects to plain http", async () => {
+    expect(await scanSite("kofishop.com", key, fake({ status: 301, headers: { location: "http://kofishop.com/" }, body: "" }) as never)).toMatchObject({ reachable: false });
   });
-  it("refuses plain http redirects", async () => {
-    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(page("", 301, { location: "http://kofishop.com/" })));
-    expect(await scanSite("kofishop.com", key)).toMatchObject({ reachable: false });
+  it("reports private addresses", async () => {
+    expect(await scanSite("kofishop.com", key, fake(new Error("private address refused")) as never)).toEqual({ reachable: false, reason: "private address" });
   });
   it("does not call a site that is down 'code removed'", async () => {
-    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(page("error", 503)));
-    expect(await scanSite("kofishop.com", key)).toMatchObject({ reachable: false });
-    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("timeout")));
-    expect(await scanSite("kofishop.com", key)).toMatchObject({ reachable: false });
+    expect(await scanSite("kofishop.com", key, fake({ status: 503, headers: { "content-type": "text/html" }, body: "" }) as never)).toMatchObject({ reachable: false });
+    expect(await scanSite("kofishop.com", key, fake(new Error("timeout")) as never)).toMatchObject({ reachable: false });
+  });
+});
+
+describe("safe requests", () => {
+  it("refuses to connect to this machine, even by name", async () => {
+    await expect(safeRequest("https://localhost:9/")).rejects.toThrow(/private address/);
+    await expect(safeRequest("https://127.0.0.1:9/")).rejects.toThrow(/private address/);
+    await expect(safeRequest("https://[::1]:9/")).rejects.toThrow(/private address/);
+    await expect(safeRequest("https://169.254.169.254/latest/meta-data/")).rejects.toThrow(/private address/);
+  });
+  it("refuses plain http and addresses with passwords", async () => {
+    await expect(safeRequest("http://example.com/")).rejects.toThrow(/https only/);
+    await expect(safeRequest("https://user:pw@example.com/")).rejects.toThrow(/credentials/);
   });
 });
 
