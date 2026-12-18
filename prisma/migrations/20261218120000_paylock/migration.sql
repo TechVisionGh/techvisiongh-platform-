@@ -24,6 +24,20 @@ CREATE TABLE `PaylockAgency` (
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 -- CreateTable
+CREATE TABLE `PaylockFeeReminder` (
+    `id` VARCHAR(191) NOT NULL,
+    `agencyId` VARCHAR(191) NOT NULL,
+    `periodEnd` DATETIME(3) NOT NULL,
+    `kind` VARCHAR(191) NOT NULL,
+    `channel` VARCHAR(191) NOT NULL,
+    `ok` BOOLEAN NOT NULL DEFAULT false,
+    `sentAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+
+    UNIQUE INDEX `PaylockFeeReminder_agencyId_periodEnd_kind_channel_key`(`agencyId`, `periodEnd`, `kind`, `channel`),
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- CreateTable
 CREATE TABLE `PaylockSubscriptionPayment` (
     `id` VARCHAR(191) NOT NULL,
     `agencyId` VARCHAR(191) NOT NULL,
@@ -100,11 +114,15 @@ CREATE TABLE `PaylockReminder` (
     `instalmentId` VARCHAR(191) NOT NULL,
     `kind` VARCHAR(191) NOT NULL,
     `channel` VARCHAR(191) NOT NULL,
+    `ok` BOOLEAN NOT NULL DEFAULT false,
     `sentAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
 
     UNIQUE INDEX `PaylockReminder_instalmentId_kind_channel_key`(`instalmentId`, `kind`, `channel`),
     PRIMARY KEY (`id`)
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- AddForeignKey
+ALTER TABLE `PaylockFeeReminder` ADD CONSTRAINT `PaylockFeeReminder_agencyId_fkey` FOREIGN KEY (`agencyId`) REFERENCES `PaylockAgency`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE `PaylockSubscriptionPayment` ADD CONSTRAINT `PaylockSubscriptionPayment_agencyId_fkey` FOREIGN KEY (`agencyId`) REFERENCES `PaylockAgency`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;

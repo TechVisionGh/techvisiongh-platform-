@@ -4,8 +4,10 @@ import { db } from "@/lib/db";
 import { money } from "@/lib/portal";
 import { daysToRenewal } from "@/lib/paylock/plan";
 import { agencyLive, siteState } from "@/lib/paylock/service";
-import { AddCompanyForm } from "@/components/paylock/Forms";
-import { addCompanyAction } from "../../paylock-actions";
+import { AddCompanyForm, RunRemindersForm } from "@/components/paylock/Forms";
+import { smsReady, whatsappReady } from "@/lib/paylock/channels";
+import { smtpAccount } from "@/lib/mail";
+import { addCompanyAction, runRemindersAction } from "../../paylock-actions";
 
 export const metadata = { title: "PayLock" };
 export const dynamic = "force-dynamic";
@@ -27,7 +29,7 @@ export default async function PaylockHome() {
   return (
     <div>
       <h1 className="text-4xl">PayLock</h1>
-      <p className="mt-2 max-w-2xl">Websites paid in instalments. Your own projects are paid into Tech Vision GH&apos;s Bridge account. Companies on their own gateway collect their own money and pay you a monthly fee.</p>
+      <p className="mt-2 max-w-2xl">Websites paid in instalments. Your own projects are paid into Tech Vision GH&apos;s Bridge account. Companies on their own gateway collect their own money and pay you a monthly fee. Companies can read the <a href="/paylock-guide" className="underline">PayLock guide</a>; setup steps are in docs/PAYLOCK.md.</p>
 
       <dl className="mt-8 grid gap-4 sm:grid-cols-4">
         <div className="card p-4"><dt className="text-sm text-muted">Websites</dt><dd className="text-3xl">{rows.reduce((n, r) => n + r.sites, 0)}</dd></div>
@@ -60,6 +62,19 @@ export default async function PaylockHome() {
           </div>
         )}
       </section>
+
+      {s.user.role === "ADMIN" && (
+        <section aria-labelledby="rem" className="mt-14 max-w-xl">
+          <h2 id="rem" className="text-2xl">Reminders</h2>
+          <p className="mt-2">Clients get a reminder 3 days before each payment, on the day, when it is late and when the website pauses. Companies get one a week before their fee, on the day and when their service pauses. Each is sent once. The daily job sends them; you can also send them now.</p>
+          <ul className="mt-3 list-disc pl-6">
+            <li>Text messages (Moolre): {smsReady() ? "on" : "off, add MOOLRE_VAS_KEY in hPanel"}</li>
+            <li>WhatsApp: {whatsappReady() ? "on" : "off, add the WhatsApp settings in hPanel"}</li>
+            <li>Email: {smtpAccount() ? "on" : "off, set up mail in Settings"}</li>
+          </ul>
+          <div className="mt-6"><RunRemindersForm action={runRemindersAction} /></div>
+        </section>
+      )}
 
       {s.user.role === "ADMIN" && (
         <section aria-labelledby="addco" className="mt-14 max-w-xl">

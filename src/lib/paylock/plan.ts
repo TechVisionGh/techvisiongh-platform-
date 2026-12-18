@@ -86,3 +86,13 @@ function addMonths(isoDate: string, months: number) {
   if (d.getUTCDate() !== day) d.setUTCDate(0);
   return d.toISOString().slice(0, 10);
 }
+
+/** Which reminder a company should get about its monthly fee, or null. Stages span days so a missed run catches up. */
+export function feeReminderKind(paidUntil: Date | null, now: Date): "week-before" | "due" | "lapsed" | null {
+  if (!paidUntil) return null;
+  const days = Math.floor((paidUntil.getTime() - now.getTime()) / DAY);
+  if (days <= 7 && days > 1) return "week-before";
+  if (days <= 1 && days >= -SUBSCRIPTION_GRACE_DAYS) return "due";
+  if (days < -SUBSCRIPTION_GRACE_DAYS && days >= -SUBSCRIPTION_GRACE_DAYS - 3) return "lapsed";
+  return null;
+}

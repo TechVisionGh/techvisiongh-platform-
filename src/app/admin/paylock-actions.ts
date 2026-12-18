@@ -97,3 +97,12 @@ export async function manualPaymentAction(agencyId: string, siteKey: string, _: 
   revalidatePath("/admin/paylock");
   return { ok: true, message: `GHS ${money(amount)} recorded (reference ${ref}).` };
 }
+
+/** Admin only: send any reminders that are due now (the daily job does this too). */
+export async function runRemindersAction(_: AdminState): Promise<AdminState> {
+  const s = await requireAdmin();
+  const { runReminders } = await import("@/lib/paylock/reminders");
+  const r = await runReminders();
+  await audit(s.userId, "paylock.reminders_run", "paylock", "", `${r.sent} sent, ${r.failed} failed`);
+  return { ok: r.failed === 0, message: r.sent + r.failed === 0 ? "No reminders were due." : `${r.sent} sent, ${r.failed} could not be sent and will be tried again next time.${r.details.length ? " " + r.details.slice(0, 10).join("; ") + "." : ""}` };
+}

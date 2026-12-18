@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { computeLockState, originAllowed, reminderKind, splitFee } from "../../src/lib/paylock/state";
+import { computeLockState, originAllowed, reminderKind } from "../../src/lib/paylock/state";
 
 const d = (s: string) => new Date(`${s}T12:00:00Z`);
 const plan = [
@@ -49,8 +49,10 @@ describe("paylock helpers", () => {
     expect(reminderKind(d("2026-12-10"), d("2026-12-12"), 7)).toBe("overdue");
     expect(reminderKind(d("2026-12-10"), d("2026-12-17"), 7)).toBe("locked");
     expect(reminderKind(d("2026-12-10"), d("2026-12-01"), 7)).toBeNull();
+    expect(reminderKind(d("2026-12-10"), d("2026-12-08"), 7)).toBe("before-due"); // a missed run is caught up
+    expect(reminderKind(d("2026-12-10"), d("2026-12-19"), 7)).toBe("locked");
+    expect(reminderKind(d("2026-12-10"), d("2026-12-25"), 7)).toBeNull(); // no endless messages
   });
-  it("splits the platform fee", () => expect(splitFee(1200, 2.5)).toEqual({ fee: 30, agency: 1170 }));
   it("only answers the registered domain", () => {
     expect(originAllowed("https://www.client.com", "client.com")).toBe(true);
     expect(originAllowed("https://shop.client.com", "https://client.com/")).toBe(true);
@@ -97,5 +99,19 @@ describe("paylock schedules", () => {
     expect(parseSchedule("Deposit, 100, 2026-11-01\nMonth 2, abc, 2026-12-01")).toMatchObject({ ok: false, line: 2 });
     expect(parseSchedule("Month 2, 100, 01/12/2026")).toMatchObject({ ok: false, line: 1 });
     expect(parseSchedule("")).toMatchObject({ ok: false });
+  });
+});
+
+import { feeReminderKind } from "../../src/lib/paylock/plan";
+describe("company fee reminders", () => {
+  const now = d("2026-12-18");
+  it("warns a week before, on the day, and when the service pauses", () => {
+    expect(feeReminderKind(d("2026-12-24"), now)).toBe("week-before");
+    expect(feeReminderKind(d("2026-12-19"), now)).toBe("due");
+    expect(feeReminderKind(d("2026-12-14"), now)).toBe("due");
+    expect(feeReminderKind(d("2026-12-11"), now)).toBe("lapsed");
+    expect(feeReminderKind(d("2027-02-01"), now)).toBeNull();
+    expect(feeReminderKind(d("2026-11-01"), now)).toBeNull();
+    expect(feeReminderKind(null, now)).toBeNull();
   });
 });

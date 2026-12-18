@@ -58,20 +58,17 @@ export function computeLockState(
   return { state, overdueAmount, balance, daysOverdue, locksAt, nextDue };
 }
 
-/** Which reminder is due today for an unpaid instalment, if any. */
+/**
+ * Which reminder stage an unpaid instalment is in. Each stage covers a few days, so a missed daily run
+ * still sends it the next day; each stage is sent at most once per channel (enforced in the database).
+ */
 export function reminderKind(dueAt: Date, now: Date, graceDays: number): "before-due" | "due" | "overdue" | "locked" | null {
   const days = Math.floor((now.getTime() - dueAt.getTime()) / DAY);
-  if (days === -3) return "before-due";
+  if (days >= -3 && days < 0) return "before-due";
   if (days === 0) return "due";
   if (days > 0 && days < graceDays) return "overdue";
-  if (days === graceDays) return "locked";
+  if (days >= graceDays && days < graceDays + 3) return "locked";
   return null;
-}
-
-/** Split a payment amount across the platform fee and the agency. */
-export function splitFee(amount: number, feePercent: number) {
-  const fee = round((amount * feePercent) / 100);
-  return { fee, agency: round(amount - fee) };
 }
 
 /** Domain check for the snippet: the page's origin must match the registered domain (or a subdomain). */

@@ -579,8 +579,23 @@ model PaylockAgency {
   active         Boolean                   @default(true)
   sites          PaylockSite[]
   subscriptions  PaylockSubscriptionPayment[]
+  feeReminders   PaylockFeeReminder[]
   createdAt      DateTime                  @default(now())
   updatedAt      DateTime                  @updatedAt
+}
+
+/** Reminders to a company about its monthly fee, once per stage and channel for each paid-up period. */
+model PaylockFeeReminder {
+  id        String        @id @default(cuid())
+  agencyId  String
+  agency    PaylockAgency @relation(fields: [agencyId], references: [id], onDelete: Cascade)
+  periodEnd DateTime // the paidUntil date the reminder is about
+  kind      String // week-before | due | lapsed
+  channel   String // sms | email
+  ok        Boolean       @default(false)
+  sentAt    DateTime      @default(now())
+
+  @@unique([agencyId, periodEnd, kind, channel])
 }
 
 /** Monthly fees a company paid to Tech Vision GH. */
@@ -660,6 +675,7 @@ model PaylockReminder {
   instalmentId String
   kind         String // before-due | due | overdue | locked
   channel      String // sms | whatsapp | email
+  ok           Boolean     @default(false)
   sentAt       DateTime    @default(now())
 
   @@unique([instalmentId, kind, channel])

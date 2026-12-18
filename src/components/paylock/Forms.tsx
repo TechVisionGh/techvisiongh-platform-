@@ -150,3 +150,7 @@ export function OwnerForm({ action, current }: { action: Act; current: string })
     </ActionForm>
   );
 }
+
+export function RunRemindersForm({ action }: { action: (s: AdminState) => Promise<AdminState> }) {
+  return <ActionForm action={action} submit="Send due reminders now">{null}</ActionForm>;
+}

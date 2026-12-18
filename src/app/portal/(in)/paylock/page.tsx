@@ -23,6 +23,7 @@ export default async function CompanyDashboard() {
   return (
     <div>
       <h1 className="text-4xl">PayLock for {a.name}</h1>
+      <p className="mt-2">New to PayLock? Read the <a href="/paylock-guide" className="underline">PayLock guide</a>.</p>
       {!live && (
         <div role="alert" className="mt-6 border-2 border-danger p-4">
           <p className="font-semibold">Your PayLock subscription has lapsed.</p>
