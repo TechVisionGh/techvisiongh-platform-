@@ -52,3 +52,22 @@ export async function confirmPayment(providerRef: string) {
   });
 }
 
+
+/**
+ * Asks the provider about one of our payments and settles it. Called from the callback, the landing page
+ * and the waiting page. Bridge's answer is the only thing that confirms a payment, and it must cover our amount.
+ */
+export async function settlePayment(providerRef: string) {
+  const { providerById } = await import("./providers");
+  const payment = await db.paylockPayment.findUnique({ where: { providerRef } });
+  if (!payment || payment.status !== "pending") return payment;
+  const provider = providerById(payment.provider);
+  if (!provider) return payment;
+  const st = await provider.check(providerRef).catch(() => ({ state: "unknown" as const, amount: null }));
+  if (st.state === "success" && st.amount != null && st.amount + 0.001 >= Number(payment.amount)) {
+    await confirmPayment(providerRef);
+  } else if (st.state === "failed" || st.state === "cancelled") {
+    await db.paylockPayment.updateMany({ where: { id: payment.id, status: "pending" }, data: { status: "failed" } });
+  }
+  return db.paylockPayment.findUnique({ where: { providerRef } });
+}

@@ -2,11 +2,12 @@
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { rateLimit } from "@/lib/security";
+import { MOMO_NETWORKS, normaliseGhNumber, type MomoNetwork } from "@/lib/paylock/bridge";
 import { activeProvider, testModeOn } from "@/lib/paylock/providers";
 import { confirmPayment, loadSite, newPaymentRef, siteState } from "@/lib/paylock/service";
 
-/** Starts a payment for what is overdue now, or the next instalment if nothing is overdue. */
-export async function startPayment(siteKey: string) {
+/** Starts a payment for what is overdue now, or the next instalment. The amount comes from our records, never the form. */
+export async function startPayment(siteKey: string, form: FormData) {
   if (!(await rateLimit("paylock-pay", 20, 3600))) redirect(`/pay/${siteKey}?error=busy`);
   const site = await loadSite(siteKey);
   if (!site) redirect("/");
@@ -15,22 +16,29 @@ export async function startPayment(siteKey: string) {
   if (amount <= 0) redirect(`/pay/${siteKey}`);
 
   const provider = activeProvider();
+  if (!provider) redirect(`/pay/${siteKey}?error=provider`);
+
+  const method = form.get("method") === "momo" ? "momo" : "card";
+  let momo: { number: string; network: MomoNetwork } | undefined;
+  if (method === "momo") {
+    const number = normaliseGhNumber(String(form.get("number") ?? ""));
+    const network = String(form.get("network") ?? "") as MomoNetwork;
+    if (!number || !(network in MOMO_NETWORKS)) redirect(`/pay/${siteKey}?error=number`);
+    momo = { number, network };
+  }
+
   const reference = newPaymentRef();
   await db.paylockPayment.create({ data: { siteId: site.id, amount, provider: provider.id, providerRef: reference } });
-  let url: string;
-  try {
-    url = await provider.createCheckout({
-      reference,
-      amount,
-      currency: site.currency,
-      siteKey,
-      description: `${site.name} instalment`,
-      customer: { name: site.clientName, email: site.clientEmail, phone: site.clientPhone },
-    });
-  } catch {
+  const r = await provider
+    .start({ reference, amount, siteKey, description: `${site.name} instalment`, name: site.clientName, method, momo })
+    .catch(() => ({ kind: "error" as const, message: "no answer" }));
+
+  if (r.kind === "error") {
+    await db.paylockPayment.update({ where: { providerRef: reference }, data: { status: "failed" } });
     redirect(`/pay/${siteKey}?error=provider`);
   }
-  redirect(url);
+  if (r.kind === "redirect") redirect(r.url);
+  redirect(`/pay/${siteKey}/done?ref=${encodeURIComponent(reference)}&momo=1`);
 }
 
 /** Test checkout only: pretends the provider confirmed the payment. */
@@ -39,5 +47,5 @@ export async function simulatePayment(siteKey: string, reference: string) {
   const payment = await db.paylockPayment.findUnique({ where: { providerRef: reference }, include: { site: true } });
   if (!payment || payment.site.siteKey !== siteKey || payment.provider !== "test") redirect(`/pay/${siteKey}`);
   await confirmPayment(reference);
-  redirect(`/pay/${siteKey}?paid=1`);
+  redirect(`/pay/${siteKey}/done?ref=${encodeURIComponent(reference)}`);
 }

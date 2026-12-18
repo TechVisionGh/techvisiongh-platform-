@@ -26,6 +26,7 @@ export default async function PayPage({ params, searchParams }: { params: Promis
 
       {q.paid && <p role="status" className="mt-6 rounded-lg border p-4">Thank you. Your payment was received{s.state === "ok" ? " and the website is fully online." : "."}</p>}
       {q.error === "provider" && <p role="alert" className="mt-6 rounded-lg border p-4">Online payment is not available right now. Please contact {site.agency.name}.</p>}
+      {q.error === "number" && <p role="alert" className="mt-6 rounded-lg border p-4">Please enter a Ghana Mobile Money number, such as 024 123 4567, and choose the network.</p>}
       {q.error === "busy" && <p role="alert" className="mt-6 rounded-lg border p-4">Too many attempts. Please try again in a while.</p>}
 
       <section aria-labelledby="status" className="mt-8 rounded-xl border p-6">
@@ -38,12 +39,34 @@ export default async function PayPage({ params, searchParams }: { params: Promis
           {s.locksAt && <div><dt className="text-sm text-muted">Pauses on</dt><dd>{fmt(s.locksAt)}</dd></div>}
           {s.nextDue && <div><dt className="text-sm text-muted">Next instalment</dt><dd>{money(s.nextDue.amount, site.currency)} on {fmt(s.nextDue.dueAt)}</dd></div>}
         </dl>
-        {payNow > 0 && (
-          <form action={pay} className="mt-6">
-            <button className="rounded-lg bg-[var(--fg,#111)] px-5 py-3 font-semibold text-[var(--bg,#fff)]">Pay {money(payNow, site.currency)}</button>
-          </form>
-        )}
       </section>
+
+      {payNow > 0 && (
+        <section aria-labelledby="paynow" className="mt-8 rounded-xl border p-6">
+          <h2 id="paynow" className="text-2xl">Pay {money(payNow, site.currency)}</h2>
+          <form action={pay} className="mt-4">
+            <input type="hidden" name="method" value="momo" />
+            <h3 className="text-lg font-semibold">Mobile Money</h3>
+            <label className="mt-3 block" htmlFor="pl-number">Mobile Money number</label>
+            <input id="pl-number" name="number" type="tel" inputMode="tel" autoComplete="tel" required className="mt-1 w-full rounded-lg border px-3 py-2" placeholder="024 123 4567" />
+            <fieldset className="mt-3">
+              <legend>Network</legend>
+              <div className="mt-1 flex flex-wrap gap-4">
+                {["MTN", "Telecel", "AirtelTigo"].map((n, i) => (
+                  <label key={n} className="flex items-center gap-2"><input type="radio" name="network" value={n} defaultChecked={i === 0} /> {n}</label>
+                ))}
+              </div>
+            </fieldset>
+            <button className="mt-4 rounded-lg bg-[var(--fg,#111)] px-5 py-3 font-semibold text-[var(--bg,#fff)]">Send prompt to my phone</button>
+          </form>
+          <form action={pay} className="mt-6 border-t pt-6">
+            <input type="hidden" name="method" value="card" />
+            <h3 className="text-lg font-semibold">Card</h3>
+            <p className="mt-1">Visa, Mastercard or American Express, on Bridge&apos;s secure page.</p>
+            <button className="mt-3 rounded-lg border px-5 py-3 font-semibold">Pay by card</button>
+          </form>
+        </section>
+      )}
 
       <section aria-labelledby="schedule" className="mt-8">
         <h2 id="schedule" className="text-2xl">Schedule</h2>
