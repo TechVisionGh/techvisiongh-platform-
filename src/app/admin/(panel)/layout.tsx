@@ -6,11 +6,12 @@ import { logoutAction } from "../actions";
 
 export default async function PanelLayout({ children }: { children: React.ReactNode }) {
   const s = await requireStaff();
-  const [newEnquiries, openSubs, pendingReleases, openTickets] = await Promise.all([
+  const [newEnquiries, openSubs, pendingReleases, openTickets, pausedSites] = await Promise.all([
     db.enquiry.count({ where: { status: "NEW" } }),
     db.submission.count({ where: { handled: false } }),
     db.release.count({ where: { approved: false, withdrawn: false } }),
     db.ticket.count({ where: { status: { not: "resolved" } } }),
+    import("@/lib/paylock/overview").then((m) => m.paylockOverview()).then((o) => o.paused.length).catch(() => 0),
   ]);
   const admin = s.user.role === "ADMIN";
   const groups: { title: string; links: { href: string; label: string; count?: number; adminOnly?: boolean }[] }[] = [
@@ -19,8 +20,12 @@ export default async function PanelLayout({ children }: { children: React.ReactN
       { href: "/admin/enquiries", label: "Project enquiries", count: newEnquiries },
       { href: "/admin/tickets", label: "Client support requests", count: openTickets },
       { href: "/admin/submissions", label: "Messages and reports", count: openSubs },
-      { href: "/admin/paylock", label: "PayLock instalments" },
       { href: "/admin/subscribers", label: "Newsletter subscribers" },
+    ] },
+    { title: "PayLock", links: [
+      { href: "/admin/paylock", label: "Instalment plans and companies", count: pausedSites },
+      { href: "/admin/enquiries", label: "Project requests (create plans here)" },
+      { href: "/paylock-guide", label: "PayLock guide" },
     ] },
     { title: "Content", links: [
       ...RESOURCES.map((r) => ({ href: `/admin/r/${r.key}`, label: r.label, count: r.key === "releases" ? pendingReleases : undefined })),
@@ -56,7 +61,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
                   <li key={l.href}>
                     <Link href={l.href} className="flex min-h-10 items-center justify-between px-2 py-1.5 no-underline hover:bg-raised">
                       <span>{l.label}</span>
-                      {!!l.count && <span className="bg-accent px-2 text-sm font-semibold text-accent-ink">{l.count}<span className="sr-only"> waiting</span></span>}
+                      {!!l.count && <span className="bg-accent px-2 text-sm font-semibold text-accent-ink">{l.count}<span className="sr-only">{l.href === "/admin/paylock" ? " paused" : " waiting"}</span></span>}
                     </Link>
                   </li>
                 ))}
