@@ -114,7 +114,8 @@ export default async function FounderPage() {
           <h2 className="mt-10 font-sans text-lg font-semibold">Speaking and consultation</h2>
           <p className="mt-2 text-muted">Invitations to speak on accessible technology, digital entrepreneurship and software in Ghana are welcome.</p>
           <Link href="/contact" className="btn btn-ghost mt-4">Get in touch</Link>
-          {f.show.cv && f.cvUrl && <p className="mt-6"><a href={f.cvUrl} className="underline">Download professional profile (accessible PDF)</a></p>}
+          {f.show.cv && f.cv.trim() && <p className="mt-6"><Link href="/about/founder/cv" className="underline">Read {f.knownAs || f.name}&apos;s full CV</Link></p>}
+          {f.show.cv && f.cvUrl && <p className="mt-3"><a href={f.cvUrl} className="underline">Download the CV as a PDF</a></p>}
         </aside>
       </div>
 

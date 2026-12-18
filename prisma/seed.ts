@@ -38,6 +38,11 @@ async function main() {
     await seedV2(db);
     await db.setting.create({ data: { key: "seed:v2", value: { at: new Date().toISOString() } } });
   }
+  if (!(await db.setting.findUnique({ where: { key: "seed:v3" } }))) {
+    const { seedV3 } = await import("./seed-v3");
+    await seedV3(db);
+    await db.setting.create({ data: { key: "seed:v3", value: { at: new Date().toISOString() } } });
+  }
   console.log("Seed up to date.");
 }
 

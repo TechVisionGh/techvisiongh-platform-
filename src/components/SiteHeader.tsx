@@ -28,7 +28,7 @@ export async function SiteHeader() {
   ];
 
   return (
-    <header className="relative z-40 border-b border-white/10 bg-[#0a1630] text-[#eef1f8]" data-theme="dark">
+    <header className="relative z-40 print:hidden border-b border-white/10 bg-[#0a1630] text-[#eef1f8]" data-theme="dark">
       <div className="shell flex min-h-[4.5rem] flex-wrap items-center justify-between gap-x-4">
         <Link href="/" className="flex items-center gap-3 py-3 no-underline">
           <img src="/brand/mark.svg" alt="" width={36} height={36} />

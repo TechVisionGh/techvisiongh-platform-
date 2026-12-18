@@ -1,5 +1,6 @@
 import { cache } from "react";
 import { db } from "./db";
+import { FOUNDER_CV } from "./founder-cv";
 
 export const SITE_URL = (process.env.SITE_URL ?? "http://localhost:3000").replace(/\/$/, "");
 
@@ -27,6 +28,7 @@ export type SiteSettings = {
     music: string;
     publications: string;
     cvUrl: string;
+    cv: string;
   };
   hero: { headline: string; copy: string };
   currencies: string[];
@@ -51,10 +53,23 @@ export const DEFAULT_SETTINGS: SiteSettings = {
     shortBio:
       "Founder of Tech Vision GH. A blind software developer, entrepreneur, educator and keyboardist who builds screen readers, marketplaces and business systems in Ghana.",
     bio: "",
-    show: { education: true, music: true, spirituality: false, cv: false },
-    education: "Trained in **Special Education** and **Social Studies**.",
+    show: { education: true, music: true, spirituality: false, cv: true },
+    education: [
+      "**Bachelor of Education in Special Education**, University of Education, Winneba, 2020 to 2024. Subjects: Special Education and Social Studies, with coursework in inclusive education, curriculum development and ICT in teaching.",
+      "",
+      "**Senior High School Certificate (WASSCE)**, Okuapeman Senior High School, 2012 to 2015.",
+      "",
+      "**Basic Education Certificate (BECE)**, Akropong School for the Blind, 2000 to 2012.",
+      "",
+      "**Certificates (2025):** We Can Work Academy, Digital Skills and Entrepreneurship (a Mastercard Foundation programme); RISEE, Professional and Personal Development; Ethical Hacking and Cybersecurity Fundamentals (Udemy).",
+    ].join("\n"),
     milestones: [
+      "February 2019 to December 2024: Head of Marketing (part-time), Comebak Clean Limited, leading digital marketing for its data and technology services.",
+      "October 2023 to February 2024: ICT teaching internship, Akropong School for the Blind.",
+      "July 2024: Graduated from the University of Education, Winneba (B.Ed. Special Education).",
       "January 2025: Opened the TechVisionGh software account where Tech Vision GH's code is published.",
+      "January to December 2025: ICT Teacher (part-time), Morning Angels International School.",
+      "2025 to 2026: ICT Teacher on National Service, Akropong School for the Blind, teaching learners with visual impairments to use computers with screen readers.",
       "October 2026: Netwave Solution data platform built; Netwave Store opened to its first sellers.",
       "October to November 2026: Development began on client systems for Prime Farms, Go Drops Logistics and Natural Brains Academy.",
       "6 December 2026: Chat Media Access 1.0.0, the WhatsApp add-on for NVDA, released.",
@@ -65,6 +80,7 @@ export const DEFAULT_SETTINGS: SiteSettings = {
     music: "",
     publications: "",
     cvUrl: "",
+    cv: FOUNDER_CV,
   },
   hero: {
     headline: "Building Technology Without Boundaries.",

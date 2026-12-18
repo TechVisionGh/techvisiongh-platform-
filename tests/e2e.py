@@ -33,7 +33,7 @@ def axe(page, label):
     serious = [v for v in r if v["impact"] in ("serious", "critical")]
     check(f"axe {label}", not serious, "; ".join(f"{v['id']}: {v['nodes']}" for v in serious))
 
-PUBLIC = ["/", "/about", "/about/founder", "/ecosystem", "/ecosystem/netwave-store", "/apps", "/projects", "/projects/kasa-screen-reader",
+PUBLIC = ["/", "/about", "/about/founder", "/about/founder/cv", "/ecosystem/filipika", "/ecosystem", "/ecosystem/netwave-store", "/apps", "/projects", "/projects/kasa-screen-reader",
           "/projects/go-drops-logistics", "/services", "/services/school-management-software", "/accessibility-innovation",
           "/accessibility-innovation/research/whatsapp-accessibility-with-nvda", "/downloads", "/downloads/kasa-screen-reader",
           "/downloads/kasa-assistant", "/learn", "/learn/getting-started-with-kasa-screen-reader", "/search?q=kasa", "/contact",

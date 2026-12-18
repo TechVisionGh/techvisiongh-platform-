@@ -366,6 +366,7 @@ export async function saveSettings(_: AdminState, fd: FormData): Promise<AdminSt
       music: g("founder.music"),
       publications: g("founder.publications"),
       cvUrl: g("founder.cvUrl"),
+      cv: g("founder.cv").slice(0, 20000),
       show: { education: !!fd.get("show.education"), music: !!fd.get("show.music"), spirituality: !!fd.get("show.spirituality"), cv: !!fd.get("show.cv") },
     },
     hero: { headline: g("hero.headline") || DEFAULT_SETTINGS.hero.headline, copy: g("hero.copy") || DEFAULT_SETTINGS.hero.copy },

@@ -81,13 +81,14 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
             <TextArea f={{ name: "founder.education", label: "Education (Markdown)", defaultValue: f.education }} rows={4} />
             <TextArea f={{ name: "founder.music", label: "Music and keyboard (Markdown)", defaultValue: f.music }} rows={4} />
             <TextArea f={{ name: "founder.publications", label: "Dr. Ancient: inspirational publications and personal development (Markdown)", defaultValue: f.publications, hint: "Shown in a separate section, distinct from company services." }} rows={6} />
-            <Input f={{ name: "founder.cvUrl", label: "Downloadable profile or CV address (accessible PDF)", defaultValue: f.cvUrl }} />
+            <TextArea f={{ name: "founder.cv", label: "CV (Markdown)", defaultValue: f.cv, hint: "Shown at /about/founder/cv. Leave out phone numbers, referees and anything you would not publish." }} rows={14} />
+            <Input f={{ name: "founder.cvUrl", label: "CV as a PDF (optional address)", defaultValue: f.cvUrl }} />
             <fieldset className="grid gap-3">
               <legend className="font-semibold">Show publicly</legend>
               <Check name="show.education" label="Education" defaultChecked={f.show.education} />
               <Check name="show.music" label="Music" defaultChecked={f.show.music} />
               <Check name="show.spirituality" label="Dr. Ancient publications section" defaultChecked={f.show.spirituality} />
-              <Check name="show.cv" label="Downloadable profile or CV" defaultChecked={f.show.cv} />
+              <Check name="show.cv" label="CV page" defaultChecked={f.show.cv} />
             </fieldset>
           </fieldset>
         </ActionForm>

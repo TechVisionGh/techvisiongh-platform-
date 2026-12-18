@@ -6,7 +6,7 @@ export async function SiteFooter() {
   const s = await getSettings();
   const year = new Date().getFullYear();
   return (
-    <footer className="mt-16 bg-navy text-[#eef0f5]" data-theme="dark">
+    <footer className="mt-16 print:hidden bg-navy text-[#eef0f5]" data-theme="dark">
       <div className="shell grid gap-12 py-16 md:grid-cols-12">
         <div className="md:col-span-5">
           <p className="font-display text-3xl leading-tight">{BRAND.tagline}</p>
