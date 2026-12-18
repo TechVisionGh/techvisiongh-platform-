@@ -4,7 +4,7 @@ import { z } from "zod";
 import { requireAdmin, requireStaff } from "@/lib/auth";
 import { audit } from "@/lib/audit";
 import { db } from "@/lib/db";
-import { createSite, fieldErrors, issueApiKey, recordFee, recordManualPayment, updateSiteSettings } from "@/lib/paylock/ops";
+import { createSite, fieldErrors, issueApiKey, managedCompany, recordFee, recordManualPayment, updateSiteSettings } from "@/lib/paylock/ops";
 import { readSettingsForm, readSiteForm } from "@/lib/paylock/forms";
 import type { AdminState } from "./actions";
 
@@ -99,10 +99,33 @@ export async function manualPaymentAction(agencyId: string, siteKey: string, _: 
 }
 
 /** Admin only: send any reminders that are due now (the daily job does this too). */
-export async function runRemindersAction(_: AdminState): Promise<AdminState> {
+export async function runRemindersAction(): Promise<AdminState> {
   const s = await requireAdmin();
   const { runReminders } = await import("@/lib/paylock/reminders");
   const r = await runReminders();
   await audit(s.userId, "paylock.reminders_run", "paylock", "", `${r.sent} sent, ${r.failed} failed`);
   return { ok: r.failed === 0, message: r.sent + r.failed === 0 ? "No reminders were due." : `${r.sent} sent, ${r.failed} could not be sent and will be tried again next time.${r.details.length ? " " + r.details.slice(0, 10).join("; ") + "." : ""}` };
+}
+
+/** Admin only: turn a project request into a PayLock instalment plan, paid to Tech Vision GH. */
+export async function enquiryPlanAction(enquiryId: string, _: AdminState, fd: FormData): Promise<AdminState> {
+  const s = await requireAdmin();
+  const e = await db.enquiry.findUnique({ where: { id: enquiryId } });
+  if (!e) return { ok: false, message: "That request was not found." };
+  if (await db.paylockSite.findFirst({ where: { enquiryId } })) return { ok: false, message: "This request already has an instalment plan." };
+  const form = new FormData();
+  for (const [k, v] of fd.entries()) form.set(k, v);
+  const who = e.businessName || e.name;
+  form.set("name", `${e.projectType} for ${who}`.slice(0, 120));
+  form.set("clientName", who.slice(0, 120));
+  form.set("clientEmail", e.email);
+  form.set("clientPhone", e.phone);
+  form.set("mode", "build");
+  const r = readSiteForm(form);
+  if (!r.ok) return { ok: false, message: "Please correct the highlighted fields.", errors: r.errors, values: r.values };
+  const company = await managedCompany();
+  const site = await createSite(company.id, r.site, r.instalments, enquiryId);
+  await audit(s.userId, "paylock.plan_from_enquiry", "enquiry", enquiryId, site.siteKey);
+  // No page refresh here, so the confirmation stays in focus; the plan summary shows on the next visit.
+  return { ok: true, message: `Instalment plan created with ${site.instalments.length} payments. The client sees it in their portal, and reminders start automatically. Reload this page for the link to the plan and the code for the website.` };
 }

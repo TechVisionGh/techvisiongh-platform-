@@ -5,6 +5,8 @@ import { formatBytes, formatDate } from "@/lib/content";
 import { invoiceTotals, money, ownedEnquiry } from "@/lib/portal";
 import { sendProjectMessage, uploadProjectDocument } from "../../actions";
 import { ActionForm, TextArea } from "@/components/admin/ui";
+import { db } from "@/lib/db";
+import { agencyLive, siteState } from "@/lib/paylock/service";
 
 export const metadata = { title: "Project" };
 
@@ -18,6 +20,9 @@ export default async function PortalProject({ params }: { params: Promise<{ refe
   if (!e) notFound();
   const ms = (Array.isArray(e.milestones) ? e.milestones : []) as { title: string; status: string }[];
   const totals = invoiceTotals(e.invoices);
+  // The instalment plan linked to this project (found through the client's own project only).
+  const plan = await db.paylockSite.findFirst({ where: { enquiryId: e.id }, include: { agency: true, instalments: { orderBy: { dueAt: "asc" } } } });
+  const planState = plan && agencyLive(plan.agency) ? siteState(plan) : null;
 
   return (
     <article>
@@ -27,7 +32,7 @@ export default async function PortalProject({ params }: { params: Promise<{ refe
 
       <nav aria-label="On this page" className="mt-6">
         <ul className="flex flex-wrap gap-x-5 gap-y-1">
-          {[["status", "Status"], ["milestones", "Milestones"], ["money", "Quotation and payments"], ["documents", "Documents"], ["messages", "Messages"], ["delivery", "Delivery"]].map(([id, t]) => (
+          {[["status", "Status"], ["milestones", "Milestones"], ...(planState ? [["plan", "Instalment plan"]] : []), ["money", "Quotation and payments"], ["documents", "Documents"], ["messages", "Messages"], ["delivery", "Delivery"]].map(([id, t]) => (
             <li key={id}><a href={`#${id}`} className="underline">{t}</a></li>
           ))}
         </ul>
@@ -55,6 +60,20 @@ export default async function PortalProject({ params }: { params: Promise<{ refe
           </ol>
         )}
       </section>
+
+      {plan && planState && (
+        <section aria-labelledby="plan" className="mt-12">
+          <h2 id="plan" className="text-2xl">Instalment plan</h2>
+          <dl className="mt-4 grid gap-4 sm:grid-cols-3">
+            <div><dt className="text-sm text-muted">Due now</dt><dd className="text-xl">{money(planState.overdueAmount, plan.currency)}</dd></div>
+            <div><dt className="text-sm text-muted">Remaining</dt><dd className="text-xl">{money(planState.balance, plan.currency)}</dd></div>
+            <div><dt className="text-sm text-muted">Next payment</dt><dd className="text-xl">{planState.nextDue ? `${money(planState.nextDue.amount, plan.currency)} on ${formatDate(planState.nextDue.dueAt)}` : "None"}</dd></div>
+          </dl>
+          {planState.state !== "ok" && <p className="mt-4 font-semibold">{planState.state === "locked" ? "Your website is paused until the late payment is made. It comes back online as soon as you pay." : `A payment is late. Your website will be paused on ${planState.locksAt ? formatDate(planState.locksAt) : "soon"} unless it is paid.`}</p>}
+          {planState.balance > 0 && <p className="mt-4"><a href={`/pay/${plan.siteKey}`} className="btn btn-primary">See the plan and pay</a></p>}
+          <p className="mt-3 text-sm text-muted">Pay by Mobile Money or card. You get a reminder before each payment.</p>
+        </section>
+      )}
 
       <section aria-labelledby="money" className="mt-12">
         <h2 id="money" className="text-2xl">Quotation and payments</h2>

@@ -38,12 +38,13 @@ export function computeLockState(
   opts: { warnDays: number; graceDays: number; override: Override },
 ): LockResult {
   const unpaid = instalments.filter((i) => !i.paidAt).sort((a, b) => a.dueAt.getTime() - b.dueAt.getTime());
-  const overdue = unpaid.filter((i) => i.dueAt.getTime() <= now.getTime());
+  // A payment is late from the day after its due date: nothing shows on the due date itself.
+  const overdue = unpaid.filter((i) => i.dueAt.getTime() + DAY <= now.getTime());
   const balance = round(unpaid.reduce((n, i) => n + i.amount, 0));
   const overdueAmount = round(overdue.reduce((n, i) => n + i.amount, 0));
   const oldest = overdue[0];
   const daysOverdue = oldest ? Math.floor((now.getTime() - oldest.dueAt.getTime()) / DAY) : 0;
-  const upcoming = unpaid.find((i) => i.dueAt.getTime() > now.getTime());
+  const upcoming = unpaid.find((i) => i.dueAt.getTime() + DAY > now.getTime());
   const nextDue = upcoming ? { label: upcoming.label, amount: upcoming.amount, dueAt: upcoming.dueAt } : null;
 
   let state: LockState = "ok";
@@ -72,6 +73,11 @@ export function reminderKind(dueAt: Date, now: Date, graceDays: number): "before
 }
 
 /** Domain check for the snippet: the page's origin must match the registered domain (or a subdomain). */
+/** True once an unpaid instalment is late (the day after its due date). */
+export function isLate(dueAt: Date, now = new Date()) {
+  return dueAt.getTime() + DAY <= now.getTime();
+}
+
 export function originAllowed(origin: string | null, domain: string) {
   if (!domain) return true;
   if (!origin) return false;

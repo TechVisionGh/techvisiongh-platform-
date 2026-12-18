@@ -22,12 +22,12 @@ export const SiteInput = z.object({
 });
 export type SiteInputT = z.infer<typeof SiteInput>;
 
-export async function createSite(agencyId: string, s: SiteInputT, instalments: DraftInstalment[]) {
+export async function createSite(agencyId: string, s: SiteInputT, instalments: DraftInstalment[], enquiryId?: string) {
   return db.paylockSite.create({
     data: {
       agencyId, siteKey: newSiteKey(), name: s.name, domain: s.domain,
       clientName: s.clientName, clientEmail: s.clientEmail, clientPhone: s.clientPhone,
-      graceDays: s.graceDays, warnDays: Math.min(s.warnDays, s.graceDays),
+      graceDays: s.graceDays, warnDays: Math.min(s.warnDays, s.graceDays), enquiryId,
       instalments: { create: instalments.map((i) => ({ label: i.label, amount: i.amount, dueAt: new Date(`${i.dueAt}T00:00:00Z`), paidAt: i.paid ? new Date() : null })) },
     },
     include: { instalments: { orderBy: { dueAt: "asc" } } },
@@ -95,4 +95,11 @@ export function fieldErrors(e: z.ZodError) {
     if (!out[k]) out[k] = i.message;
   }
   return out;
+}
+
+/** Tech Vision GH's own company on the managed plan, created the first time it is needed. */
+export async function managedCompany() {
+  const found = await db.paylockAgency.findFirst({ where: { plan: "MANAGED", active: true }, orderBy: { createdAt: "asc" } });
+  if (found) return found;
+  return db.paylockAgency.create({ data: { slug: "tech-vision-gh", name: "Tech Vision GH", email: process.env.NOTIFY_EMAIL || "hello@techvisiongh.com", plan: "MANAGED" } });
 }

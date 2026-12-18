@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { agencyLive, loadSite, siteState } from "@/lib/paylock/service";
+import { isLate } from "@/lib/paylock/state";
 import { providerFor } from "@/lib/paylock/providers";
 import { money } from "@/lib/portal";
 import { startPayment } from "./actions";
@@ -96,7 +97,7 @@ export default async function PayPage({ params, searchParams }: { params: Promis
             {site.instalments.map((i) => (
               <tr key={i.id} className="border-t">
                 <td className="py-2">{i.label}</td><td>{fmt(i.dueAt)}</td><td>{money(i.amount, site.currency)}</td>
-                <td>{i.paidAt ? "Paid" : i.dueAt <= new Date() ? "Overdue" : "Upcoming"}</td>
+                <td>{i.paidAt ? "Paid" : isLate(i.dueAt) ? "Late" : "Upcoming"}</td>
               </tr>
             ))}
           </tbody>

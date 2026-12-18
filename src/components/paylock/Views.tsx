@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { money } from "@/lib/portal";
 import { SITE_URL } from "@/lib/site";
-import type { LockResult } from "@/lib/paylock/state";
+import { isLate, type LockResult } from "@/lib/paylock/state";
 
 const fmt = (d: Date) => d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
 export const STATE_WORDS: Record<LockResult["state"], string> = { ok: "Online", warn: "Payment late, warning showing", locked: "Paused" };
@@ -74,7 +74,7 @@ export function SiteDetail({ site, state }: { site: Detail; state: LockResult })
             <thead><tr><th scope="col">Instalment</th><th scope="col">Due</th><th scope="col">Amount</th><th scope="col">Status</th></tr></thead>
             <tbody>
               {site.instalments.map((i) => (
-                <tr key={i.id}><td>{i.label}</td><td>{fmt(i.dueAt)}</td><td>{money(Number(i.amount), site.currency)}</td><td>{i.paidAt ? `Paid ${fmt(i.paidAt)}` : i.dueAt <= new Date() ? "Late" : "Upcoming"}</td></tr>
+                <tr key={i.id}><td>{i.label}</td><td>{fmt(i.dueAt)}</td><td>{money(Number(i.amount), site.currency)}</td><td>{i.paidAt ? `Paid ${fmt(i.paidAt)}` : isLate(i.dueAt) ? "Late" : "Upcoming"}</td></tr>
               ))}
             </tbody>
           </table>

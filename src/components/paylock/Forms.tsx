@@ -63,7 +63,7 @@ export function SiteSettingsForm({ action, d }: { action: Act; d: { override: st
         </select>
       </div>
       <Input f={{ name: "graceDays", label: "Days before pausing", inputMode: "numeric", defaultValue: String(d.graceDays) }} />
-      <Input f={{ name: "warnDays", label: "Days late before the warning shows", inputMode: "numeric", defaultValue: String(d.warnDays), hint: "0 shows the warning on the due date." }} />
+      <Input f={{ name: "warnDays", label: "Days late before the warning shows", inputMode: "numeric", defaultValue: String(d.warnDays), hint: "0 shows the warning the day after the due date." }} />
       <Input f={{ name: "clientEmail", label: "Client email", type: "email", defaultValue: d.clientEmail }} />
       <Input f={{ name: "clientPhone", label: "Client phone", type: "tel", defaultValue: d.clientPhone }} />
     </ActionForm>
@@ -151,6 +151,21 @@ export function OwnerForm({ action, current }: { action: Act; current: string })
   );
 }
 
-export function RunRemindersForm({ action }: { action: (s: AdminState) => Promise<AdminState> }) {
+export function RunRemindersForm({ action }: { action: () => Promise<AdminState> }) {
   return <ActionForm action={action} submit="Send due reminders now">{null}</ActionForm>;
+}
+
+/** Instalment plan for a project request: the client's details come from the request. */
+export function EnquiryPlanForm({ action, total, today, domain }: { action: Act; total: string; today: string; domain: string }) {
+  return (
+    <ActionForm action={action} submit="Create instalment plan" idPrefix="plan-" labels={{ domain: "Website address", total: "Total price", depositPercent: "Deposit", months: "Monthly payments", start: "Deposit date", graceDays: "Days before pausing" }}>
+      <Input f={{ name: "domain", label: "Website address", required: true, defaultValue: domain, hint: "The domain the finished website will use, such as kofishop.com" }} />
+      <Input f={{ name: "total", label: "Total price in cedis", inputMode: "numeric", defaultValue: total, required: true }} />
+      <Input f={{ name: "depositPercent", label: "Deposit, percent of the total", inputMode: "numeric", defaultValue: "40" }} />
+      <Input f={{ name: "months", label: "Number of monthly payments after the deposit", inputMode: "numeric", defaultValue: "3" }} />
+      <Input f={{ name: "start", label: "Deposit date", type: "date", defaultValue: today }} />
+      <KeptCheck name="depositPaid" label="The deposit is already paid" initial={false} />
+      <Input f={{ name: "graceDays", label: "Days late before the website pauses", inputMode: "numeric", defaultValue: "7" }} />
+    </ActionForm>
+  );
 }

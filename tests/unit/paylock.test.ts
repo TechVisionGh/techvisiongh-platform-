@@ -10,6 +10,10 @@ const plan = [
 const opts = { warnDays: 0, graceDays: 7, override: "AUTO" as const };
 
 describe("paylock lock state", () => {
+  it("is not late on the due date itself", () => {
+    expect(computeLockState(plan, d("2026-12-01"), opts).state).toBe("ok");
+    expect(computeLockState(plan, d("2026-12-02"), opts).state).toBe("warn");
+  });
   it("is ok before anything is due", () => {
     const r = computeLockState(plan, d("2026-11-20"), opts);
     expect(r.state).toBe("ok");

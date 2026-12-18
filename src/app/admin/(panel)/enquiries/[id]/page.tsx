@@ -7,6 +7,10 @@ import { createInvoice, recordPayment, staffMessage, staffUpload, updateEnquiry 
 import { ActionForm, Input, TextArea } from "@/components/admin/ui";
 import { invoiceTotals, money } from "@/lib/portal";
 import { EnquiryEditor } from "@/components/admin/EnquiryEditor";
+import { EnquiryPlanForm } from "@/components/paylock/Forms";
+import { STATE_WORDS } from "@/components/paylock/Views";
+import { enquiryPlanAction } from "../../../paylock-actions";
+import { siteState } from "@/lib/paylock/service";
 
 export const metadata = { title: "Enquiry" };
 
@@ -23,6 +27,8 @@ export default async function EnquiryPage({ params }: { params: Promise<{ id: st
   });
   if (!e) notFound();
   const settings = await getSettings();
+  const plan = await db.paylockSite.findFirst({ where: { enquiryId: e.id }, include: { agency: true, instalments: { orderBy: { dueAt: "asc" } } } });
+  const planState = plan ? siteState(plan) : null;
   const files = (Array.isArray(e.attachments) ? e.attachments : []) as { stored: string; original: string; size: number }[];
   const ms = (Array.isArray(e.milestones) ? e.milestones : []) as { title: string; status: string }[];
   const rows: [string, string][] = [
@@ -122,6 +128,21 @@ export default async function EnquiryPage({ params }: { params: Promise<{ id: st
             </div>
           )}
         </div>
+      </section>
+
+      <section aria-labelledby="plan" className="mt-14 border-t border-line pt-10">
+        <h2 id="plan" className="text-2xl">Instalment plan (PayLock)</h2>
+        {plan && planState ? (
+          <div className="mt-4">
+            <p><strong>{STATE_WORDS[planState.state]}</strong>. Due now {money(planState.overdueAmount, plan.currency)}, remaining {money(planState.balance, plan.currency)}.</p>
+            <p className="mt-2"><Link href={`/admin/paylock/${plan.agency.slug}/${plan.siteKey}`} className="underline">Open the plan, the website code and settings</Link></p>
+          </div>
+        ) : (
+          <div className="mt-4 max-w-xl">
+            <p>{/instal/i.test(e.paymentPreference) ? "The client asked to pay in instalments. " : ""}Create a plan to send automatic reminders, let the client pay by Mobile Money or card from their portal, and pause the finished website if a payment is late. Payments go to Tech Vision GH&apos;s Bridge account.</p>
+            <div className="mt-6"><EnquiryPlanForm action={enquiryPlanAction.bind(null, e.id)} total={e.quoteAmount ? String(Number(e.quoteAmount)) : ""} today={new Date().toISOString().slice(0, 10)} domain={e.existingUrl.replace(/^https?:\/\//i, "").replace(/^www\./i, "").replace(/\/.*$/, "")} /></div>
+          </div>
+        )}
       </section>
 
       <section aria-labelledby="msgs" className="mt-14 border-t border-line pt-10">
