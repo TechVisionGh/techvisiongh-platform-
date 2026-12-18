@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 import { Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
 import { audit } from "@/lib/audit";
@@ -16,6 +17,8 @@ import { notify, saveSmtpPassword } from "@/lib/mail";
 import { EMAIL_CODE_MESSAGES, checkEmailCode, emailConfigured, sendEmailCode } from "@/lib/email-code";
 import { storeUploads } from "@/lib/uploads";
 import { removeMediaFile, storeMedia } from "@/lib/media";
+import { submitIndexNow } from "@/lib/indexnow";
+import sitemap from "@/app/sitemap";
 
 export type AdminState = { ok: boolean; message: string; errors?: Record<string, string>; values?: Record<string, string> };
 
@@ -139,9 +142,11 @@ export async function saveResource(resourceKey: string, id: string | null, _: Ad
   const d = delegate(res.model);
   try {
     let savedId: string;
+    let wasPublic = false;
     if (id) {
       const before = await d.findUnique({ where: { id } });
       if (!before) return { ok: false, message: "This item no longer exists." };
+      wasPublic = isPublic(before);
       await db.revision.create({ data: { entity: res.model, entityId: id, data: JSON.parse(JSON.stringify(before)), userId: session.userId } });
       savedId = (await d.update({ where: { id }, data })).id;
       await audit(session.userId, "content.update", res.model, id, String(data[res.titleField] ?? ""));
@@ -150,6 +155,11 @@ export async function saveResource(resourceKey: string, id: string | null, _: Ad
       await audit(session.userId, "content.create", res.model, savedId, String(data[res.titleField] ?? ""));
     }
     revalidatePath("/", "layout");
+    const saved = await d.findUnique({ where: { id: savedId } });
+    if (res.publicPath && saved && (isPublic(saved) || wasPublic)) {
+      const path = res.publicPath(saved);
+      after(() => submitIndexNow([path, listingPath(path)], `${res.model} saved`));
+    }
     if (!id) redirect(`/admin/r/${res.key}/${savedId}?saved=1`);
     return { ok: true, message: "Saved.", values };
   } catch (err) {
@@ -160,6 +170,19 @@ export async function saveResource(resourceKey: string, id: string | null, _: Ad
     }
     throw err;
   }
+}
+
+/** Visible to the public: published (and, for projects, not confidential). Items without a published flag count as public. */
+function isPublic(r: Record<string, unknown>) {
+  if (r.confidential === true) return false;
+  return !("published" in r) || r.published === true;
+}
+
+/** The listing page a detail page belongs to, so it is re-crawled too. */
+function listingPath(path: string | null) {
+  if (!path) return null;
+  const parts = path.split("/").filter(Boolean);
+  return parts.length > 1 ? `/${parts.slice(0, -1).join("/")}` : null;
 }
 
 function withDefaults(model: string, data: Record<string, unknown>) {
@@ -180,6 +203,10 @@ export async function deleteResource(resourceKey: string, id: string) {
   await d.delete({ where: { id } });
   await audit(session.userId, "content.delete", res.model, id, String(before[res.titleField] ?? ""));
   revalidatePath("/", "layout");
+  if (res.publicPath && isPublic(before)) {
+    const path = res.publicPath(before);
+    after(() => submitIndexNow([path, listingPath(path)], `${res.model} deleted`));
+  }
   redirect(`/admin/r/${res.key}?deleted=1`);
 }
 
@@ -351,6 +378,7 @@ export async function saveSettings(_: AdminState, fd: FormData): Promise<AdminSt
   await db.setting.upsert({ where: { key: "site" }, create: { key: "site", value: next }, update: { value: next } });
   await audit(session.userId, "settings.update", "setting", "site");
   revalidatePath("/", "layout");
+  after(() => submitIndexNow(["/", "/about", "/about/founder", "/contact"], "settings saved"));
   return { ok: true, message: "Settings saved." };
 }
 
@@ -362,7 +390,18 @@ export async function saveLegal(key: string, _: AdminState, fd: FormData): Promi
   await db.setting.upsert({ where: { key: k }, create: { key: k, value: { body } }, update: { value: { body } } });
   await audit(session.userId, "policy.update", "setting", k);
   revalidatePath(`/${key}`);
+  after(() => submitIndexNow([`/${key}`], "policy saved"));
   return { ok: true, message: "Policy saved." };
+}
+
+/** Tells IndexNow search engines about every page in the sitemap. */
+export async function submitAllToSearchEngines() {
+  const session = await requireAdmin();
+  const urls = (await sitemap()).map((e) => e.url);
+  const r = await submitIndexNow(urls, "full resubmission");
+  await audit(session.userId, "seo.indexnow_all", "site", "", r.message);
+  revalidatePath("/admin/seo");
+  redirect(`/admin/seo?indexnow=${r.ok ? "ok" : r.skipped ? "skipped" : "failed"}`);
 }
 
 export async function runGithubSync() {

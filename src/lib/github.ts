@@ -1,4 +1,5 @@
 import { db } from "./db";
+import { submitIndexNow } from "./indexnow";
 
 type GhAsset = { name: string; size: number; browser_download_url: string; digest?: string | null; state?: string };
 type GhRelease = {
@@ -101,6 +102,7 @@ export async function syncGithubReleases(onlyProductId?: string) {
         if (auto) published++;
       }
       await db.product.update({ where: { id: product.id }, data: { lastSyncAt: new Date() } });
+      if (published) await submitIndexNow([`/downloads/${product.slug}`, "/downloads"], `${product.name} release published`);
       results.push({
         product: product.name,
         ok: true,

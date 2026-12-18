@@ -195,6 +195,9 @@ with sync_playwright() as p:
     ap.fill("#c-f-code", code); ap.get_by_role("button", name="Turn on two-step sign-in").click()
     ap.wait_for_url(BASE + "/admin")
     check("MFA setup completes and opens dashboard", True)
+    ap.goto(BASE + "/admin/seo"); check("SEO page shows search engine panel", ap.get_by_role("heading", name="Search engines").count() == 1)
+    ap.get_by_role("button", name="Tell search engines about all pages now").click(); ap.wait_for_url("**/admin/seo?indexnow=*")
+    check("IndexNow resubmission is skipped off production", "indexnow=skipped" in ap.url)
     for path in ["/admin", "/admin/r/projects", "/admin/enquiries", "/admin/settings", "/admin/seo", "/admin/analytics", "/admin/users"]:
         ap.goto(BASE + path, wait_until="networkidle"); axe(ap, f"admin {path}")
     ap.goto(BASE + "/admin", wait_until="networkidle"); ap.screenshot(path=str(OUT / "admin-dashboard.png"), full_page=True)
