@@ -1,62 +1,108 @@
 import "server-only";
 import { SITE_URL } from "@/lib/site";
-import { bridgeCreds, bridgeStartCard, bridgeStartMomo, bridgeStatus, type MomoNetwork } from "./bridge";
+import { bridgeCreds, bridgeStartCard, bridgeStartMomo, bridgeStatus, type BridgeCreds, type MomoNetwork } from "./bridge";
+import { paystackStart, paystackStatus } from "./paystack";
+import { openKeys } from "./secrets";
 
 /**
- * Payment provider slot. Bridge is the real one; "test" moves no money and is only on when PAYLOCK_TEST_MODE=true.
+ * Which account a payment goes to:
+ *  - MANAGED company (Tech Vision GH): Tech Vision's own Bridge account (BRIDGE_* in hPanel).
+ *  - OWN_GATEWAY company: that company's Bridge or Paystack keys, sealed in the database.
+ * "test" moves no money and exists only when PAYLOCK_TEST_MODE=true.
  */
 export interface StartRequest {
-  reference: string; // our unique transaction ID, stored as PaylockPayment.providerRef
-  amount: number; // cedis, fixed from our own records
+  reference: string;
+  amount: number; // cedis, from our own records
   siteKey: string;
   description: string;
   name: string;
+  email: string;
   method: "card" | "momo";
   momo?: { number: string; network: MomoNetwork };
 }
-
 export type StartResult = { kind: "redirect"; url: string } | { kind: "prompt" } | { kind: "error"; message: string };
+export type CheckResult = { state: "success" | "failed" | "cancelled" | "pending" | "unknown"; amount: number | null };
 
 export interface PaymentProvider {
-  id: "bridge" | "test";
+  id: "bridge" | "paystack" | "test";
+  /** true when the provider's own page offers both MoMo and card, so we show one button. */
+  hostedChoice: boolean;
   start(req: StartRequest): Promise<StartResult>;
-  /** The provider's own answer about our transaction. The only thing that confirms a payment. */
-  check(reference: string): Promise<{ state: "success" | "failed" | "cancelled" | "pending" | "unknown"; amount: number | null }>;
+  check(reference: string): Promise<CheckResult>;
 }
 
-const bridge: PaymentProvider = {
-  id: "bridge",
-  async start(req) {
-    const callbackUrl = `${SITE_URL}/api/paylock/webhook/bridge`;
-    if (req.method === "momo" && req.momo) {
-      const r = await bridgeStartMomo({ transactionId: req.reference, amount: req.amount, number: req.momo.number, network: req.momo.network, name: req.name, reference: req.description, callbackUrl });
-      return r.ok ? { kind: "prompt" } : { kind: "error", message: r.message };
-    }
-    const landingPage = `${SITE_URL}/pay/${req.siteKey}/done?ref=${encodeURIComponent(req.reference)}`;
-    const r = await bridgeStartCard({ transactionId: req.reference, amount: req.amount, reference: req.description, name: req.name, callbackUrl, landingPage });
-    return r.ok ? { kind: "redirect", url: r.url } : { kind: "error", message: r.message };
-  },
-  check: (reference) => bridgeStatus(reference),
-};
+type AgencyLike = { plan: "MANAGED" | "OWN_GATEWAY"; gateway: string; gatewaySecrets: unknown };
 
-const test: PaymentProvider = {
+export const testModeOn = () => process.env.PAYLOCK_TEST_MODE === "true";
+
+function bridgeProvider(c: BridgeCreds): PaymentProvider {
+  return {
+    id: "bridge",
+    hostedChoice: false,
+    async start(req) {
+      const callbackUrl = `${SITE_URL}/api/paylock/webhook/bridge`;
+      if (req.method === "momo" && req.momo) {
+        const r = await bridgeStartMomo(c, { transactionId: req.reference, amount: req.amount, number: req.momo.number, network: req.momo.network, name: req.name, reference: req.description, callbackUrl });
+        return r.ok ? { kind: "prompt" } : { kind: "error", message: r.message };
+      }
+      const landingPage = `${SITE_URL}/pay/${req.siteKey}/done?ref=${encodeURIComponent(req.reference)}`;
+      const r = await bridgeStartCard(c, { transactionId: req.reference, amount: req.amount, reference: req.description, name: req.name, callbackUrl, landingPage });
+      return r.ok ? { kind: "redirect", url: r.url } : { kind: "error", message: r.message };
+    },
+    check: (ref) => bridgeStatus(c, ref),
+  };
+}
+
+function paystackProvider(secretKey: string): PaymentProvider {
+  return {
+    id: "paystack",
+    hostedChoice: true,
+    async start(req) {
+      const r = await paystackStart(secretKey, {
+        reference: req.reference, amount: req.amount, email: req.email, description: req.description,
+        callbackUrl: `${SITE_URL}/pay/${req.siteKey}/done?ref=${encodeURIComponent(req.reference)}`,
+      });
+      return r.ok ? { kind: "redirect", url: r.url } : { kind: "error", message: r.message };
+    },
+    check: (ref) => paystackStatus(secretKey, ref),
+  };
+}
+
+const testProvider: PaymentProvider = {
   id: "test",
+  hostedChoice: false,
   async start(req) {
     return { kind: "redirect", url: `${SITE_URL}/pay/${encodeURIComponent(req.siteKey)}/test?ref=${encodeURIComponent(req.reference)}` };
   },
   async check() {
-    return { state: "pending", amount: null }; // confirmed by the test checkout page itself
+    return { state: "pending", amount: null };
   },
 };
 
-export const testModeOn = () => process.env.PAYLOCK_TEST_MODE === "true";
-export const bridgeReady = () => !!bridgeCreds();
-
-export function activeProvider(): PaymentProvider | null {
-  if (testModeOn()) return test;
-  return bridgeReady() ? bridge : null;
+/** The gateway keys of a company, decrypted only in memory. */
+export function agencyGateway(a: AgencyLike): { provider: "bridge"; creds: BridgeCreds } | { provider: "paystack"; secretKey: string } | null {
+  if (a.plan === "MANAGED") {
+    const c = bridgeCreds();
+    return c ? { provider: "bridge", creds: c } : null;
+  }
+  const k = openKeys(a.gatewaySecrets);
+  if (k?.provider === "bridge" && a.gateway === "bridge") return { provider: "bridge", creds: { serviceId: k.serviceId, clientKey: k.clientKey, secret: k.secret } };
+  if (k?.provider === "paystack" && a.gateway === "paystack") return { provider: "paystack", secretKey: k.secretKey };
+  return null;
 }
 
-export function providerById(id: string): PaymentProvider | null {
-  return id === "bridge" ? bridge : id === "test" && testModeOn() ? test : null;
+/** The provider for a new payment by this company's client. */
+export function providerFor(a: AgencyLike): PaymentProvider | null {
+  if (testModeOn()) return testProvider;
+  const g = agencyGateway(a);
+  if (!g) return null;
+  return g.provider === "bridge" ? bridgeProvider(g.creds) : paystackProvider(g.secretKey);
+}
+
+/** The provider an existing payment was made with, bound to the same company's keys. */
+export function providerForPayment(providerId: string, a: AgencyLike): PaymentProvider | null {
+  if (providerId === "test") return testModeOn() ? testProvider : null;
+  const g = agencyGateway(a);
+  if (!g || g.provider !== providerId) return null;
+  return g.provider === "bridge" ? bridgeProvider(g.creds) : paystackProvider(g.secretKey);
 }

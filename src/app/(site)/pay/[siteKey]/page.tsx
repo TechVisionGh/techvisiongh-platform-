@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { loadSite, siteState } from "@/lib/paylock/service";
+import { agencyLive, loadSite, siteState } from "@/lib/paylock/service";
+import { providerFor } from "@/lib/paylock/providers";
 import { money } from "@/lib/portal";
 import { startPayment } from "./actions";
 
@@ -17,6 +18,17 @@ export default async function PayPage({ params, searchParams }: { params: Promis
   const s = siteState(site);
   const payNow = s.overdueAmount > 0 ? s.overdueAmount : (s.nextDue?.amount ?? 0);
   const pay = startPayment.bind(null, siteKey);
+  const live = agencyLive(site.agency);
+  const hosted = live ? (providerFor(site.agency)?.hostedChoice ?? false) : false;
+
+  if (!live) {
+    return (
+      <div className="shell max-w-2xl py-14">
+        <h1 className="text-4xl">{site.name}</h1>
+        <p className="mt-4 text-lg">Online payment for this plan is not available right now. Please contact {site.agency.name} to pay.</p>
+      </div>
+    );
+  }
 
   return (
     <div className="shell max-w-2xl py-14">
@@ -41,7 +53,15 @@ export default async function PayPage({ params, searchParams }: { params: Promis
         </dl>
       </section>
 
-      {payNow > 0 && (
+      {payNow > 0 && hosted && (
+        <section aria-labelledby="paynow" className="mt-8 rounded-xl border p-6">
+          <h2 id="paynow" className="text-2xl">Pay {money(payNow, site.currency)}</h2>
+          <p className="mt-2">Pay by Mobile Money or card on the secure payment page.</p>
+          <form action={pay} className="mt-4"><input type="hidden" name="method" value="card" /><button className="rounded-lg bg-[var(--fg,#111)] px-5 py-3 font-semibold text-[var(--bg,#fff)]">Pay now</button></form>
+        </section>
+      )}
+
+      {payNow > 0 && !hosted && (
         <section aria-labelledby="paynow" className="mt-8 rounded-xl border p-6">
           <h2 id="paynow" className="text-2xl">Pay {money(payNow, site.currency)}</h2>
           <form action={pay} className="mt-4">

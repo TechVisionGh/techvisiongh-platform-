@@ -58,3 +58,19 @@ describe("paylock helpers", () => {
     expect(originAllowed(null, "client.com")).toBe(false);
   });
 });
+
+import { daysToRenewal, extendPaidUntil, subscriptionActive } from "../../src/lib/paylock/plan";
+describe("paylock plans", () => {
+  const now = d("2026-12-18");
+  it("managed is always on", () => expect(subscriptionActive("MANAGED", null, now)).toBe(true));
+  it("own gateway needs the monthly fee, with 5 days grace", () => {
+    expect(subscriptionActive("OWN_GATEWAY", null, now)).toBe(false);
+    expect(subscriptionActive("OWN_GATEWAY", d("2026-12-15"), now)).toBe(true);
+    expect(subscriptionActive("OWN_GATEWAY", d("2026-12-12"), now)).toBe(false);
+  });
+  it("a switched-off company is off", () => expect(subscriptionActive("MANAGED", null, now, false)).toBe(false));
+  it("paying early extends from the current end", () => expect(extendPaidUntil(d("2027-01-10"), 1, now).toISOString().slice(0, 10)).toBe("2027-02-10"));
+  it("paying late starts from today", () => expect(extendPaidUntil(d("2026-11-01"), 1, now).toISOString().slice(0, 10)).toBe("2027-01-18"));
+  it("month ends stay in the month", () => expect(extendPaidUntil(null, 1, d("2027-01-31")).toISOString().slice(0, 10)).toBe("2027-02-28"));
+  it("counts days to renewal", () => expect(daysToRenewal(d("2026-12-21"), now)).toBe(3));
+});

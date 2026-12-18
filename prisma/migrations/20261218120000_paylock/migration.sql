@@ -6,12 +6,35 @@ CREATE TABLE `PaylockAgency` (
     `email` VARCHAR(191) NOT NULL,
     `phone` VARCHAR(191) NOT NULL DEFAULT '',
     `ownerUserId` VARCHAR(191) NULL,
-    `feePercent` DECIMAL(5, 2) NOT NULL DEFAULT 2.50,
+    `plan` ENUM('MANAGED', 'OWN_GATEWAY') NOT NULL DEFAULT 'MANAGED',
+    `gateway` VARCHAR(191) NOT NULL DEFAULT 'bridge',
+    `gatewaySecrets` JSON NULL,
+    `monthlyFee` DECIMAL(12, 2) NOT NULL DEFAULT 0,
+    `feeCurrency` VARCHAR(191) NOT NULL DEFAULT 'GHS',
+    `paidUntil` DATETIME(3) NULL,
+    `apiKeyHash` VARCHAR(64) NULL,
+    `apiKeyHint` VARCHAR(16) NOT NULL DEFAULT '',
     `active` BOOLEAN NOT NULL DEFAULT true,
     `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
     `updatedAt` DATETIME(3) NOT NULL,
 
     UNIQUE INDEX `PaylockAgency_slug_key`(`slug`),
+    UNIQUE INDEX `PaylockAgency_apiKeyHash_key`(`apiKeyHash`),
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- CreateTable
+CREATE TABLE `PaylockSubscriptionPayment` (
+    `id` VARCHAR(191) NOT NULL,
+    `agencyId` VARCHAR(191) NOT NULL,
+    `amount` DECIMAL(12, 2) NOT NULL,
+    `months` INTEGER NOT NULL,
+    `method` VARCHAR(191) NOT NULL DEFAULT '',
+    `reference` VARCHAR(191) NOT NULL DEFAULT '',
+    `coversTo` DATETIME(3) NOT NULL,
+    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+
+    INDEX `PaylockSubscriptionPayment_agencyId_idx`(`agencyId`),
     PRIMARY KEY (`id`)
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
@@ -82,6 +105,9 @@ CREATE TABLE `PaylockReminder` (
     UNIQUE INDEX `PaylockReminder_instalmentId_kind_channel_key`(`instalmentId`, `kind`, `channel`),
     PRIMARY KEY (`id`)
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- AddForeignKey
+ALTER TABLE `PaylockSubscriptionPayment` ADD CONSTRAINT `PaylockSubscriptionPayment_agencyId_fkey` FOREIGN KEY (`agencyId`) REFERENCES `PaylockAgency`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE `PaylockSite` ADD CONSTRAINT `PaylockSite_agencyId_fkey` FOREIGN KEY (`agencyId`) REFERENCES `PaylockAgency`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;

@@ -13,7 +13,10 @@ import crypto from "node:crypto";
  */
 const BASE = (process.env.BRIDGE_BASE_URL || "https://api.bridgeagw.com").replace(/\/$/, "");
 
-export function bridgeCreds() {
+export type BridgeCreds = { serviceId: number; clientKey: string; secret: string };
+
+/** Tech Vision GH's own Bridge account, for MANAGED sites. Set in hPanel only. */
+export function bridgeCreds(): BridgeCreds | null {
   const serviceId = parseInt(process.env.BRIDGE_SERVICE_ID || "", 10);
   const clientKey = (process.env.BRIDGE_CLIENT_KEY || "").trim();
   const secret = (process.env.BRIDGE_SECRET_KEY || "").trim();
@@ -22,8 +25,7 @@ export function bridgeCreds() {
 
 type BridgeAnswer = { response_code?: string; response_message?: string; redirect_url?: string; response_data?: Record<string, unknown> };
 
-async function call(path: string, body: Record<string, unknown>): Promise<{ status: number; data: BridgeAnswer }> {
-  const c = bridgeCreds();
+async function call(c: BridgeCreds | null, path: string, body: Record<string, unknown>): Promise<{ status: number; data: BridgeAnswer }> {
   if (!c) return { status: 0, data: { response_message: "Bridge is not set up" } };
   const r = await fetch(BASE + path, {
     method: "POST",
@@ -43,8 +45,8 @@ async function call(path: string, body: Record<string, unknown>): Promise<{ stat
 const stamp = () => new Date().toISOString().replace("T", " ").slice(0, 19);
 
 /** Card: returns Bridge's hosted card page. amount in cedis. */
-export async function bridgeStartCard(o: { transactionId: string; amount: number; reference: string; name: string; callbackUrl: string; landingPage: string }) {
-  const res = await call("/make_payment", {
+export async function bridgeStartCard(c: BridgeCreds, o: { transactionId: string; amount: number; reference: string; name: string; callbackUrl: string; landingPage: string }) {
+  const res = await call(c, "/make_payment", {
     reference: o.reference.slice(0, 100), transaction_id: o.transactionId, trans_type: "CTM",
     amount: Number(o.amount.toFixed(2)), nw: "CRD", nickname: (o.name || "Customer").slice(0, 60),
     payment_option: "CRD", currency_code: "GHS", currency_val: "1",
@@ -59,8 +61,8 @@ export const MOMO_NETWORKS = { MTN: "MTN", Telecel: "VOD", AirtelTigo: "AIR" } a
 export type MomoNetwork = keyof typeof MOMO_NETWORKS;
 
 /** MoMo: asks the network to show a payment prompt on the payer's phone. amount in cedis. */
-export async function bridgeStartMomo(o: { transactionId: string; amount: number; number: string; network: MomoNetwork; name: string; reference: string; callbackUrl: string }) {
-  const res = await call("/make_payment", {
+export async function bridgeStartMomo(c: BridgeCreds, o: { transactionId: string; amount: number; number: string; network: MomoNetwork; name: string; reference: string; callbackUrl: string }) {
+  const res = await call(c, "/make_payment", {
     reference: o.reference.slice(0, 100), customer_number: normaliseGhNumber(o.number),
     transaction_id: o.transactionId, trans_type: "CTM", amount: Number(o.amount.toFixed(2)), nw: MOMO_NETWORKS[o.network],
     nickname: (o.name || "Customer").slice(0, 60), payment_option: "MOM", currency_code: "GHS", currency_val: "1",
@@ -72,8 +74,8 @@ export async function bridgeStartMomo(o: { transactionId: string; amount: number
 }
 
 /** Asks Bridge what happened to our transaction. */
-export async function bridgeStatus(transactionId: string): Promise<{ state: "success" | "failed" | "cancelled" | "pending" | "unknown"; amount: number | null }> {
-  const res = await call("/get_transaction_status", { transaction_id: transactionId });
+export async function bridgeStatus(c: BridgeCreds, transactionId: string): Promise<{ state: "success" | "failed" | "cancelled" | "pending" | "unknown"; amount: number | null }> {
+  const res = await call(c, "/get_transaction_status", { transaction_id: transactionId });
   const d = res.data.response_data || {};
   if (res.data.response_code !== "000" || String(d.transaction_id ?? transactionId) !== transactionId) return { state: "unknown", amount: null };
   const st = String(d.status || "");
@@ -83,7 +85,7 @@ export async function bridgeStatus(transactionId: string): Promise<{ state: "suc
 }
 
 /** Signed callbacks: X-TheBridge-Timestamp and X-TheBridge-Signature (v1=HMAC-SHA256 of "timestamp.rawbody"). */
-export function bridgeSignatureState(rawBody: string, timestamp: string | null, header: string | null, nowSec = Date.now() / 1000, secret = bridgeCreds()?.secret) {
+export function bridgeSignatureState(rawBody: string, timestamp: string | null, header: string | null, nowSec: number, secret: string | undefined) {
   if (!timestamp && !header) return "unsigned" as const;
   if (!secret || !timestamp || !header) return "bad" as const;
   const ts = Number(timestamp);

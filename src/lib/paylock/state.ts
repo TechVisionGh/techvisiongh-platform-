@@ -81,7 +81,7 @@ export function originAllowed(origin: string | null, domain: string) {
   try {
     const host = new URL(origin).hostname.toLowerCase();
     const d = domain.toLowerCase().replace(/^https?:\/\//, "").replace(/\/.*$/, "").replace(/^www\./, "");
-    return host === d || host.endsWith(`.${d}`) || host === "localhost";
+    return host === d || host.endsWith(`.${d}`) || (host === "localhost" && process.env.NODE_ENV !== "production");
   } catch {
     return false;
   }

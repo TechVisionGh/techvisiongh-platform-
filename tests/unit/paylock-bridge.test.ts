@@ -32,3 +32,40 @@ describe("ghana mobile numbers", () => {
     expect(normaliseGhNumber("0144123456")).toBe("");
   });
 });
+
+describe("sealed gateway keys and api keys", async () => {
+  process.env.AUTH_SECRET = "x".repeat(40);
+  const { sealKeys, openKeys, newApiKey, apiKeyHash } = await import("../../src/lib/paylock/secrets");
+  // Built at runtime so no key-shaped text sits in the repository.
+  const fakeKey = ["sk", "live", "x".repeat(24)].join("_");
+  it("round-trips and hides the keys", () => {
+    const sealed = sealKeys({ provider: "paystack", secretKey: fakeKey });
+    expect(JSON.stringify(sealed)).not.toContain(fakeKey);
+    expect(openKeys(sealed)).toEqual({ provider: "paystack", secretKey: fakeKey });
+  });
+  it("refuses tampered keys", () => {
+    const sealed = sealKeys({ provider: "paystack", secretKey: fakeKey });
+    expect(openKeys({ ...sealed, data: Buffer.from("tampered").toString("base64") })).toBeNull();
+  });
+  it("stores api keys only as a hash", () => {
+    const k = newApiKey();
+    expect(k.key).toMatch(/^plk_live_[A-Za-z0-9_-]{32}$/);
+    expect(k.hash).toBe(apiKeyHash(k.key));
+    expect(k.hash).not.toContain(k.key);
+  });
+});
+
+const { paystackSignatureOk, paystackReference } = await import("../../src/lib/paylock/paystack");
+describe("paystack webhooks", () => {
+  const body = '{"event":"charge.success","data":{"reference":"PL-ABC123-DEADBEEF"}}';
+  const sig = crypto.createHmac("sha512", "sk_test_key").update(body).digest("hex");
+  it("accepts the right signature only", () => {
+    expect(paystackSignatureOk(body, sig, "sk_test_key")).toBe(true);
+    expect(paystackSignatureOk(body + " ", sig, "sk_test_key")).toBe(false);
+    expect(paystackSignatureOk(body, null, "sk_test_key")).toBe(false);
+  });
+  it("reads only our references", () => {
+    expect(paystackReference(body)).toBe("PL-ABC123-DEADBEEF");
+    expect(paystackReference('{"data":{"reference":"other"}}')).toBeNull();
+  });
+});

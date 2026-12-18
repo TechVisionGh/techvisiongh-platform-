@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { loadSite, siteState } from "@/lib/paylock/service";
+import { agencyLive, loadSite, siteState } from "@/lib/paylock/service";
 import { originAllowed } from "@/lib/paylock/state";
 import { SITE_URL } from "@/lib/site";
 
@@ -10,7 +10,8 @@ export async function GET(req: Request) {
   const key = new URL(req.url).searchParams.get("key") ?? "";
   const origin = req.headers.get("origin");
   const site = await loadSite(key).catch(() => null);
-  if (!site || !site.agency.active) return json({ state: "ok" }, origin); // unknown key: never lock
+  // Unknown key, or a company whose PayLock subscription has lapsed: never lock the client's site.
+  if (!site || !agencyLive(site.agency)) return json({ state: "ok" }, origin);
   if (!originAllowed(origin, site.domain)) return json({ state: "ok" }, origin);
 
   const s = siteState(site);

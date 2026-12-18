@@ -2,6 +2,7 @@ import "server-only";
 import { randomBytes } from "node:crypto";
 import { db } from "@/lib/db";
 import { computeLockState, type LockResult } from "./state";
+import { subscriptionActive } from "./plan";
 
 export function newSiteKey() {
   return `pl_${randomBytes(12).toString("hex")}`;
@@ -53,15 +54,20 @@ export async function confirmPayment(providerRef: string) {
 }
 
 
+/** Is this company's PayLock service running? (Managed: always. Own gateway: monthly fee paid.) */
+export function agencyLive(a: { plan: "MANAGED" | "OWN_GATEWAY"; paidUntil: Date | null; active: boolean }, now = new Date()) {
+  return subscriptionActive(a.plan, a.paidUntil, now, a.active);
+}
+
 /**
- * Asks the provider about one of our payments and settles it. Called from the callback, the landing page
- * and the waiting page. Bridge's answer is the only thing that confirms a payment, and it must cover our amount.
+ * Asks the gateway about one of our payments and settles it. Called from callbacks, the landing page
+ * and the waiting page. The gateway's answer is the only thing that confirms a payment, and it must cover our amount.
  */
 export async function settlePayment(providerRef: string) {
-  const { providerById } = await import("./providers");
-  const payment = await db.paylockPayment.findUnique({ where: { providerRef } });
+  const { providerForPayment } = await import("./providers");
+  const payment = await db.paylockPayment.findUnique({ where: { providerRef }, include: { site: { include: { agency: true } } } });
   if (!payment || payment.status !== "pending") return payment;
-  const provider = providerById(payment.provider);
+  const provider = providerForPayment(payment.provider, payment.site.agency);
   if (!provider) return payment;
   const st = await provider.check(providerRef).catch(() => ({ state: "unknown" as const, amount: null }));
   if (st.state === "success" && st.amount != null && st.amount + 0.001 >= Number(payment.amount)) {
@@ -69,5 +75,5 @@ export async function settlePayment(providerRef: string) {
   } else if (st.state === "failed" || st.state === "cancelled") {
     await db.paylockPayment.updateMany({ where: { id: payment.id, status: "pending" }, data: { status: "failed" } });
   }
-  return db.paylockPayment.findUnique({ where: { providerRef } });
+  return db.paylockPayment.findUnique({ where: { providerRef }, include: { site: { include: { agency: true } } } });
 }

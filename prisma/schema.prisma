@@ -556,18 +556,46 @@ enum PaylockOverride {
   FORCE_LOCK // locked by hand
 }
 
+enum PaylockPlan {
+  MANAGED // Tech Vision GH builds and runs it; clients pay into Tech Vision's Bridge account
+  OWN_GATEWAY // a company uses its own gateway and pays Tech Vision a monthly fee
+}
+
 model PaylockAgency {
-  id          String        @id @default(cuid())
-  slug        String        @unique
-  name        String
-  email       String
-  phone       String        @default("")
-  ownerUserId String?
-  feePercent  Decimal       @default(2.50) @db.Decimal(5, 2) // platform share of each instalment
-  active      Boolean       @default(true)
-  sites       PaylockSite[]
-  createdAt   DateTime      @default(now())
-  updatedAt   DateTime      @updatedAt
+  id             String                    @id @default(cuid())
+  slug           String                    @unique
+  name           String
+  email          String
+  phone          String                    @default("")
+  ownerUserId    String?
+  plan           PaylockPlan               @default(MANAGED)
+  gateway        String                    @default("bridge") // bridge | paystack (OWN_GATEWAY only)
+  gatewaySecrets Json? // AES-256-GCM sealed keys, never shown again
+  monthlyFee     Decimal                   @default(0) @db.Decimal(12, 2)
+  feeCurrency    String                    @default("GHS")
+  paidUntil      DateTime? // subscription paid up to this date (OWN_GATEWAY)
+  apiKeyHash     String?                   @unique @db.VarChar(64)
+  apiKeyHint     String                    @default("") @db.VarChar(16) // last characters, to recognise a key
+  active         Boolean                   @default(true)
+  sites          PaylockSite[]
+  subscriptions  PaylockSubscriptionPayment[]
+  createdAt      DateTime                  @default(now())
+  updatedAt      DateTime                  @updatedAt
+}
+
+/** Monthly fees a company paid to Tech Vision GH. */
+model PaylockSubscriptionPayment {
+  id        String        @id @default(cuid())
+  agencyId  String
+  agency    PaylockAgency @relation(fields: [agencyId], references: [id], onDelete: Cascade)
+  amount    Decimal       @db.Decimal(12, 2)
+  months    Int
+  method    String        @default("") // bridge | momo | bank | cash
+  reference String        @default("")
+  coversTo  DateTime
+  createdAt DateTime      @default(now())
+
+  @@index([agencyId])
 }
 
 model PaylockSite {
