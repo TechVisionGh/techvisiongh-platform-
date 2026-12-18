@@ -22,6 +22,8 @@ on the same plan. Hostinger builds from the GitHub repository.
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `NOTIFY_EMAIL` | Optional: enquiry notifications (Hostinger mail: `smtp.hostinger.com`, 465) |
 | `SETUP_TOKEN` | 32+ random characters, for the one-time administrator setup link |
 | `GITHUB_TOKEN` | Optional, read-only, public repositories |
+| `MEDIA_DIR` | Optional. Folder for the media library; defaults to `UPLOAD_DIR` followed by `-media` |
+| `ALLOW_INDEXING` | Production only. Set to `true` to let search engines index a host other than techvisiongh.com. Leave unset on staging |
 | `GOOGLE_SITE_VERIFICATION`, `BING_SITE_VERIFICATION` | Optional |
 
 4. **First content and account**: the build seeds the verified content once per database. Then open

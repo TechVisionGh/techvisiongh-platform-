@@ -62,3 +62,13 @@ describe("content safety", () => {
     expect(uploadPath("Ab_c-1.pdf")).not.toBeNull();
   });
 });
+
+import { renderMarkdown as rm2, readableUrlName } from "@/lib/content";
+describe("readable link names", () => {
+  it("names GitHub links", () => {
+    expect(readableUrlName("https://github.com/a/b/pull/67")).toBe("pull request #67");
+    expect(readableUrlName("https://github.com/a/b/compare/v1...v2")).toBe("changes v1 to v2");
+    expect(rm2("See https://github.com/a/b/pull/67")).toContain(">pull request #67</a>");
+    expect(rm2("[docs](https://example.com/x)")).toContain(">docs</a>");
+  });
+});

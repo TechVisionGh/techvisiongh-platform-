@@ -65,3 +65,19 @@ Record results in this table and fix anything found before launch.
 2. Cover screenshots for case studies are not yet available; when added, each needs a description
    (the editor requires it and SEO health reports any that are missing).
 3. Third-party sites linked from the ecosystem (Netwave Store, Gig Connect) are outside this report.
+
+## Phase 2 (18 December 2026)
+
+Automated: axe found no violations on 26 public pages in light and dark sections, plus admin and portal pages; Lighthouse accessibility 100 on all pages tested on staging.
+Added: focus on the main heading after navigation, announced filter results, scrollable labelled tables, hidden "Status:" labels, version-specific download link text, readable names for raw URLs in release notes, "(required)"/"(optional)" field labels, keyboard product tabs and an announced gallery.
+
+Manual screen-reader testing (NVDA, JAWS, Narrator, Kasa, TalkBack, VoiceOver) is still to be done; record results here.
+
+| Screen reader / browser | Tester | Date | Result |
+|---|---|---|---|
+| NVDA + Chrome | | | |
+| JAWS + Chrome | | | |
+| Narrator + Edge | | | |
+| Kasa Screen Reader | | | |
+| TalkBack + Chrome (Android) | | | |
+| VoiceOver + Safari (iPhone) | | | |

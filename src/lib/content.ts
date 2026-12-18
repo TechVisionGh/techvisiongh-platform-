@@ -5,7 +5,7 @@ import type { ProjectCategory, ProjectStatus, Ownership, ResearchStage } from "@
 /** Markdown written by administrators, rendered to sanitised HTML. */
 export function renderMarkdown(md: string) {
   const html = marked.parse(md ?? "", { async: false, gfm: true }) as string;
-  return sanitizeHtml(html, {
+  return sanitizeHtml(readableUrlLinks(html), {
     allowedTags: sanitizeHtml.defaults.allowedTags.concat(["img", "h1", "h2", "figure", "figcaption", "kbd"]),
     allowedAttributes: { a: ["href", "title", "lang"], img: ["src", "alt", "width", "height", "loading"], "*": ["lang", "id"] },
     allowedSchemes: ["http", "https", "mailto", "tel"],
@@ -17,6 +17,31 @@ export function renderMarkdown(md: string) {
       img: (tagName, attribs) => ({ tagName, attribs: { ...attribs, loading: "lazy" } }),
     },
   });
+}
+
+/** Name a link whose visible text is just its own URL, so screen readers don't read the address character by character. */
+export function readableUrlName(url: string): string {
+  const gh = url.match(/^https:\/\/github\.com\/[^/]+\/[^/]+\/(pull|issues|compare|releases\/tag|commit)\/([^/?#]+)/);
+  if (gh) {
+    const [, kind, ref] = gh;
+    if (kind === "pull") return `pull request #${ref}`;
+    if (kind === "issues") return `issue #${ref}`;
+    if (kind === "compare") return `changes ${ref.replace("...", " to ")}`;
+    if (kind === "releases/tag") return `release ${ref}`;
+    return `commit ${ref.slice(0, 7)}`;
+  }
+  try {
+    const u = new URL(url);
+    return u.hostname.replace(/^www\./, "") + (u.pathname.length > 1 ? " page" : "");
+  } catch {
+    return url;
+  }
+}
+
+function readableUrlLinks(html: string) {
+  return html.replace(/<a href="([^"]+)">(https?:\/\/[^<]+)<\/a>/g, (all, href: string, text: string) =>
+    href === text ? `<a href="${href}">${readableUrlName(href)}</a>` : all,
+  );
 }
 
 export function list(value: unknown): string[] {

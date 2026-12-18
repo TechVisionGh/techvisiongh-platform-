@@ -7,6 +7,7 @@
 | Database (everything, including enquiries and accounts) | Hostinger automatic backups (hPanel > Websites > Backups) | Daily (plan dependent) |
 | Database, off-site copy | hPanel > Databases > phpMyAdmin > Export, or `mysqldump` over SSH; store encrypted (for example a password-protected 7-Zip archive) outside Hostinger | Weekly |
 | Uploaded enquiry documents | Copy `UPLOAD_DIR` with the database export | Weekly |
+| Media library | Copy `MEDIA_DIR` (default `UPLOAD_DIR-media`) | Weekly |
 | Website content only | Dashboard > Backups > "Download all website content" (JSON) | Before large edits |
 | Code | GitHub repository | Every change |
 

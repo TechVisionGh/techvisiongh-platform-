@@ -51,3 +51,13 @@ pass or fail against each target, in Dashboard > Analytics. Review it two weeks 
 1. Re-run Lighthouse on the production domain after the switch.
 2. Turn on Hostinger's CDN for static assets when the production domain is connected.
 3. If field LCP exceeds 2.5 s on the enquiry form, split the form's below-the-fold sections.
+
+## Phase 2 (18 December 2026, staging)
+
+| Page | Mobile | Desktop | LCP mobile | CLS |
+|---|---|---|---|---|
+| Home | 90 | 100 | 1.1 s | 0 |
+| Kasa download | 87 | 100 | 1.2 s | 0 |
+| Go Drops case study | 92 | 100 | 1.0 s | 0 |
+
+The redesigned home page now carries real product screenshots (WebP, responsive sizes) and keeps LCP near 1 s. See `docs/phase2/PHASE2_REPORT.md`.

@@ -62,3 +62,10 @@ Only capabilities visible on the live sites or documented in READMEs are marked 
 
 - Private repository contents (Go Drops, Prime Farms, school app, Netwave): only README descriptions were used. No code, keys, hostnames or internal details were copied.
 - Visitor statistics, customer numbers and product counts (for example "256 products from 29 shops") change daily and are not shown as company claims.
+
+## Phase 2 historical review (18 December 2026)
+
+- Kasa Assistant and Kasa Browser: listed as parts of Kasa Screen Reader (Kasa Browser remains a draft).
+- Talkative: credited in Kasa's README to Elikem Yaw Attipoe; not listed as a Tech Vision product.
+- Realest Pals, instalment system, business gateway, music software: no public evidence found; not published.
+- Old portfolio techvisiongh.netwavesolutions.net: does not resolve, so it could not be reviewed.
