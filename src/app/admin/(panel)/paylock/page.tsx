@@ -1,0 +1,72 @@
+import Link from "next/link";
+import { requireStaff } from "@/lib/auth";
+import { db } from "@/lib/db";
+import { money } from "@/lib/portal";
+import { daysToRenewal } from "@/lib/paylock/plan";
+import { agencyLive, siteState } from "@/lib/paylock/service";
+import { AddCompanyForm } from "@/components/paylock/Forms";
+import { addCompanyAction } from "../../paylock-actions";
+
+export const metadata = { title: "PayLock" };
+export const dynamic = "force-dynamic";
+
+const fmt = (d: Date) => d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+
+export default async function PaylockHome() {
+  const s = await requireStaff();
+  const companies = await db.paylockAgency.findMany({ orderBy: [{ plan: "asc" }, { name: "asc" }], include: { sites: { include: { instalments: true } } } });
+  const now = new Date();
+  const rows = companies.map((a) => {
+    const states = a.sites.map((site) => siteState({ ...site, agency: a }));
+    return { a, sites: a.sites.length, locked: states.filter((x) => x.state === "locked").length, late: states.filter((x) => x.state === "warn").length, live: agencyLive(a, now), days: daysToRenewal(a.paidUntil, now) };
+  });
+  const own = rows.filter((r) => r.a.plan === "OWN_GATEWAY");
+  const monthly = own.filter((r) => r.live).reduce((n, r) => n + Number(r.a.monthlyFee), 0);
+  const dueSoon = own.filter((r) => r.days <= 7);
+
+  return (
+    <div>
+      <h1 className="text-4xl">PayLock</h1>
+      <p className="mt-2 max-w-2xl">Websites paid in instalments. Your own projects are paid into Tech Vision GH&apos;s Bridge account. Companies on their own gateway collect their own money and pay you a monthly fee.</p>
+
+      <dl className="mt-8 grid gap-4 sm:grid-cols-4">
+        <div className="card p-4"><dt className="text-sm text-muted">Websites</dt><dd className="text-3xl">{rows.reduce((n, r) => n + r.sites, 0)}</dd></div>
+        <div className="card p-4"><dt className="text-sm text-muted">Paused now</dt><dd className="text-3xl">{rows.reduce((n, r) => n + r.locked, 0)}</dd></div>
+        <div className="card p-4"><dt className="text-sm text-muted">Monthly fees from companies</dt><dd className="text-3xl">{money(monthly, "GHS")}</dd></div>
+        <div className="card p-4"><dt className="text-sm text-muted">Fees due within 7 days or late</dt><dd className="text-3xl">{dueSoon.length}</dd></div>
+      </dl>
+
+      <section aria-labelledby="cos" className="mt-12">
+        <h2 id="cos" className="text-2xl">Companies</h2>
+        {rows.length === 0 ? <p className="mt-4">No companies yet. Add Tech Vision GH itself first, on the managed plan, for your own projects.</p> : (
+          <div className="scroll-region mt-4" role="region" aria-labelledby="cos" tabIndex={0}>
+            <table className="table">
+              <thead><tr><th scope="col">Company</th><th scope="col">Plan</th><th scope="col">Websites</th><th scope="col">Monthly fee</th><th scope="col">Service</th></tr></thead>
+              <tbody>
+                {rows.map(({ a, sites, locked, late, live, days }) => (
+                  <tr key={a.id}>
+                    <th scope="row" className="!font-sans !text-base !normal-case !tracking-normal !text-ink"><Link href={`/admin/paylock/${a.slug}`} className="underline">{a.name}</Link></th>
+                    <td>{a.plan === "MANAGED" ? "Managed by us" : "Own gateway"}</td>
+                    <td>{sites}{(locked || late) ? <span className="block text-sm">{locked} paused, {late} late</span> : null}</td>
+                    <td>{a.plan === "MANAGED" ? "None" : money(Number(a.monthlyFee), a.feeCurrency)}</td>
+                    <td>
+                      <strong>{!a.active ? "Switched off" : live ? "Running" : "Paused, fee not paid"}</strong>
+                      {a.plan === "OWN_GATEWAY" && <span className="block text-sm">{a.paidUntil ? `${days >= 0 ? "Paid to" : "Expired"} ${fmt(a.paidUntil)}` : "Never paid"}</span>}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
+
+      {s.user.role === "ADMIN" && (
+        <section aria-labelledby="addco" className="mt-14 max-w-xl">
+          <h2 id="addco" className="text-2xl">Add a company</h2>
+          <div className="mt-6"><AddCompanyForm action={addCompanyAction} /></div>
+        </section>
+      )}
+    </div>
+  );
+}

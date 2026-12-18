@@ -74,3 +74,28 @@ describe("paylock plans", () => {
   it("month ends stay in the month", () => expect(extendPaidUntil(null, 1, d("2027-01-31")).toISOString().slice(0, 10)).toBe("2027-02-28"));
   it("counts days to renewal", () => expect(daysToRenewal(d("2026-12-21"), now)).toBe(3));
 });
+
+import { buildSchedule, parseSchedule } from "../../src/lib/paylock/plan";
+describe("paylock schedules", () => {
+  it("builds a deposit and equal months that add up exactly", () => {
+    const s = buildSchedule({ total: 10000, depositPercent: 40, months: 3, start: "2027-01-31", depositPaid: true });
+    expect(s.map((i) => i.amount)).toEqual([4000, 2000, 2000, 2000]);
+    expect(s.map((i) => i.dueAt)).toEqual(["2027-01-31", "2027-02-28", "2027-03-31", "2027-04-30"]);
+    expect(s[0].paid).toBe(true);
+    const odd = buildSchedule({ total: 1000, depositPercent: 0, months: 3, start: "2027-01-01", depositPaid: false });
+    expect(odd.reduce((n, i) => n + i.amount, 0)).toBeCloseTo(1000, 2);
+    expect(odd).toHaveLength(3);
+  });
+  it("reads typed lines", () => {
+    const r = parseSchedule("Deposit, 2,400, 2026-11-01, paid\n\nMonth 2, 1200, 2026-12-01");
+    expect(r).toEqual({ ok: true, items: [
+      { label: "Deposit", amount: 2400, dueAt: "2026-11-01", paid: true },
+      { label: "Month 2", amount: 1200, dueAt: "2026-12-01", paid: false },
+    ] });
+  });
+  it("points at the bad line", () => {
+    expect(parseSchedule("Deposit, 100, 2026-11-01\nMonth 2, abc, 2026-12-01")).toMatchObject({ ok: false, line: 2 });
+    expect(parseSchedule("Month 2, 100, 01/12/2026")).toMatchObject({ ok: false, line: 1 });
+    expect(parseSchedule("")).toMatchObject({ ok: false });
+  });
+});

@@ -1,0 +1,99 @@
+"use server";
+import { revalidatePath } from "next/cache";
+import { z } from "zod";
+import { requireAdmin, requireStaff } from "@/lib/auth";
+import { audit } from "@/lib/audit";
+import { db } from "@/lib/db";
+import { createSite, fieldErrors, issueApiKey, recordFee, recordManualPayment, updateSiteSettings } from "@/lib/paylock/ops";
+import { readSettingsForm, readSiteForm } from "@/lib/paylock/forms";
+import type { AdminState } from "./actions";
+
+const str = (fd: FormData, k: string) => String(fd.get(k) ?? "").trim();
+const money = (n: number) => n.toLocaleString("en-GH", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+/** Admin only: add a company that will use PayLock. */
+export async function addCompanyAction(_: AdminState, fd: FormData): Promise<AdminState> {
+  const s = await requireAdmin();
+  const p = z.object({
+    name: z.string().trim().min(1, "Enter the company name").max(120),
+    slug: z.string().trim().toLowerCase().regex(/^[a-z0-9-]{2,40}$/, "Use 2 to 40 lowercase letters, numbers or hyphens"),
+    email: z.email("Enter a valid email address"),
+    phone: z.string().trim().max(30),
+    plan: z.enum(["MANAGED", "OWN_GATEWAY"]),
+    monthlyFee: z.coerce.number().min(0, "Enter 0 or more").max(1_000_000),
+  }).safeParse({ name: str(fd, "name"), slug: str(fd, "slug"), email: str(fd, "email"), phone: str(fd, "phone"), plan: str(fd, "plan"), monthlyFee: str(fd, "monthlyFee") || "0" });
+  if (!p.success) return { ok: false, message: "Please correct the highlighted fields.", errors: fieldErrors(p.error), values: Object.fromEntries(fd.entries()) as Record<string, string> };
+  if (await db.paylockAgency.findUnique({ where: { slug: p.data.slug } })) return { ok: false, message: "That short name is taken.", errors: { slug: "Already used by another company" } };
+  const a = await db.paylockAgency.create({ data: p.data });
+  await audit(s.userId, "paylock.company_add", "paylockAgency", a.id, `${a.name} ${a.plan}`);
+  revalidatePath("/admin/paylock");
+  return { ok: true, message: `${a.name} was added. Open it to issue an API key${a.plan === "OWN_GATEWAY" ? " and record the first monthly fee" : ""}.` };
+}
+
+/** Admin only: a company paid its monthly fee. */
+export async function recordFeeAction(agencyId: string, _: AdminState, fd: FormData): Promise<AdminState> {
+  const s = await requireAdmin();
+  const p = z.object({
+    amount: z.coerce.number().positive("Enter the amount received").max(10_000_000),
+    months: z.coerce.number().int().min(1, "1 to 24").max(24, "1 to 24"),
+    method: z.enum(["momo", "bank", "cash", "bridge"]),
+    reference: z.string().trim().max(80),
+  }).safeParse({ amount: str(fd, "amount"), months: str(fd, "months") || "1", method: str(fd, "method"), reference: str(fd, "reference") });
+  if (!p.success) return { ok: false, message: "Please correct the highlighted fields.", errors: fieldErrors(p.error) };
+  const to = await recordFee(agencyId, p.data.amount, p.data.months, p.data.method, p.data.reference);
+  await audit(s.userId, "paylock.fee_recorded", "paylockAgency", agencyId, `GHS ${money(p.data.amount)} for ${p.data.months} month(s)`);
+  revalidatePath("/admin/paylock");
+  return { ok: true, message: `Recorded. Paid up to ${to.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}.` };
+}
+
+/** Admin only: new API key, shown once. */
+export async function issueKeyAction(agencyId: string, _: AdminState, fd: FormData): Promise<AdminState> {
+  const s = await requireAdmin();
+  if (fd.get("confirm") !== "on") return { ok: false, message: "Tick the box to confirm the old key will stop working.", errors: { confirm: "Please confirm" } };
+  const key = await issueApiKey(agencyId);
+  await audit(s.userId, "paylock.api_key_issued", "paylockAgency", agencyId);
+  return { ok: true, message: `New API key, shown only this once. Copy it now and give it to the company privately: ${key}` };
+}
+
+/** Admin only: which client portal account runs this company's dashboard. */
+export async function setOwnerAction(agencyId: string, _: AdminState, fd: FormData): Promise<AdminState> {
+  const s = await requireAdmin();
+  const email = str(fd, "ownerEmail").toLowerCase();
+  const user = await db.user.findUnique({ where: { email } });
+  if (!user || user.role !== "CLIENT") return { ok: false, message: "No client account with that email. Create one in Users and permissions first, with the Client role.", errors: { ownerEmail: "No client account found" } };
+  await db.paylockAgency.update({ where: { id: agencyId }, data: { ownerUserId: user.id } });
+  await audit(s.userId, "paylock.owner_set", "paylockAgency", agencyId, email);
+  revalidatePath("/admin/paylock");
+  return { ok: true, message: `${user.name} can now open PayLock in the client portal.` };
+}
+
+export async function addSiteAction(agencyId: string, _: AdminState, fd: FormData): Promise<AdminState> {
+  const s = await requireStaff();
+  const r = readSiteForm(fd);
+  if (!r.ok) return { ok: false, message: "Please correct the highlighted fields.", errors: r.errors, values: r.values };
+  const site = await createSite(agencyId, r.site, r.instalments);
+  await audit(s.userId, "paylock.site_add", "paylockSite", site.id, site.name);
+  revalidatePath("/admin/paylock");
+  return { ok: true, message: `${site.name} was added with ${site.instalments.length} instalments. Open it to copy the code for the website.` };
+}
+
+export async function siteSettingsAction(agencyId: string, siteKey: string, _: AdminState, fd: FormData): Promise<AdminState> {
+  const s = await requireStaff();
+  const p = readSettingsForm(fd);
+  if (!p.success) return { ok: false, message: "Please correct the highlighted fields.", errors: fieldErrors(p.error) };
+  if (!(await updateSiteSettings(agencyId, siteKey, p.data))) return { ok: false, message: "That website was not found." };
+  await audit(s.userId, "paylock.site_settings", "paylockSite", siteKey, p.data.override);
+  revalidatePath("/admin/paylock");
+  return { ok: true, message: "Saved. The website follows the new settings on its next page load." };
+}
+
+export async function manualPaymentAction(agencyId: string, siteKey: string, _: AdminState, fd: FormData): Promise<AdminState> {
+  const s = await requireAdmin();
+  const amount = Number(str(fd, "amount").replace(/[^0-9.]/g, ""));
+  if (!(amount > 0)) return { ok: false, message: "Enter the amount received.", errors: { amount: "Enter an amount above zero" } };
+  const ref = await recordManualPayment(agencyId, siteKey, amount);
+  if (!ref) return { ok: false, message: "That website was not found." };
+  await audit(s.userId, "paylock.manual_payment", "paylockSite", siteKey, `GHS ${money(amount)} ${ref}`);
+  revalidatePath("/admin/paylock");
+  return { ok: true, message: `GHS ${money(amount)} recorded (reference ${ref}).` };
+}

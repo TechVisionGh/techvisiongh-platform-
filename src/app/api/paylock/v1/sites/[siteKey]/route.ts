@@ -1,7 +1,7 @@
 import { z } from "zod";
-import { db } from "@/lib/db";
 import { apiAgency, apiError, apiOk, ownedSite } from "@/lib/paylock/api";
 import { siteState } from "@/lib/paylock/service";
+import { updateSiteSettings } from "@/lib/paylock/ops";
 import { siteView } from "@/lib/paylock/view";
 
 export const dynamic = "force-dynamic";
@@ -31,14 +31,7 @@ export async function PATCH(req: Request, ctx: Ctx) {
   const parsed = Change.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return apiError(400, "Some details are missing or wrong.", z.flattenError(parsed.error).fieldErrors);
   const c = parsed.data;
-  const graceDays = c.graceDays ?? site.graceDays;
-  await db.paylockSite.update({
-    where: { id: site.id },
-    data: {
-      override: c.override, graceDays: c.graceDays, warnDays: c.warnDays != null ? Math.min(c.warnDays, graceDays) : undefined,
-      clientEmail: c.client?.email, clientPhone: c.client?.phone,
-    },
-  });
+  await updateSiteSettings(a.agency.id, site.siteKey, { override: c.override, graceDays: c.graceDays, warnDays: c.warnDays, clientEmail: c.client?.email, clientPhone: c.client?.phone });
   const fresh = (await ownedSite(a.agency.id, site.siteKey))!;
   return apiOk({ site: siteView(fresh, siteState(fresh)) });
 }

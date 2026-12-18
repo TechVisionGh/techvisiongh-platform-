@@ -2,7 +2,8 @@ import { z } from "zod";
 import { db } from "@/lib/db";
 import { rateLimit } from "@/lib/security";
 import { apiAgency, apiError, apiOk } from "@/lib/paylock/api";
-import { newSiteKey, siteState } from "@/lib/paylock/service";
+import { siteState } from "@/lib/paylock/service";
+import { createSite } from "@/lib/paylock/ops";
 import { siteView } from "@/lib/paylock/view";
 
 export const dynamic = "force-dynamic";
@@ -40,14 +41,10 @@ export async function POST(req: Request) {
   const parsed = NewSite.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return apiError(400, "Some details are missing or wrong.", z.flattenError(parsed.error).fieldErrors);
   const b = parsed.data;
-  const site = await db.paylockSite.create({
-    data: {
-      agencyId: a.agency.id, siteKey: newSiteKey(), name: b.name, domain: b.domain.toLowerCase(),
-      clientName: b.client.name, clientEmail: b.client.email, clientPhone: b.client.phone,
-      graceDays: b.graceDays, warnDays: Math.min(b.warnDays, b.graceDays),
-      instalments: { create: b.instalments.map((i) => ({ label: i.label, amount: i.amount, dueAt: new Date(`${i.dueAt}T00:00:00Z`), paidAt: i.paid ? new Date() : null })) },
-    },
-    include: { instalments: { orderBy: { dueAt: "asc" } } },
-  });
+  const site = await createSite(
+    a.agency.id,
+    { name: b.name, domain: b.domain.toLowerCase(), clientName: b.client.name, clientEmail: b.client.email, clientPhone: b.client.phone, graceDays: b.graceDays, warnDays: b.warnDays },
+    b.instalments,
+  );
   return apiOk({ site: siteView(site, siteState({ ...site, agency: a.agency })) }, 201);
 }

@@ -23,6 +23,8 @@ export function Status({ state, labels = {}, prefix = "" }: { state: AdminState;
 type Simple = { name: string; label: string; type?: string; hint?: string; required?: boolean; defaultValue?: string; autoComplete?: string; inputMode?: "numeric" };
 
 const StateCtx = createContext<AdminState>({ ok: false, message: "" });
+/** The last result of the surrounding ActionForm, so choices can be kept after an error. */
+export const useFormResult = () => useContext(StateCtx);
 const PrefixCtx = createContext("");
 
 export function Input({ f }: { f: Simple }) {

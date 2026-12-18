@@ -1,9 +1,11 @@
 import Link from "next/link";
 import { requireClient } from "@/lib/auth";
 import { logoutAction } from "@/app/admin/actions";
+import { db } from "@/lib/db";
 
 export default async function PortalLayout({ children }: { children: React.ReactNode }) {
   const s = await requireClient();
+  const company = await db.paylockAgency.findFirst({ where: { ownerUserId: s.userId }, select: { id: true } });
   return (
     <>
       <header className="border-b border-line bg-surface">
@@ -13,6 +15,7 @@ export default async function PortalLayout({ children }: { children: React.React
             <span className="font-display text-lg">Client portal</span>
           </Link>
           <div className="flex items-center gap-4">
+            {company && <Link href="/portal/paylock" className="underline">PayLock</Link>}
             <span className="text-muted">{s.user.name}</span>
             <Link href="/" className="underline">Website</Link>
             <form action={logoutAction}><button className="underline">Sign out</button></form>

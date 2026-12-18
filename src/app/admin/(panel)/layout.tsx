@@ -19,6 +19,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
       { href: "/admin/enquiries", label: "Project enquiries", count: newEnquiries },
       { href: "/admin/tickets", label: "Client support requests", count: openTickets },
       { href: "/admin/submissions", label: "Messages and reports", count: openSubs },
+      { href: "/admin/paylock", label: "PayLock instalments" },
       { href: "/admin/subscribers", label: "Newsletter subscribers" },
     ] },
     { title: "Content", links: [
