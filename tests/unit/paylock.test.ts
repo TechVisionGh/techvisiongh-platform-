@@ -119,3 +119,28 @@ describe("company fee reminders", () => {
     expect(feeReminderKind(null, now)).toBeNull();
   });
 });
+
+import { isPrivateAddress, shouldRecordCheckIn, snippetPresent, watched } from "../../src/lib/paylock/watch";
+describe("watching for the code", () => {
+  const key = "pl_" + "a".repeat(24);
+  it("finds the code only with this site's key", () => {
+    expect(snippetPresent(`<script src="https://techvisiongh.com/api/paylock/lock.js" data-key="${key}" defer></script>`, key)).toBe(true);
+    expect(snippetPresent(`<script src="https://techvisiongh.com/api/paylock/lock.js" data-key="pl_${"b".repeat(24)}"></script>`, key)).toBe(false);
+    expect(snippetPresent(`<p>${key}</p>`, key)).toBe(false);
+  });
+  it("never visits private addresses", () => {
+    for (const ip of ["127.0.0.1", "10.1.2.3", "172.16.0.1", "192.168.1.1", "169.254.169.254", "::1", "fd00::1", "::ffff:127.0.0.1", "0.0.0.0"]) expect(isPrivateAddress(ip)).toBe(true);
+    for (const ip of ["8.8.8.8", "154.160.0.1", "2a00:1450::1"]) expect(isPrivateAddress(ip)).toBe(false);
+  });
+  it("saves check-ins at most every 10 minutes", () => {
+    const now = new Date("2026-12-18T12:00:00Z");
+    expect(shouldRecordCheckIn(null, now)).toBe(true);
+    expect(shouldRecordCheckIn(new Date("2026-12-18T11:55:00Z"), now)).toBe(false);
+    expect(shouldRecordCheckIn(new Date("2026-12-18T11:45:00Z"), now)).toBe(true);
+  });
+  it("watches only sites whose code was seen and that still owe money", () => {
+    expect(watched({ firstSeenAt: null, balance: 100 })).toBe(false);
+    expect(watched({ firstSeenAt: new Date(), balance: 0 })).toBe(false);
+    expect(watched({ firstSeenAt: new Date(), balance: 100 })).toBe(true);
+  });
+});

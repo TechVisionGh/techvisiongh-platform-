@@ -23,14 +23,15 @@ If your monthly fee is not paid within 5 days of the renewal date, your dashboar
 
 ## Getting started
 
-1. Contact Tech Vision GH. We create your company and a client portal account for you.
-2. Sign in at [${B}/portal](${B}/portal) and open **PayLock**.
-3. Own gateway only: under **Your payment gateway**, enter your keys and your password. Keys are stored encrypted and are never shown again.
-   - **Bridge:** your service ID, client key and secret key.
-   - **Paystack:** your secret key, which starts with sk_live_. Find it in Paystack under Settings, API Keys and Webhooks.
-4. In your gateway's settings, set the callback or webhook address:
+1. [Apply online](/paylock-apply): your company's name, your details and a password.
+2. Confirm your email with the code we send.
+3. Pay the first month by Mobile Money or card. Your account opens straight away.
+4. In the client portal, open **PayLock** and follow **Getting started**: connect your Bridge or Paystack account (keys are stored encrypted and never shown again), and if your own systems will use PayLock, create your API key and notification address.
+5. In your gateway's settings, set the callback or webhook address:
    - Bridge: \`${B}/api/paylock/webhook/bridge\`
    - Paystack: \`${B}/api/paylock/webhook/paystack\`
+
+Renew from the same page each month, or pay several months ahead. We send a reminder a week before.
 
 ## Adding a client website
 
@@ -65,47 +66,13 @@ Paste it into every page, just before the closing head tag. On WordPress, use a 
 - **Cash or bank transfer:** use **Record a payment received another way**. It clears the oldest unpaid instalments; a part payment is kept until it covers the next one.
 - **Client payment page:** each website has its own page where the client can see the plan and pay. Send them the link any time.
 
-## For developers: the API
+## If the code is removed
 
-Only needed if your own systems add websites or read their status. Create a key under **API key** in your dashboard. It is shown once. Keep it on your server, never in a website or app. Creating a new key stops the old one.
+Nobody can stop the owner of a website deleting a line of code, so PayLock watches instead. Once the code has run on a website, PayLock checks it every day while money is owed. If it is gone, you and Tech Vision GH get a text and an email, and changes through your API pause until it is back. Keep the hosting and domain in your company's account until the website is fully paid.
 
-Send it with every request:
+## For developers
 
-\`\`\`
-Authorization: Bearer plk_live_...
-\`\`\`
-
-Every address below starts with \`${B}\`.
-
-| Request | What it does |
-|---|---|
-| GET /api/paylock/v1/account | Your plan, fee, paid-up date and whether your gateway is connected |
-| GET /api/paylock/v1/sites | All your websites with their status |
-| POST /api/paylock/v1/sites | Add a website and its plan |
-| GET /api/paylock/v1/sites/{siteKey} | One website |
-| PATCH /api/paylock/v1/sites/{siteKey} | Change lock mode, days or client contact |
-| POST /api/paylock/v1/sites/{siteKey}/payments | Record cash or a bank transfer |
-| PUT /api/paylock/v1/gateway | Save your Bridge or Paystack keys |
-
-Adding a website:
-
-\`\`\`
-POST /api/paylock/v1/sites
-{
-  "name": "Kofi Shop website",
-  "domain": "kofishop.com",
-  "client": { "name": "Kofi Shop", "email": "kofi@example.com", "phone": "0244123456" },
-  "graceDays": 7,
-  "instalments": [
-    { "label": "Deposit", "amount": 3000, "dueAt": "2027-01-05", "paid": true },
-    { "label": "Month 2", "amount": 1500, "dueAt": "2027-02-05" }
-  ]
-}
-\`\`\`
-
-The answer includes the website's status, its payment page and the code line to paste. Lock mode values are AUTO, FORCE_UNLOCK and FORCE_LOCK. Amounts are in Ghana cedis.
-
-Answers: 401 means the key is wrong, 402 means your monthly fee has lapsed, 404 means the website is not in your account, 429 means too many requests.
+The API, notifications to your own system (webhooks) and how to check their signatures are in the [developer documentation](/paylock-developers).
 
 ## Rules that protect your clients
 

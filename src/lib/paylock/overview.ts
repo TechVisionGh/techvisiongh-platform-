@@ -22,6 +22,7 @@ export async function paylockOverview(now = new Date()) {
     websites: sites.length,
     paused: states.filter((x) => x.st.state === "locked").map((x) => ({ name: x.s.name, href: `/admin/paylock/${x.s.agency.slug}/${x.s.siteKey}` })),
     late: states.filter((x) => x.st.state === "warn").length,
+    codeMissing: sites.filter((s) => s.codeMissingSince).map((s) => ({ name: s.name, domain: s.domain, href: `/admin/paylock/${s.agency.slug}/${s.siteKey}` })),
     feesDue: companies.filter((a) => feeReminderKind(a.paidUntil, now) !== null || !a.paidUntil).map((a) => ({ name: a.name, href: `/admin/paylock/${a.slug}`, paidUntil: a.paidUntil })),
     needPlan: wantPlans.filter((e) => !withPlan.has(e.id)).slice(0, 10),
   };

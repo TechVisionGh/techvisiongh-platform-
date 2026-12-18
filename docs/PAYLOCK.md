@@ -49,7 +49,21 @@ WhatsApp only lets businesses start a conversation with an approved template.
 3. When Meta approves it, add `WHATSAPP_TOKEN` (a permanent system user token), `WHATSAPP_PHONE_ID` and
    `WHATSAPP_TEMPLATE=paylock_reminder` in hPanel.
 
-## 4. Adding a company on its own gateway
+## 4. Companies sign themselves up
+
+Companies apply at `/paylock-apply`, confirm their email with a code, and pay their first month online into
+Tech Vision GH's Bridge account; their account opens straight away. They renew from their dashboard, create
+their own API key and webhook secret, and read `/paylock-developers`. This needs mail (SMTP) and the Bridge keys.
+Set the monthly fee for new companies in Admin, PayLock (default GHS 100). Switch off a company that misuses it on
+its page in Admin; its clients' websites are never locked by that.
+
+### Code removed from a website
+
+The daily job also visits each watched website (one whose code has run at least once and still owes money).
+If the code is gone, the company and NOTIFY_EMAIL get a text and an email, the website shows "Code removed" in
+both dashboards and on the admin home, and the company's API changes are paused (status 423) until it is back.
+
+## 4b. Adding a company yourself
 
 1. Admin, Users and permissions: create a **Client** account for the company.
 2. Admin, PayLock, Add a company: plan **Own gateway**, with the monthly fee.

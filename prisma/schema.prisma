@@ -576,10 +576,15 @@ model PaylockAgency {
   paidUntil      DateTime? // subscription paid up to this date (OWN_GATEWAY)
   apiKeyHash     String?                   @unique @db.VarChar(64)
   apiKeyHint     String                    @default("") @db.VarChar(16) // last characters, to recognise a key
+  selfSignup     Boolean                   @default(false)
+  emailVerifiedAt DateTime?
+  webhookUrl     String                    @default("") @db.VarChar(500)
+  webhookSecret  Json? // sealed; used to sign notifications to the company's own systems
   active         Boolean                   @default(true)
   sites          PaylockSite[]
   subscriptions  PaylockSubscriptionPayment[]
   feeReminders   PaylockFeeReminder[]
+  feePayments    PaylockFeePayment[]
   createdAt      DateTime                  @default(now())
   updatedAt      DateTime                  @updatedAt
 }
@@ -596,6 +601,22 @@ model PaylockFeeReminder {
   sentAt    DateTime      @default(now())
 
   @@unique([agencyId, periodEnd, kind, channel])
+}
+
+/** Online payments of the monthly fee, made by a company to Tech Vision GH's Bridge account. */
+model PaylockFeePayment {
+  id          String        @id @default(cuid())
+  agencyId    String
+  agency      PaylockAgency @relation(fields: [agencyId], references: [id], onDelete: Cascade)
+  providerRef String        @unique @db.VarChar(120) // PF-...
+  amount      Decimal       @db.Decimal(12, 2)
+  months      Int
+  provider    String // bridge | test
+  status      String        @default("pending") // pending | succeeded | failed
+  createdAt   DateTime      @default(now())
+  confirmedAt DateTime?
+
+  @@index([agencyId])
 }
 
 /** Monthly fees a company paid to Tech Vision GH. */
@@ -629,6 +650,11 @@ model PaylockSite {
   override     PaylockOverride      @default(AUTO)
   credit       Decimal              @default(0) @db.Decimal(12, 2) // part-payment not yet enough for an instalment
   enquiryId    String? // optional link to a Tech Vision GH project
+  firstSeenAt      DateTime? // first time the code was seen working on the website; watching starts then
+  lastSeenAt       DateTime? // last check-in from the code on the website
+  codeCheckedAt    DateTime? // last daily scan of the website
+  codeMissingSince DateTime? // set when the daily scan finds the code gone; cleared when it is back
+  lastState        String               @default("") // ok | warn | locked, for change notifications
   instalments  PaylockInstalment[]
   payments     PaylockPayment[]
   reminders    PaylockReminder[]

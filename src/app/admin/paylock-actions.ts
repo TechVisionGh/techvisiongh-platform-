@@ -102,9 +102,12 @@ export async function manualPaymentAction(agencyId: string, siteKey: string, _: 
 export async function runRemindersAction(): Promise<AdminState> {
   const s = await requireAdmin();
   const { runReminders } = await import("@/lib/paylock/reminders");
+  const { runWatch } = await import("@/lib/paylock/watcher");
+  const w = await runWatch();
   const r = await runReminders();
   await audit(s.userId, "paylock.reminders_run", "paylock", "", `${r.sent} sent, ${r.failed} failed`);
-  return { ok: r.failed === 0, message: r.sent + r.failed === 0 ? "No reminders were due." : `${r.sent} sent, ${r.failed} could not be sent and will be tried again next time.${r.details.length ? " " + r.details.slice(0, 10).join("; ") + "." : ""}` };
+  const watchNote = ` Checked ${w.scanned} websites for the PayLock code${w.missing.length ? `; code missing on ${w.missing.join(", ")}` : ""}${w.restored.length ? `; code back on ${w.restored.join(", ")}` : ""}.`;
+  return { ok: r.failed === 0 && w.missing.length === 0, message: (r.sent + r.failed === 0 ? "No reminders were due." : `${r.sent} sent, ${r.failed} could not be sent and will be tried again next time.${r.details.length ? " " + r.details.slice(0, 10).join("; ") + "." : ""}`) + watchNote };
 }
 
 /** Admin only: turn a project request into a PayLock instalment plan, paid to Tech Vision GH. */
@@ -128,4 +131,25 @@ export async function enquiryPlanAction(enquiryId: string, _: AdminState, fd: Fo
   await audit(s.userId, "paylock.plan_from_enquiry", "enquiry", enquiryId, site.siteKey);
   // No page refresh here, so the confirmation stays in focus; the plan summary shows on the next visit.
   return { ok: true, message: `Instalment plan created with ${site.instalments.length} payments. The client sees it in their portal, and reminders start automatically. Reload this page for the link to the plan and the code for the website.` };
+}
+
+/** Admin only: the monthly fee new companies pay when they sign up. Existing companies keep theirs. */
+export async function setSignupFeeAction(_: AdminState, fd: FormData): Promise<AdminState> {
+  const s = await requireAdmin();
+  const amount = Number(str(fd, "fee").replace(/[^0-9.]/g, ""));
+  if (!(amount >= 1 && amount <= 100_000)) return { ok: false, message: "Enter a fee between 1 and 100,000 cedis.", errors: { fee: "Enter an amount" } };
+  const { setSignupFee } = await import("@/lib/paylock/signup");
+  await setSignupFee(amount);
+  await audit(s.userId, "paylock.signup_fee", "setting", "paylock:monthlyFee", String(amount));
+  return { ok: true, message: `New companies now pay GHS ${money(amount)} a month. Companies already signed up keep their current fee.` };
+}
+
+/** Admin only: switch a company off (for abuse) or back on. Its clients' websites are never locked by this. */
+export async function toggleCompanyAction(agencyId: string, _: AdminState, fd: FormData): Promise<AdminState> {
+  const s = await requireAdmin();
+  const on = str(fd, "active") === "on";
+  const a = await db.paylockAgency.update({ where: { id: agencyId }, data: { active: on } });
+  await audit(s.userId, on ? "paylock.company_on" : "paylock.company_off", "paylockAgency", agencyId, a.name);
+  revalidatePath("/admin/paylock");
+  return { ok: true, message: on ? `${a.name} is switched on.` : `${a.name} is switched off. Its dashboard and API stop working; its clients' websites stay online.` };
 }

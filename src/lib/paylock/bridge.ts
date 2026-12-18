@@ -109,7 +109,7 @@ export function callbackTransactionId(raw: string) {
     const j = JSON.parse(raw) as Record<string, unknown>;
     const d = (j.response_data ?? j.data ?? j) as Record<string, unknown>;
     const id = String(d.transaction_id ?? j.transaction_id ?? "");
-    return /^PL-[A-Z0-9-]{6,60}$/.test(id) ? id : null;
+    return /^P[LF]-[A-Z0-9-]{6,60}$/.test(id) ? id : null;
   } catch {
     return null;
   }

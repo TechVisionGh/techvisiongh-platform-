@@ -4,10 +4,11 @@ import { db } from "@/lib/db";
 import { money } from "@/lib/portal";
 import { daysToRenewal } from "@/lib/paylock/plan";
 import { agencyLive, siteState } from "@/lib/paylock/service";
-import { AddCompanyForm, RunRemindersForm } from "@/components/paylock/Forms";
+import { AddCompanyForm, RunRemindersForm, SignupFeeForm } from "@/components/paylock/Forms";
+import { signupFee } from "@/lib/paylock/signup";
 import { smsReady, whatsappReady } from "@/lib/paylock/channels";
 import { smtpAccount } from "@/lib/mail";
-import { addCompanyAction, runRemindersAction } from "../../paylock-actions";
+import { addCompanyAction, runRemindersAction, setSignupFeeAction } from "../../paylock-actions";
 
 export const metadata = { title: "PayLock" };
 export const dynamic = "force-dynamic";
@@ -48,7 +49,7 @@ export default async function PaylockHome() {
                 {rows.map(({ a, sites, locked, late, live, days }) => (
                   <tr key={a.id}>
                     <th scope="row" className="!font-sans !text-base !normal-case !tracking-normal !text-ink"><Link href={`/admin/paylock/${a.slug}`} className="underline">{a.name}</Link></th>
-                    <td>{a.plan === "MANAGED" ? "Managed by us" : "Own gateway"}</td>
+                    <td>{a.plan === "MANAGED" ? "Managed by us" : "Own gateway"}{a.selfSignup && <span className="block text-sm">Signed up online{a.emailVerifiedAt ? "" : ", email not confirmed"}</span>}</td>
                     <td>{sites}{(locked || late) ? <span className="block text-sm">{locked} paused, {late} late</span> : null}</td>
                     <td>{a.plan === "MANAGED" ? "None" : money(Number(a.monthlyFee), a.feeCurrency)}</td>
                     <td>
@@ -77,8 +78,16 @@ export default async function PaylockHome() {
       )}
 
       {s.user.role === "ADMIN" && (
+        <section aria-labelledby="signup" className="mt-14 max-w-xl">
+          <h2 id="signup" className="text-2xl">Company sign-up</h2>
+          <p className="mt-2">Companies apply at <a href="/paylock-apply" className="underline">/paylock-apply</a>, confirm their email and pay the first month online; their account opens by itself. Companies that are already signed up keep their fee.</p>
+          <div className="mt-6"><SignupFeeForm action={setSignupFeeAction} fee={await signupFee()} /></div>
+        </section>
+      )}
+
+      {s.user.role === "ADMIN" && (
         <section aria-labelledby="addco" className="mt-14 max-w-xl">
-          <h2 id="addco" className="text-2xl">Add a company</h2>
+          <h2 id="addco" className="text-2xl">Add a company yourself</h2>
           <div className="mt-6"><AddCompanyForm action={addCompanyAction} /></div>
         </section>
       )}

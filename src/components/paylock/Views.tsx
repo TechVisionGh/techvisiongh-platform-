@@ -6,7 +6,7 @@ import { isLate, type LockResult } from "@/lib/paylock/state";
 const fmt = (d: Date) => d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
 export const STATE_WORDS: Record<LockResult["state"], string> = { ok: "Online", warn: "Payment late, warning showing", locked: "Paused" };
 
-type Row = { siteKey: string; name: string; domain: string; clientName: string; currency: string; state: LockResult };
+type Row = { siteKey: string; name: string; domain: string; clientName: string; currency: string; state: LockResult; codeMissingSince?: Date | null; firstSeenAt?: Date | null };
 
 /** The websites of one company. State is written in words, never colour alone. */
 export function SiteTable({ rows, base, caption }: { rows: Row[]; base: string; caption: string }) {
@@ -24,7 +24,10 @@ export function SiteTable({ rows, base, caption }: { rows: Row[]; base: string; 
                 <span className="block text-sm text-muted">{r.domain}</span>
               </th>
               <td>{r.clientName}</td>
-              <td><strong>{STATE_WORDS[r.state.state]}</strong>{r.state.locksAt && <span className="block text-sm">Pauses {fmt(r.state.locksAt)}</span>}</td>
+              <td>
+                <strong>{STATE_WORDS[r.state.state]}</strong>{r.state.locksAt && <span className="block text-sm">Pauses {fmt(r.state.locksAt)}</span>}
+                {r.codeMissingSince ? <span className="block font-semibold text-danger">Code removed since {fmt(r.codeMissingSince)}</span> : r.firstSeenAt === null ? <span className="block text-sm">Code not seen on the website yet</span> : null}
+              </td>
               <td>{money(r.state.overdueAmount, r.currency)}</td>
               <td>{money(r.state.balance, r.currency)}</td>
             </tr>
@@ -36,6 +39,7 @@ export function SiteTable({ rows, base, caption }: { rows: Row[]; base: string; 
 }
 
 type Detail = {
+  firstSeenAt?: Date | null; lastSeenAt?: Date | null; codeMissingSince?: Date | null; codeCheckedAt?: Date | null;
   siteKey: string; name: string; domain: string; clientName: string; currency: string; credit: unknown;
   instalments: { id: string; label: string; amount: unknown; dueAt: Date; paidAt: Date | null }[];
   payments: { providerRef: string; amount: unknown; provider: string; status: string; createdAt: Date }[];
@@ -60,8 +64,16 @@ export function SiteDetail({ site, state }: { site: Detail; state: LockResult })
         <p className="mt-4 break-all">Client payment page: <a href={`${SITE_URL}/pay/${site.siteKey}`} className="underline">{`${SITE_URL}/pay/${site.siteKey}`}</a></p>
       </section>
 
+      {site.codeMissingSince && (
+        <div role="alert" className="mt-6 border-2 border-danger p-4">
+          <p className="font-semibold">The PayLock code was removed from {site.domain}.</p>
+          <p>The daily check on {fmt(site.codeMissingSince)} could not find it. Put the line below back on the website. If the client removed it, take the website offline at the hosting and follow your contract. Changes through the API are paused until it is back.</p>
+        </div>
+      )}
+
       <section aria-labelledby="code" className="mt-10">
         <h2 id="code" className="text-2xl">Code for the website</h2>
+        <p className="mt-2">{site.firstSeenAt ? `Working on the website since ${fmt(site.firstSeenAt)}${site.lastSeenAt ? `, last seen ${fmt(site.lastSeenAt)}` : ""}${site.codeCheckedAt ? `, last checked ${fmt(site.codeCheckedAt)}` : ""}.` : "Not seen on the website yet. PayLock starts watching the website the first time the code runs there."}</p>
         <p className="mt-2">Paste this line into every page of {site.domain}, just before the closing head tag. On WordPress, a header and footer code plugin does this.</p>
         <label htmlFor="snip" className="mt-4 block font-semibold">PayLock code</label>
         <textarea id="snip" readOnly rows={3} className="input mt-1 w-full font-mono text-sm" value={snippet} />

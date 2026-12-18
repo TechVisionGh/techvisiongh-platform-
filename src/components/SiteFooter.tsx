@@ -24,6 +24,7 @@ export async function SiteFooter() {
               <li><Link href="/services">Services</Link></li>
               <li><Link href="/apps">Product directory</Link></li>
               <li><Link href="/instalments">Instalment plans</Link></li>
+              <li><Link href="/paylock-guide">PayLock for web companies</Link></li>
               <li><Link href="/search">Search</Link></li>
               <li><Link href="/contact">Contact</Link></li>
             </ul>

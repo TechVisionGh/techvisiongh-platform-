@@ -80,6 +80,9 @@ export default async function DashboardHome() {
             {pl?.needPlan.map((e) => (
               <li key={e.id}><Link href={`/admin/enquiries/${e.id}#plan`} className="underline">Create an instalment plan for {e.reference}: {e.businessName || e.name}</Link><p className="text-sm text-muted">{e.projectType}, asked to pay in instalments</p></li>
             ))}
+            {pl?.codeMissing.map((x) => (
+              <li key={`cm-${x.href}`}><Link href={x.href} className="font-semibold text-danger underline">PayLock code removed from {x.domain}: {x.name}</Link></li>
+            ))}
             {pl?.paused.map((x) => (
               <li key={x.href}><Link href={x.href} className="underline">Website paused for late payment: {x.name}</Link></li>
             ))}

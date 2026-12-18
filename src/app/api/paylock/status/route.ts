@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { agencyLive, loadSite, siteState } from "@/lib/paylock/service";
 import { originAllowed } from "@/lib/paylock/state";
 import { SITE_URL } from "@/lib/site";
+import { db } from "@/lib/db";
+import { shouldRecordCheckIn } from "@/lib/paylock/watch";
 
 export const dynamic = "force-dynamic";
 
@@ -14,6 +16,11 @@ export async function GET(req: Request) {
   if (!site || !agencyLive(site.agency)) return json({ state: "ok" }, origin);
   if (!originAllowed(origin, site.domain)) return json({ state: "ok" }, origin);
 
+  // A check-in from the code on the client's own website: watching starts from the first one.
+  const now = new Date();
+  if (origin && site.domain && shouldRecordCheckIn(site.lastSeenAt, now) && !/^https?:\/\/localhost(:|$)/.test(origin)) {
+    await db.paylockSite.update({ where: { id: site.id }, data: { lastSeenAt: now, firstSeenAt: site.firstSeenAt ?? now } }).catch(() => null);
+  }
   const s = siteState(site);
   return json(
     {

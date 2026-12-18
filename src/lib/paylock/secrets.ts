@@ -34,6 +34,18 @@ export function openKeys(v: unknown): GatewayKeys | null {
   }
 }
 
+/** One sealed secret string (a company's webhook signing secret; we must be able to sign with it, so it is sealed, not hashed). */
+export function sealSecret(secret: string) {
+  return sealKeys({ provider: "paystack", secretKey: secret }); // same AES-256-GCM envelope
+}
+export function openSecret(v: unknown): string | null {
+  const k = openKeys(v);
+  return k && k.provider === "paystack" ? k.secretKey : null;
+}
+export function newWebhookSecret() {
+  return `whsec_${randomBytes(24).toString("base64url")}`;
+}
+
 /** Company API keys: shown once, stored only as a SHA-256 hash. */
 export function newApiKey() {
   const key = `plk_live_${randomBytes(24).toString("base64url")}`;

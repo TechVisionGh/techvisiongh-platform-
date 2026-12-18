@@ -33,9 +33,22 @@ export function siteState(site: NonNullable<Awaited<ReturnType<typeof loadSite>>
  * Safe to call twice for the same reference (webhooks are often repeated).
  */
 export async function confirmPayment(providerRef: string) {
+  const result = await applyPayment(providerRef);
+  if (result?.applied) {
+    const site = await db.paylockSite.findUnique({ where: { id: result.payment.siteId }, include: { agency: true, instalments: true } });
+    if (site) {
+      const { emit } = await import("./events");
+      const st = siteState(site);
+      void emit(site.agency, "payment.succeeded", { siteKey: site.siteKey, reference: providerRef, amount: Number(result.payment.amount), currency: site.currency, method: result.payment.provider, state: st.state, balance: st.balance });
+    }
+  }
+  return result?.payment ?? null;
+}
+
+async function applyPayment(providerRef: string) {
   return db.$transaction(async (tx) => {
     const payment = await tx.paylockPayment.findUnique({ where: { providerRef } });
-    if (!payment || payment.status === "succeeded") return payment;
+    if (!payment || payment.status === "succeeded") return payment ? { payment, applied: false } : null;
     await tx.paylockPayment.update({ where: { id: payment.id }, data: { status: "succeeded", confirmedAt: new Date() } });
 
     // This payment plus any earlier part-payment (credit) clears the oldest instalments it covers.
@@ -49,7 +62,7 @@ export async function confirmPayment(providerRef: string) {
       await tx.paylockInstalment.update({ where: { id: inst.id }, data: { paidAt: new Date(), payments: { connect: { id: payment.id } } } });
     }
     await tx.paylockSite.update({ where: { id: site.id }, data: { credit: Math.round(left * 100) / 100 } });
-    return payment;
+    return { payment, applied: true };
   });
 }
 

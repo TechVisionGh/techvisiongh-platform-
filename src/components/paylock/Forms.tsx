@@ -16,7 +16,7 @@ function Choice({ name, value, label, initial }: { name: string; value: string; 
   );
 }
 
-function KeptCheck({ name, label, initial }: { name: string; label: string; initial: boolean }) {
+export function KeptCheck({ name, label, initial }: { name: string; label: string; initial: boolean }) {
   const r = useFormResult();
   const kept = r.values && name in r.values ? r.values[name] === "on" : initial;
   return <Check key={String(kept)} name={name} label={label} defaultChecked={kept} />;
@@ -152,7 +152,7 @@ export function OwnerForm({ action, current }: { action: Act; current: string })
 }
 
 export function RunRemindersForm({ action }: { action: () => Promise<AdminState> }) {
-  return <ActionForm action={action} submit="Send due reminders now">{null}</ActionForm>;
+  return <ActionForm action={action} submit="Check websites and send due reminders">{null}</ActionForm>;
 }
 
 /** Instalment plan for a project request: the client's details come from the request. */
@@ -166,6 +166,73 @@ export function EnquiryPlanForm({ action, total, today, domain }: { action: Act;
       <Input f={{ name: "start", label: "Deposit date", type: "date", defaultValue: today }} />
       <KeptCheck name="depositPaid" label="The deposit is already paid" initial={false} />
       <Input f={{ name: "graceDays", label: "Days late before the website pauses", inputMode: "numeric", defaultValue: "7" }} />
+    </ActionForm>
+  );
+}
+
+export function VerifyEmailForm({ action }: { action: Act }) {
+  return (
+    <ActionForm action={action} submit="Confirm email" idPrefix="ver-" labels={{ code: "Code" }}>
+      <Input f={{ name: "code", label: "6-digit code from the email", inputMode: "numeric", autoComplete: "one-time-code", required: true }} />
+    </ActionForm>
+  );
+}
+
+export function ResendCodeForm({ action }: { action: (s: AdminState) => Promise<AdminState> }) {
+  return <ActionForm action={action} submit="Send a new code">{null}</ActionForm>;
+}
+
+/** Pay the PayLock monthly fee to Tech Vision GH: Mobile Money prompt or card. */
+export function FeePayForm({ action, fee }: { action: Act; fee: number }) {
+  const opts = [1, 3, 6, 12];
+  return (
+    <ActionForm action={action} submit="Pay now" idPrefix="fee2-" labels={{ months: "Months", number: "Mobile Money number" }}>
+      <div className="field">
+        <label htmlFor="fee2-f-months">How many months</label>
+        <select id="fee2-f-months" name="months" className="input" defaultValue="1">
+          {opts.map((m) => <option key={m} value={m}>{m} month{m > 1 ? "s" : ""}: GHS {(fee * m).toLocaleString("en-GH", { minimumFractionDigits: 2 })}</option>)}
+        </select>
+      </div>
+      <fieldset className="grid gap-4 border border-line p-4">
+        <legend className="px-1 font-semibold">Pay by</legend>
+        <Choice name="method" value="momo" label="Mobile Money" initial />
+        <div className="grid gap-4 pl-8">
+          <Input f={{ name: "number", label: "Mobile Money number", type: "tel", autoComplete: "tel", hint: "A payment prompt appears on this phone." }} />
+          <fieldset><legend>Network</legend><div className="mt-1 flex flex-wrap gap-4">
+            <Choice name="network" value="MTN" label="MTN" initial />
+            <Choice name="network" value="Telecel" label="Telecel" initial={false} />
+            <Choice name="network" value="AirtelTigo" label="AirtelTigo" initial={false} />
+          </div></fieldset>
+        </div>
+        <Choice name="method" value="card" label="Card (Visa, Mastercard, American Express)" initial={false} />
+      </fieldset>
+    </ActionForm>
+  );
+}
+
+export function WebhookForm({ action, url, hasSecret }: { action: Act; url: string; hasSecret: boolean }) {
+  return (
+    <ActionForm action={action} submit="Save notification settings" idPrefix="wh-" labels={{ webhookUrl: "Notification address", password: "Your password" }}>
+      <Input f={{ name: "webhookUrl", label: "Notification address (webhook URL)", type: "url", defaultValue: url, hint: "An https address on your own server. Leave empty to switch notifications off." }} />
+      {hasSecret && <Check name="newSecret" label="Create a new webhook secret (the old one stops working)" />}
+      <Check name="sendTest" label="Send a test notification after saving" />
+      <Input f={{ name: "password", label: "Your PayLock account password", type: "password", autoComplete: "current-password", hint: hasSecret ? "Needed only for a new secret." : "Needed to create your webhook secret." }} />
+    </ActionForm>
+  );
+}
+
+export function SignupFeeForm({ action, fee }: { action: Act; fee: number }) {
+  return (
+    <ActionForm action={action} submit="Save fee" idPrefix="sf-" labels={{ fee: "Monthly fee" }}>
+      <Input f={{ name: "fee", label: "Monthly fee for new companies, in cedis", inputMode: "numeric", defaultValue: String(fee) }} />
+    </ActionForm>
+  );
+}
+
+export function CompanySwitchForm({ action, active }: { action: Act; active: boolean }) {
+  return (
+    <ActionForm action={action} submit="Save" idPrefix="sw-" labels={{}}>
+      <KeptCheck name="active" label="Company is switched on" initial={active} />
     </ActionForm>
   );
 }

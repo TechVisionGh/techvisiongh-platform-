@@ -25,7 +25,7 @@ const digest = (sessionId: string, code: string) => hmac(`email-code:${sessionId
  * Sends a fresh 6-digit sign-in code to the account's email address. The code is bound to this session,
  * stored only as an HMAC, valid for 10 minutes and replaced by any newer code.
  */
-export async function sendEmailCode(session: CodeSession, email: string): Promise<"sent" | "wait" | "unavailable" | "failed"> {
+export async function sendEmailCode(session: CodeSession, email: string, purpose: "signin" | "verify" = "signin"): Promise<"sent" | "wait" | "unavailable" | "failed"> {
   if (!(await emailConfigured())) return "unavailable";
   if (session.emailCodeSentAt && Date.now() - session.emailCodeSentAt.getTime() < RESEND_SECONDS * 1000) return "wait";
   const code = String(randomInt(0, 1_000_000)).padStart(6, "0");
@@ -33,7 +33,16 @@ export async function sendEmailCode(session: CodeSession, email: string): Promis
     where: { id: session.id },
     data: { emailCodeHash: digest(session.id, code), emailCodeExpires: new Date(Date.now() + EMAIL_CODE_MINUTES * 60_000), emailCodeSentAt: new Date(), emailCodeAttempts: 0 },
   });
-  const ok = await notify(
+  const ok = purpose === "verify" ? await notify(
+    `Your PayLock email code: ${code}`,
+    [
+      `Your code to confirm your email address for PayLock is ${code}`,
+      "",
+      `It works once and expires in ${EMAIL_CODE_MINUTES} minutes.`,
+      "If you did not just apply for PayLock at techvisiongh.com, you can ignore this email.",
+    ].join("\n"),
+    email,
+  ) : await notify(
     `Your Tech Vision GH sign-in code: ${code}`,
     [
       `Your sign-in code is ${code}`,

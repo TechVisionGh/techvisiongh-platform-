@@ -5,9 +5,9 @@ import { db } from "@/lib/db";
 import { money } from "@/lib/portal";
 import { openKeys } from "@/lib/paylock/secrets";
 import { agencyLive, siteState } from "@/lib/paylock/service";
-import { AddSiteForm, ApiKeyForm, FeeForm, OwnerForm } from "@/components/paylock/Forms";
+import { AddSiteForm, ApiKeyForm, CompanySwitchForm, FeeForm, OwnerForm } from "@/components/paylock/Forms";
 import { SiteTable } from "@/components/paylock/Views";
-import { addSiteAction, issueKeyAction, recordFeeAction, setOwnerAction } from "../../../paylock-actions";
+import { addSiteAction, issueKeyAction, recordFeeAction, setOwnerAction, toggleCompanyAction } from "../../../paylock-actions";
 
 export const dynamic = "force-dynamic";
 const fmt = (d: Date) => d.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
@@ -38,7 +38,8 @@ export default async function Company({ params }: { params: Promise<{ slug: stri
         <div><dt className="text-sm text-muted">Money goes to</dt><dd>{gateway}</dd></div>
         <div><dt className="text-sm text-muted">API key</dt><dd>{a.apiKeyHint ? `Issued, ends in ${a.apiKeyHint}` : "None yet"}</dd></div>
         <div><dt className="text-sm text-muted">Dashboard account</dt><dd>{owner ? `${owner.name} (${owner.email})` : "Not linked"}</dd></div>
-        <div><dt className="text-sm text-muted">Contact</dt><dd>{a.email}{a.phone && `, ${a.phone}`}</dd></div>
+        <div><dt className="text-sm text-muted">Contact</dt><dd>{a.email}{a.phone && `, ${a.phone}`}{a.selfSignup && ` · signed up online${a.emailVerifiedAt ? ", email confirmed" : ", email not confirmed"}`}</dd></div>
+        <div><dt className="text-sm text-muted">Notifications</dt><dd>{a.webhookUrl ? `Sent to ${(() => { try { return new URL(a.webhookUrl).host; } catch { return "an invalid address"; } })()}` : "Off"}</dd></div>
       </dl>
 
       <section aria-labelledby="sites" className="mt-12">
@@ -72,6 +73,11 @@ export default async function Company({ params }: { params: Promise<{ slug: stri
           <section aria-labelledby="owner" className="mt-14 max-w-xl">
             <h2 id="owner" className="text-2xl">Dashboard account</h2>
             <div className="mt-6"><OwnerForm action={setOwnerAction.bind(null, a.id)} current={owner?.email ?? ""} /></div>
+          </section>
+          <section aria-labelledby="switch" className="mt-14 max-w-xl">
+            <h2 id="switch" className="text-2xl">Switch on or off</h2>
+            <p className="mt-2">Switch a company off if it misuses PayLock. Its dashboard and API stop; its clients&apos; websites are never locked by this.</p>
+            <div className="mt-6"><CompanySwitchForm action={toggleCompanyAction.bind(null, a.id)} active={a.active} /></div>
           </section>
           <section aria-labelledby="key" className="mt-14 max-w-xl">
             <h2 id="key" className="text-2xl">API key</h2>

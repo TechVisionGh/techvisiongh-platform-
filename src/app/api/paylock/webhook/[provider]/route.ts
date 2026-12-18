@@ -4,6 +4,8 @@ import { bridgeSignatureState, callbackTransactionId } from "@/lib/paylock/bridg
 import { paystackReference, paystackSignatureOk } from "@/lib/paylock/paystack";
 import { agencyGateway } from "@/lib/paylock/providers";
 import { settlePayment } from "@/lib/paylock/service";
+import { settleFee } from "@/lib/paylock/fees";
+import { bridgeCreds } from "@/lib/paylock/bridge";
 
 /**
  * Gateways call this when a payment finishes. The signature is checked with the keys of the company
@@ -16,6 +18,14 @@ export async function POST(req: Request, ctx: { params: Promise<{ provider: stri
   const raw = (await req.text()).slice(0, 65_536);
   const ref = provider === "bridge" ? callbackTransactionId(raw) : paystackReference(raw);
   if (!ref) return new NextResponse(null, { status: 200 }); // not ours: acknowledge and ignore
+
+  // A company paying its monthly fee to Tech Vision GH's own Bridge account.
+  if (provider === "bridge" && ref.startsWith("PF-")) {
+    const sig = bridgeSignatureState(raw, req.headers.get("x-thebridge-timestamp"), req.headers.get("x-thebridge-signature"), Date.now() / 1000, bridgeCreds()?.secret);
+    if (sig === "bad") return new NextResponse(null, { status: 401 });
+    await settleFee(ref).catch(() => null);
+    return new NextResponse(null, { status: 200 });
+  }
 
   const payment = await db.paylockPayment.findUnique({ where: { providerRef: ref }, include: { site: { include: { agency: true } } } });
   if (!payment || payment.provider !== provider) return new NextResponse(null, { status: 200 });
