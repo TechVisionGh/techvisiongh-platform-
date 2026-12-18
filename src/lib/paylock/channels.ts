@@ -1,11 +1,14 @@
 import "server-only";
 import { notify, smtpAccount } from "@/lib/mail";
+import { db } from "@/lib/db";
+import { openSecret, sealSecret } from "./secrets";
 
 /**
  * How PayLock reaches people. Each channel is optional: when its keys are not set in hPanel it is skipped
  * and the others still work. A sender never throws; it returns { ok, reply }.
  *
- *  - SMS: Moolre (same provider as Netwave Store). MOOLRE_VAS_KEY, optional PAYLOCK_SMS_SENDER (max 11 letters).
+ *  - SMS: Moolre (same provider as Netwave Store). The key is pasted in Admin, PayLock (stored encrypted)
+ *    or set as MOOLRE_VAS_KEY in hPanel, which wins. Sender name: Admin, or PAYLOCK_SMS_SENDER (max 11 letters).
  *  - WhatsApp: Meta WhatsApp Business Cloud API. WhatsApp only allows business-started messages through an
  *    approved template, so WHATSAPP_TEMPLATE names a template with five body variables:
  *    {{1}} name, {{2}} website, {{3}} amount, {{4}} when, {{5}} payment link.
@@ -22,21 +25,45 @@ export function intlGh(phone: string) {
   return null;
 }
 
-export const smsReady = () => !!process.env.MOOLRE_VAS_KEY;
+const SMS_KEY = "paylock:sms";
+type SmsSetting = { key?: unknown; sender?: string; hint?: string };
+
+/** The Moolre key and sender name: hPanel first, then the dashboard setting (decrypted only in memory). */
+export async function smsConfig(): Promise<{ key: string; sender: string; source: "hpanel" | "dashboard"; hint: string } | null> {
+  const row = await db.setting.findUnique({ where: { key: SMS_KEY } }).catch(() => null);
+  const v = (row?.value ?? {}) as SmsSetting;
+  const sender = (process.env.PAYLOCK_SMS_SENDER || v.sender || "TechVision").replace(/[^A-Za-z0-9 ]/g, "").slice(0, 11) || "TechVision";
+  if (process.env.MOOLRE_VAS_KEY) return { key: process.env.MOOLRE_VAS_KEY, sender, source: "hpanel", hint: process.env.MOOLRE_VAS_KEY.slice(-4) };
+  const key = v.key ? openSecret(v.key) : null;
+  return key ? { key, sender, source: "dashboard", hint: v.hint ?? "" } : null;
+}
+
+/** Saves the Moolre key (encrypted) and sender name from the dashboard. An empty key keeps the saved one. */
+export async function saveSmsSetting(o: { key?: string; sender: string; remove?: boolean }) {
+  const row = await db.setting.findUnique({ where: { key: SMS_KEY } });
+  const old = (row?.value ?? {}) as SmsSetting;
+  const value = o.remove ? { sender: o.sender } : o.key ? { key: sealSecret(o.key), hint: o.key.slice(-4), sender: o.sender } : { ...old, sender: o.sender };
+  await db.setting.upsert({ where: { key: SMS_KEY }, update: { value: value as object }, create: { key: SMS_KEY, value: value as object } });
+}
+
+export async function smsReady() {
+  return !!(await smsConfig());
+}
 export const emailReady = () => !!smtpAccount();
 export const whatsappReady = () => !!(process.env.WHATSAPP_TOKEN && process.env.WHATSAPP_PHONE_ID && process.env.WHATSAPP_TEMPLATE);
 
 export async function sendSms(phone: string, text: string, ref: string): Promise<Sent> {
   const to = intlGh(phone);
   if (!to) return { ok: false, reply: "Not a Ghana mobile number" };
-  if (!smsReady()) return { ok: false, reply: "SMS is not set up" };
+  const cfg = await smsConfig();
+  if (!cfg) return { ok: false, reply: "SMS is not set up" };
   try {
     const r = await fetch(process.env.MOOLRE_SMS_URL || "https://api.moolre.com/open/sms/send", {
       method: "POST",
-      headers: { "Content-Type": "application/json", "X-API-VASKEY": process.env.MOOLRE_VAS_KEY! },
+      headers: { "Content-Type": "application/json", "X-API-VASKEY": cfg.key },
       body: JSON.stringify({
         type: 1,
-        senderid: (process.env.PAYLOCK_SMS_SENDER || "TechVision").replace(/[^A-Za-z0-9 ]/g, "").slice(0, 11),
+        senderid: cfg.sender,
         messages: [{ recipient: to, message: text.replace(/\s+/g, " ").trim().slice(0, 459), ref }],
       }),
       signal: AbortSignal.timeout(20_000),

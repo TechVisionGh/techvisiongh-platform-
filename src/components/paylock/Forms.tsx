@@ -236,3 +236,21 @@ export function CompanySwitchForm({ action, active }: { action: Act; active: boo
     </ActionForm>
   );
 }
+
+export function SmsSettingsForm({ action, sender, hasKey }: { action: Act; sender: string; hasKey: boolean }) {
+  return (
+    <ActionForm action={action} submit="Save text message settings" idPrefix="sms-" labels={{ vasKey: "Moolre key", sender: "Sender name" }}>
+      <Input f={{ name: "vasKey", label: "Moolre VAS key", type: "password", autoComplete: "off", hint: hasKey ? "A key is saved. Leave this empty to keep it, or paste a new one to replace it." : "From your Moolre account. It is stored encrypted and never shown again." }} />
+      <Input f={{ name: "sender", label: "Sender name", defaultValue: sender, hint: "What phones show as the sender. 3 to 11 letters or numbers, approved by Moolre." }} />
+      {hasKey && <Check name="remove" label="Remove the saved key and switch text messages off" />}
+    </ActionForm>
+  );
+}
+
+export function SmsTestForm({ action }: { action: Act }) {
+  return (
+    <ActionForm action={action} submit="Send a test message" idPrefix="smst-" labels={{ phone: "Phone number" }}>
+      <Input f={{ name: "phone", label: "Send a test to this number", type: "tel", autoComplete: "tel" }} />
+    </ActionForm>
+  );
+}

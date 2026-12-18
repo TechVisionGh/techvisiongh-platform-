@@ -62,7 +62,7 @@ export async function runReminders(now = new Date()): Promise<RunReport> {
     const amount = money(kind === "before-due" || kind === "due" ? Math.max(Number(inst.amount), state.overdueAmount) : state.overdueAmount, site.currency);
     const m = clientMessage(kind, { client: site.clientName, site: site.name, agency: site.agency.name, amount, dueAt: inst.dueAt, pausesOn: new Date(inst.dueAt.getTime() + site.graceDays * DAY), payUrl: privatePayUrl(SITE_URL, site.siteKey) });
     const channels: [string, () => Promise<Sent>][] = [];
-    if (site.clientPhone && smsReady()) channels.push(["sms", () => sendSms(site.clientPhone, m.text, `pl-${inst.id}-${kind}`)]);
+    if (site.clientPhone && (await smsReady())) channels.push(["sms", () => sendSms(site.clientPhone, m.text, `pl-${inst.id}-${kind}`)]);
     if (site.clientPhone && whatsappReady()) channels.push(["whatsapp", () => sendWhatsApp(site.clientPhone, m.whatsapp)]);
     if (site.clientEmail && emailReady()) channels.push(["email", () => sendEmail(site.clientEmail, m.subject, m.text)]);
     for (const [channel, send] of channels) {
@@ -87,7 +87,7 @@ export async function runReminders(now = new Date()): Promise<RunReport> {
       `Hello ${a.name}, your PayLock dashboard and API are paused because the monthly fee of ${fee} was not paid. Your clients' websites stay online. Pay Tech Vision GH to turn it back on.`;
     const channels: [string, () => Promise<Sent>][] = [];
     if (emailReady()) channels.push(["email", () => sendEmail(a.email, kind === "lapsed" ? "Your PayLock service is paused" : "Your PayLock subscription", text)]);
-    if (a.phone && smsReady()) channels.push(["sms", () => sendSms(a.phone, text, `plfee-${a.id}-${kind}`)]);
+    if (a.phone && (await smsReady())) channels.push(["sms", () => sendSms(a.phone, text, `plfee-${a.id}-${kind}`)]);
     for (const [channel, send] of channels) {
       const r = await once(
         () => db.paylockFeeReminder.create({ data: { agencyId: a.id, periodEnd: a.paidUntil!, kind, channel } }),

@@ -157,3 +157,31 @@ export async function toggleCompanyAction(agencyId: string, _: AdminState, fd: F
   revalidatePath("/admin/paylock");
   return { ok: true, message: on ? `${a.name} is switched on.` : `${a.name} is switched off. Its dashboard and API stop working; its clients' websites stay online.` };
 }
+
+/** Admin only: Moolre text message key and sender name. The key is stored encrypted and never shown again. */
+export async function saveSmsAction(_: AdminState, fd: FormData): Promise<AdminState> {
+  const s = await requireAdmin();
+  const key = str(fd, "vasKey");
+  const sender = str(fd, "sender");
+  const remove = fd.get("remove") === "on";
+  if (!/^[A-Za-z0-9 ]{3,11}$/.test(sender)) return { ok: false, message: "The sender name must be 3 to 11 letters or numbers, as approved by Moolre.", errors: { sender: "3 to 11 letters or numbers" }, values: { sender } };
+  if (key && !/^[\x21-\x7e]{8,300}$/.test(key)) return { ok: false, message: "That does not look like a Moolre key. Paste it again, with no spaces.", errors: { vasKey: "Paste the key from Moolre" }, values: { sender } };
+  const { saveSmsSetting } = await import("@/lib/paylock/channels");
+  await saveSmsSetting({ key: key || undefined, sender, remove });
+  await audit(s.userId, remove ? "paylock.sms_key_removed" : key ? "paylock.sms_key_saved" : "paylock.sms_sender_saved", "setting", "paylock:sms", sender);
+  revalidatePath("/admin/paylock");
+  return { ok: true, message: remove ? "The Moolre key was removed. Text messages are off." : key ? `Saved. Text messages are on, sent as ${sender}. Send yourself a test below.` : `Sender name saved: ${sender}.`, values: { sender } };
+}
+
+/** Admin only: send one test text message, to check the key and sender name. */
+export async function testSmsAction(_: AdminState, fd: FormData): Promise<AdminState> {
+  const s = await requireAdmin();
+  const { rateLimit } = await import("@/lib/security");
+  if (!(await rateLimit(`paylock-smstest:${s.userId}`, 5, 3600))) return { ok: false, message: "Five test messages an hour at most. Try again later." };
+  const phone = str(fd, "phone");
+  const { intlGh, sendSms } = await import("@/lib/paylock/channels");
+  if (!intlGh(phone)) return { ok: false, message: "Enter a Ghana mobile number, such as 024 123 4567.", errors: { phone: "Ghana mobile number" }, values: { phone } };
+  const r = await sendSms(phone, "Test from PayLock at Tech Vision GH. Text message reminders are working.", `pltest-${Date.now()}`);
+  await audit(s.userId, "paylock.sms_test", "setting", "paylock:sms", r.ok ? "sent" : "failed");
+  return r.ok ? { ok: true, message: "Sent. It should arrive within a minute.", values: { phone } } : { ok: false, message: `Moolre did not accept it. Their answer: ${r.reply.slice(0, 200)}`, values: { phone } };
+}

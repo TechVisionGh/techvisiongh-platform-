@@ -35,7 +35,7 @@ export async function runWatch(now = new Date()): Promise<WatchReport> {
       if (set.count === 0) continue; // another run already alerted
       report.missing.push(site.name);
       const text = `PayLock alert: the PayLock code is no longer on ${site.domain} (${site.name}, client ${site.clientName}), which still owes ${st.balance.toFixed(2)} ${site.currency}. Changes through your PayLock API are paused until it is put back. If the client removed it, take the site offline at the hosting and follow your contract.`;
-      if (site.agency.phone && smsReady()) await sendSms(site.agency.phone, text, `plwatch-${site.id}`);
+      if (site.agency.phone && (await smsReady())) await sendSms(site.agency.phone, text, `plwatch-${site.id}`);
       if (emailReady()) {
         await sendEmail(site.agency.email, `PayLock code removed from ${site.domain}`, text);
         if (process.env.NOTIFY_EMAIL && process.env.NOTIFY_EMAIL !== site.agency.email) await sendEmail(process.env.NOTIFY_EMAIL, `PayLock code removed: ${site.domain} (${site.agency.name})`, text);

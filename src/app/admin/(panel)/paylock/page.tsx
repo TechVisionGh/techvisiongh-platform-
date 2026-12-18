@@ -4,12 +4,12 @@ import { db } from "@/lib/db";
 import { money } from "@/lib/portal";
 import { daysToRenewal } from "@/lib/paylock/plan";
 import { agencyLive, siteState } from "@/lib/paylock/service";
-import { AddCompanyForm, RunRemindersForm, SignupFeeForm } from "@/components/paylock/Forms";
+import { AddCompanyForm, RunRemindersForm, SignupFeeForm, SmsSettingsForm, SmsTestForm } from "@/components/paylock/Forms";
 import { signupFee } from "@/lib/paylock/signup";
 import { cronCommand, cronFileCommand, writeCronHeaderFile } from "@/lib/paylock/cron";
-import { smsReady, whatsappReady } from "@/lib/paylock/channels";
+import { smsConfig, whatsappReady } from "@/lib/paylock/channels";
 import { smtpAccount } from "@/lib/mail";
-import { addCompanyAction, runRemindersAction, setSignupFeeAction } from "../../paylock-actions";
+import { addCompanyAction, runRemindersAction, saveSmsAction, setSignupFeeAction, testSmsAction } from "../../paylock-actions";
 
 export const metadata = { title: "PayLock" };
 export const dynamic = "force-dynamic";
@@ -19,6 +19,7 @@ const fmt = (d: Date) => d.toLocaleDateString("en-GB", { day: "numeric", month: 
 export default async function PaylockHome() {
   const s = await requireStaff();
   const lastRun = await db.setting.findUnique({ where: { key: "paylock:cronLastRun" } });
+  const sms = await smsConfig();
   const cronFile = s.user.role === "ADMIN" ? await writeCronHeaderFile() : null;
   const companies = await db.paylockAgency.findMany({ orderBy: [{ plan: "asc" }, { name: "asc" }], include: { sites: { include: { instalments: true } } } });
   const now = new Date();
@@ -72,11 +73,19 @@ export default async function PaylockHome() {
           <h2 id="rem" className="text-2xl">Reminders</h2>
           <p className="mt-2">Clients get a reminder 3 days before each payment, on the day, when it is late and when the website pauses. Companies get one a week before their fee, on the day and when their service pauses. Each is sent once. The daily job sends them; you can also send them now.</p>
           <ul className="mt-3 list-disc pl-6">
-            <li>Text messages (Moolre): {smsReady() ? "on" : "off, add MOOLRE_VAS_KEY in hPanel"}</li>
+            <li>Text messages (Moolre): {sms ? `on, sent as ${sms.sender}${sms.source === "hpanel" ? " (key set in hPanel)" : ""}` : "off, add your Moolre key below"}</li>
             <li>WhatsApp: {whatsappReady() ? "on" : "off, add the WhatsApp settings in hPanel"}</li>
             <li>Email: {smtpAccount() ? "on" : "off, set up mail in Settings"}</li>
           </ul>
           <div className="mt-6"><RunRemindersForm action={runRemindersAction} /></div>
+          <h3 id="sms" className="mt-10 text-xl">Text messages (Moolre)</h3>
+          {sms?.source === "hpanel" ? (
+            <p className="mt-2">The Moolre key is set in hPanel, so it is managed there. Remove MOOLRE_VAS_KEY from hPanel to manage it here instead.</p>
+          ) : (
+            <div className="mt-4"><SmsSettingsForm action={saveSmsAction} sender={sms?.sender ?? "TechVision"} hasKey={!!sms} /></div>
+          )}
+          {sms && <div className="mt-6"><SmsTestForm action={testSmsAction} /></div>}
+
           <h3 className="mt-10 text-xl">Daily job (Hostinger cron)</h3>
           {(() => { const last = lastRun?.value as { at?: string; sent?: number; scanned?: number; codeMissing?: number } | null; return (
             <p className="mt-2">{last?.at ? `Last run ${new Date(last.at).toLocaleString("en-GB", { timeZone: "Africa/Accra", dateStyle: "medium", timeStyle: "short" })}: ${last.sent ?? 0} reminders sent, ${last.scanned ?? 0} websites checked${last.codeMissing ? `, code missing on ${last.codeMissing}` : ""}.` : "It has not run yet. Set it up with the steps below."}</p>
