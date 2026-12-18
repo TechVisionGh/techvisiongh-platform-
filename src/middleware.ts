@@ -30,7 +30,7 @@ export function middleware(request: NextRequest) {
   if (!/^(www\.)?techvisiongh\.com$/.test(host) && process.env.ALLOW_INDEXING !== "true") {
     response.headers.set("X-Robots-Tag", "noindex, nofollow");
   }
-  if (request.nextUrl.pathname.startsWith("/admin") || request.nextUrl.pathname.startsWith("/portal")) {
+  if (request.nextUrl.pathname.startsWith("/admin") || request.nextUrl.pathname.startsWith("/portal") || request.nextUrl.pathname.startsWith("/pay/")) {
     response.headers.set("X-Robots-Tag", "noindex, nofollow");
     response.headers.set("Cache-Control", "no-store");
   }

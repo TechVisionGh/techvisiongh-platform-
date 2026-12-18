@@ -1,0 +1,54 @@
+import "server-only";
+import { randomBytes } from "node:crypto";
+import { db } from "@/lib/db";
+import { computeLockState, type LockResult } from "./state";
+
+export function newSiteKey() {
+  return `pl_${randomBytes(12).toString("hex")}`;
+}
+
+export function newPaymentRef() {
+  return `PL-${Date.now().toString(36).toUpperCase()}-${randomBytes(4).toString("hex").toUpperCase()}`;
+}
+
+export async function loadSite(siteKey: string) {
+  if (!/^pl_[a-f0-9]{24}$/.test(siteKey)) return null;
+  return db.paylockSite.findUnique({
+    where: { siteKey },
+    include: { agency: true, instalments: { orderBy: { dueAt: "asc" } } },
+  });
+}
+
+export function siteState(site: NonNullable<Awaited<ReturnType<typeof loadSite>>>, now = new Date()): LockResult {
+  return computeLockState(
+    site.instalments.map((i) => ({ id: i.id, label: i.label, amount: Number(i.amount), dueAt: i.dueAt, paidAt: i.paidAt })),
+    now,
+    { warnDays: site.warnDays, graceDays: site.graceDays, override: site.override },
+  );
+}
+
+/**
+ * Marks a payment as succeeded and applies the money to the oldest unpaid instalments.
+ * Safe to call twice for the same reference (webhooks are often repeated).
+ */
+export async function confirmPayment(providerRef: string) {
+  return db.$transaction(async (tx) => {
+    const payment = await tx.paylockPayment.findUnique({ where: { providerRef } });
+    if (!payment || payment.status === "succeeded") return payment;
+    await tx.paylockPayment.update({ where: { id: payment.id }, data: { status: "succeeded", confirmedAt: new Date() } });
+
+    // This payment plus any earlier part-payment (credit) clears the oldest instalments it covers.
+    const site = await tx.paylockSite.findUniqueOrThrow({ where: { id: payment.siteId } });
+    let left = Number(payment.amount) + Number(site.credit);
+    const unpaid = await tx.paylockInstalment.findMany({ where: { siteId: payment.siteId, paidAt: null }, orderBy: { dueAt: "asc" } });
+    for (const inst of unpaid) {
+      const amt = Number(inst.amount);
+      if (left + 0.001 < amt) break;
+      left -= amt;
+      await tx.paylockInstalment.update({ where: { id: inst.id }, data: { paidAt: new Date(), payments: { connect: { id: payment.id } } } });
+    }
+    await tx.paylockSite.update({ where: { id: site.id }, data: { credit: Math.round(left * 100) / 100 } });
+    return payment;
+  });
+}
+
