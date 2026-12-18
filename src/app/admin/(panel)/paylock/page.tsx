@@ -6,7 +6,7 @@ import { daysToRenewal } from "@/lib/paylock/plan";
 import { agencyLive, siteState } from "@/lib/paylock/service";
 import { AddCompanyForm, RunRemindersForm, SignupFeeForm } from "@/components/paylock/Forms";
 import { signupFee } from "@/lib/paylock/signup";
-import { cronCommand } from "@/lib/paylock/cron";
+import { cronCommand, cronFileCommand, writeCronHeaderFile } from "@/lib/paylock/cron";
 import { smsReady, whatsappReady } from "@/lib/paylock/channels";
 import { smtpAccount } from "@/lib/mail";
 import { addCompanyAction, runRemindersAction, setSignupFeeAction } from "../../paylock-actions";
@@ -19,6 +19,7 @@ const fmt = (d: Date) => d.toLocaleDateString("en-GB", { day: "numeric", month: 
 export default async function PaylockHome() {
   const s = await requireStaff();
   const lastRun = await db.setting.findUnique({ where: { key: "paylock:cronLastRun" } });
+  const cronFile = s.user.role === "ADMIN" ? await writeCronHeaderFile() : null;
   const companies = await db.paylockAgency.findMany({ orderBy: [{ plan: "asc" }, { name: "asc" }], include: { sites: { include: { instalments: true } } } });
   const now = new Date();
   const rows = companies.map((a) => {
@@ -85,8 +86,9 @@ export default async function PaylockHome() {
             <li>Choose Custom, and paste the command below.</li>
             <li>Set it to run once a day (for example minute 0, hour 7, every day, month and weekday), then save.</li>
           </ol>
-          <label htmlFor="cron-cmd" className="mt-4 block font-semibold">Cron command (keep it private)</label>
-          <textarea id="cron-cmd" readOnly rows={3} className="input mt-1 w-full font-mono text-sm" value={cronCommand() ?? "AUTH_SECRET is not set"} />
+          <label htmlFor="cron-cmd" className="mt-4 block font-semibold">Cron command</label>
+          <textarea id="cron-cmd" readOnly rows={3} className="input mt-1 w-full font-mono text-sm" value={cronFile ? cronFileCommand(cronFile) : cronCommand() ?? "AUTH_SECRET is not set"} />
+          <p className="mt-2 text-sm">{cronFile ? `The password is kept in a private file on the server (${cronFile}), so this command holds no secret.` : "This command contains the job's password: keep it private."}</p>
         </section>
       )}
 
