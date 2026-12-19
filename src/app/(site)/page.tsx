@@ -1,13 +1,14 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { db } from "@/lib/db";
-import { capabilities, categoryLabel, formatBytes, formatDate, gallery, list, ownershipLabel } from "@/lib/content";
+import { CALL_MESSAGE, capabilities, categoryLabel, formatBytes, formatDate, formatPriceFrom, gallery, list, ownershipLabel, whatsappLink } from "@/lib/content";
 import { getSettings } from "@/lib/site";
 import { latestDevelopments } from "@/lib/queries";
 import { pageMetadata } from "@/lib/seo";
 import { BrowserFrame, hostOf, srcSetFor } from "@/components/Shots";
 import { ProductTabs, type TabItem } from "@/components/ProductTabs";
 import { StatusTag } from "@/components/Status";
+import { Testimonials } from "@/components/Testimonials";
 
 export async function generateMetadata(): Promise<Metadata> {
   return pageMetadata({
@@ -19,7 +20,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function HomePage() {
-  const [settings, businesses, featured, services, products, latest] = await Promise.all([
+  const [settings, businesses, featured, services, products, latest, releaseCount, testimonials] = await Promise.all([
     getSettings(),
     db.business.findMany({ where: { published: true }, orderBy: { sortOrder: "asc" } }),
     db.project.findMany({ where: { published: true, confidential: false }, orderBy: [{ featured: "desc" }, { sortOrder: "asc" }] }),
@@ -30,7 +31,10 @@ export default async function HomePage() {
       include: { releases: { where: { approved: true, withdrawn: false }, orderBy: { publishedAt: "desc" }, take: 1 } },
     }),
     latestDevelopments(5),
+    db.release.count({ where: { approved: true, withdrawn: false } }),
+    db.testimonial.findMany({ where: { published: true, verified: true }, orderBy: { createdAt: "desc" }, take: 6, select: { id: true, name: true, role: true, quote: true } }),
   ]);
+  const callLink = whatsappLink(settings.contact.whatsapp, CALL_MESSAGE);
   const founder = settings.founder;
   // Case studies with real screenshots lead; Kasa and Chat Media Access have their own section below.
   const showcase = [...featured].sort((a, b) => Number(!!b.coverImage) - Number(!!a.coverImage)).slice(0, 4);
@@ -70,9 +74,14 @@ export default async function HomePage() {
               {settings.hero.headline}
             </h1>
             <p className="mt-5 max-w-xl text-lg text-[#cfd6e6] md:text-xl">{settings.hero.copy}</p>
+            <p className="mt-5 flex max-w-xl items-start gap-3 rounded-xl border border-[#46d6ee]/40 bg-white/5 p-4 text-[#e6faff]">
+              <span aria-hidden="true" className="mt-1 inline-block h-2.5 w-2.5 shrink-0 rounded-full bg-[#46d6ee]" />
+              <span>Built by a blind founder and tested with NVDA, JAWS and TalkBack. Accessibility is where we start, not an extra.</span>
+            </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link href="/projects" className="btn btn-primary">Explore our projects</Link>
               <Link href="/start-a-project" className="btn border-white/50 text-white hover:bg-white hover:text-[#0a1630]">Start a project</Link>
+              {callLink && <a href={callLink} rel="noopener noreferrer" className="btn-quiet self-center text-white underline">Book a free 15 minute call on WhatsApp</a>}
             </div>
             <ul className="mt-9 grid gap-3 sm:grid-cols-2" aria-label="Software you can use today">
               {kasa && (
@@ -124,10 +133,10 @@ export default async function HomePage() {
       {/* ---------- Evidence strip ---------- */}
       <section aria-label="At a glance" className="border-b border-line bg-surface">
         <dl className="shell grid grid-cols-2 gap-y-6 py-7 md:grid-cols-4">
-          <div><dt className="text-sm text-muted">Platforms we run</dt><dd className="font-display text-2xl">{businesses.length}</dd></div>
-          <div><dt className="text-sm text-muted">Software in our download centre</dt><dd className="font-display text-2xl">{products.length}</dd></div>
-          <div><dt className="text-sm text-muted">Latest Kasa release</dt><dd className="font-display text-2xl">{kasaRelease ? kasaRelease.version : "None yet"}</dd></div>
-          <div><dt className="text-sm text-muted">Business registration</dt><dd className="font-display text-2xl">{settings.contact.registration}</dd></div>
+          <div><dt className="text-sm text-muted">Platforms we build and run</dt><dd className="font-display text-3xl">{businesses.length}</dd></div>
+          <div><dt className="text-sm text-muted">Case studies you can read</dt><dd className="font-display text-3xl">{featured.length}</dd></div>
+          <div><dt className="text-sm text-muted">Software releases shipped</dt><dd className="font-display text-3xl">{releaseCount}</dd></div>
+          <div><dt className="text-sm text-muted">Latest Kasa release</dt><dd className="font-display text-3xl">{kasaRelease ? kasaRelease.version : "None yet"}</dd></div>
         </dl>
       </section>
 
@@ -171,12 +180,17 @@ export default async function HomePage() {
                   <h3 className={`mt-4 ${i === 0 ? "text-3xl" : "text-xl"}`}><Link href={`/projects/${p.slug}`} className="no-underline hover:underline">{p.name}</Link></h3>
                   <p className="mt-2 text-muted">{p.summary}</p>
                   <p className="mt-4 font-mono text-xs text-muted">{list(p.technologies).slice(0, 4).join(" · ")}</p>
+                  {p.websiteUrl && (
+                    <p className="mt-5"><a href={p.websiteUrl} rel="noopener" className="inline-flex items-center gap-2 font-semibold">Try it live<span className="sr-only">: the {p.name} website</span><span aria-hidden="true">&#8599;</span></a></p>
+                  )}
                 </div>
               </li>
             ))}
           </ul>
         </div>
       </section>
+
+      <Testimonials items={testimonials} />
 
       {/* ---------- Accessibility ---------- */}
       <section aria-labelledby="a11y-title" className="band-navy py-16 md:py-20" data-theme="dark">
@@ -197,7 +211,10 @@ export default async function HomePage() {
                 <div key={t}><h3 className="font-sans text-base font-semibold text-white">{t}</h3><p className="muted mt-1">{d}</p></div>
               ))}
             </div>
-            <Link href="/accessibility-innovation" className="btn btn-primary mt-8">Research and innovation lab</Link>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <Link href="/free-accessibility-check" className="btn btn-primary">Get a free accessibility check</Link>
+              <Link href="/accessibility-innovation" className="btn border-white/50 text-white hover:bg-white hover:text-[#0a1630]">Research and innovation lab</Link>
+            </div>
           </div>
           <ul className="grid content-start gap-4">
             {products.filter((p) => p.distribution === "standalone").map((p) => {
@@ -244,6 +261,7 @@ export default async function HomePage() {
               <li key={s.id} className="bg-surface p-6">
                 <h3 className="font-sans text-lg font-semibold"><Link href={`/services/${s.slug}`}>{s.name}</Link></h3>
                 <p className="mt-1 text-muted">{s.summary}</p>
+                {formatPriceFrom(s.priceFrom, s.priceCurrency) && <p className="mt-3 font-semibold">{formatPriceFrom(s.priceFrom, s.priceCurrency)}</p>}
               </li>
             ))}
           </ul>
@@ -286,11 +304,11 @@ export default async function HomePage() {
         </div>
         <div aria-labelledby="cta-title" className="band-navy rounded-3xl p-8 md:p-10" data-theme="dark">
           <h2 id="cta-title" className="text-3xl text-white">Have a project in mind?</h2>
-          <p className="mt-3 text-[#cfd6e6]">Tell us in four quick questions. You get a reference number straight away and a written reply.</p>
+          <p className="mt-3 text-[#cfd6e6]">Tell us in four quick questions, or book a free 15 minute call. You get a reference number straight away and a written reply.</p>
           <div className="mt-7 flex flex-wrap gap-3">
             <Link href="/start-a-project" className="btn btn-primary">Start a project</Link>
-            {settings.contact.whatsapp && (
-              <a href={`https://wa.me/${settings.contact.whatsapp}`} className="btn border-white/50 text-white hover:bg-white hover:text-[#0a1630]" rel="noopener noreferrer">Chat on WhatsApp</a>
+            {callLink && (
+              <a href={callLink} className="btn border-white/50 text-white hover:bg-white hover:text-[#0a1630]" rel="noopener noreferrer">Book a free call on WhatsApp</a>
             )}
           </div>
         </div>

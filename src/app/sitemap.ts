@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const fixed = [
     "", "/about", "/about/founder", "/about/founder/cv", "/ecosystem", "/projects", "/services", "/accessibility-innovation", "/downloads", "/learn",
-    "/contact", "/start-a-project", "/apps", "/instalments", "/paylock-guide", "/paylock-apply", "/paylock-developers", "/privacy", "/terms", "/accessibility-statement", "/security", "/support-policy",
+    "/contact", "/start-a-project", "/free-accessibility-check", "/share-your-experience", "/apps", "/instalments", "/paylock-guide", "/paylock-apply", "/paylock-developers", "/privacy", "/terms", "/accessibility-statement", "/security", "/support-policy",
   ].map((p) => ({ url: `${SITE_URL}${p}`, changeFrequency: "weekly" as const, priority: p === "" ? 1 : 0.7 }));
 
   try {

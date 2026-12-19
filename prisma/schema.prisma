@@ -213,6 +213,9 @@ model Service {
   process        Json // string[]
   body           String   @default("") @db.Text
   paymentOptions String   @default("") @db.Text
+  priceFrom      Int? // starting price in whole units of priceCurrency; empty hides the price
+  priceCurrency  String   @default("GHS")
+  priceNote      String   @default("") // for example "per page" or "depends on number of products"
   sortOrder      Int      @default(0)
   published      Boolean  @default(false)
   seoTitle       String   @default("")

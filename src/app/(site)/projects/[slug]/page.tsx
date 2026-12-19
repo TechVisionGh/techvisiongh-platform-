@@ -3,12 +3,13 @@ import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
 import { canPreview } from "@/lib/auth";
 import { pageMetadata } from "@/lib/seo";
-import { SITE_URL } from "@/lib/site";
-import { categoryLabel, formatDate, gallery, list, ownershipLabel, renderMarkdown } from "@/lib/content";
+import { SITE_URL, getSettings } from "@/lib/site";
+import { CALL_MESSAGE, categoryLabel, formatDate, gallery, list, ownershipLabel, renderMarkdown, whatsappLink } from "@/lib/content";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { JsonLd } from "@/components/JsonLd";
 import { StatusTag } from "@/components/Status";
 import { Gallery } from "@/components/Gallery";
+import { Testimonials } from "@/components/Testimonials";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -54,6 +55,11 @@ export default async function ProjectPage({ params }: Props) {
   const relatedSlugs = Array.isArray(p.relatedServices) ? (p.relatedServices as string[]) : [];
   const relatedServices = relatedSlugs.length ? await db.service.findMany({ where: { slug: { in: relatedSlugs }, published: true }, select: { slug: true, name: true, summary: true } }) : [];
   const video = p.videoUrl ? youtubeEmbed(p.videoUrl) : null;
+  const [quotes, settings] = await Promise.all([
+    db.testimonial.findMany({ where: { published: true, verified: true, projectRef: p.slug }, orderBy: { createdAt: "desc" }, select: { id: true, name: true, role: true, quote: true } }),
+    getSettings(),
+  ]);
+  const callLink = whatsappLink(settings.contact.whatsapp, CALL_MESSAGE);
 
   return (
     <article className="shell py-14">
@@ -132,6 +138,17 @@ export default async function ProjectPage({ params }: Props) {
           </ul>
         </section>
       )}
+
+      <Testimonials items={quotes} title={`What people say about ${p.name}`} id="project-testimonials" invite={false} />
+
+      <section aria-labelledby="like-this" className="band-navy mt-10 rounded-3xl p-8 md:p-12" data-theme="dark">
+        <h2 id="like-this" className="text-3xl text-white">Want something like {p.name}?</h2>
+        <p className="mt-3 max-w-2xl text-[#cfd6e6]">Tell us what you need. We reply with a written scope, and you can pay by milestone or in instalments.</p>
+        <div className="mt-7 flex flex-wrap gap-3">
+          <Link href="/start-a-project" className="btn btn-primary">Start a project</Link>
+          {callLink && <a href={callLink} rel="noopener noreferrer" className="btn border-white/50 text-white hover:bg-white hover:text-[#0a1630]">Book a free call on WhatsApp</a>}
+        </div>
+      </section>
 
       {related.length > 0 && (
         <section aria-labelledby="related" className="mt-10 border-t border-line pt-14">

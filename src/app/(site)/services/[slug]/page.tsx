@@ -4,7 +4,7 @@ import { db } from "@/lib/db";
 import { canPreview } from "@/lib/auth";
 import { pageMetadata } from "@/lib/seo";
 import { SITE_URL } from "@/lib/site";
-import { list, renderMarkdown } from "@/lib/content";
+import { formatPriceFrom, list, renderMarkdown } from "@/lib/content";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { JsonLd } from "@/components/JsonLd";
 
@@ -63,6 +63,9 @@ export default async function ServicePage({ params }: Props) {
         <aside className="lg:col-span-4 lg:col-start-9" aria-labelledby="consult">
           <div className="border border-ink p-7">
             <h2 id="consult" className="text-2xl">Consultation and payment</h2>
+            {formatPriceFrom(s.priceFrom, s.priceCurrency) && (
+              <p className="mt-4"><span className="block font-display text-3xl">{formatPriceFrom(s.priceFrom, s.priceCurrency)}</span>{s.priceNote && <span className="text-muted">{s.priceNote}. </span>}<span className="text-muted">The final price follows a written scope.</span></p>
+            )}
             <p className="mt-3">{s.paymentOptions}</p>
             <Link href={`/start-a-project/detailed?type=${encodeURIComponent(s.name)}`} className="btn btn-primary mt-6 w-full">Request a quotation</Link>
             <Link href="/contact" className="btn btn-ghost mt-3 w-full">Ask a question first</Link>
@@ -74,6 +77,7 @@ export default async function ServicePage({ params }: Props) {
       <JsonLd data={{
         "@context": "https://schema.org", "@type": "Service", name: s.name, description: s.summary,
         provider: { "@id": `${SITE_URL}/#organization` }, areaServed: { "@type": "Country", name: "Ghana" }, url: `${SITE_URL}/services/${s.slug}`,
+        ...(s.priceFrom ? { offers: { "@type": "Offer", priceCurrency: s.priceCurrency, priceSpecification: { "@type": "PriceSpecification", minPrice: s.priceFrom, priceCurrency: s.priceCurrency } } } : {}),
       }} />
     </article>
   );

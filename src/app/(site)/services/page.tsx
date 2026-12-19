@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { db } from "@/lib/db";
 import { pageMetadata } from "@/lib/seo";
-import { list } from "@/lib/content";
+import { formatPriceFrom, list } from "@/lib/content";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { PageIntro } from "@/components/Section";
 
@@ -28,9 +28,12 @@ export default async function ServicesPage() {
             <div>
               <h2 className="text-2xl md:text-3xl"><Link href={`/services/${s.slug}`} className="no-underline hover:underline">{s.name}</Link></h2>
               <p className="mt-2 text-muted">{s.summary}</p>
+              {formatPriceFrom(s.priceFrom, s.priceCurrency) && (
+                <p className="mt-3"><span className="font-semibold">{formatPriceFrom(s.priceFrom, s.priceCurrency)}</span>{s.priceNote && <span className="text-muted">, {s.priceNote}</span>}</p>
+              )}
             </div>
-            <ul className="grid gap-1 text-sm sm:grid-cols-2">
-              {list(s.deliverables).map((d) => <li key={d}>— {d}</li>)}
+            <ul className="grid list-disc gap-1 pl-5 text-sm sm:grid-cols-2" aria-label={`What you receive: ${s.name}`}>
+              {list(s.deliverables).map((d) => <li key={d}>{d}</li>)}
             </ul>
           </li>
         ))}

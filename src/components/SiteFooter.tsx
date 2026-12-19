@@ -24,6 +24,7 @@ export async function SiteFooter() {
               <li><Link href="/services">Services</Link></li>
               <li><Link href="/apps">Product directory</Link></li>
               <li><Link href="/instalments">Instalment plans</Link></li>
+              <li><Link href="/free-accessibility-check">Free accessibility check</Link></li>
               <li><Link href="/paylock-guide">PayLock for web companies</Link></li>
               <li><Link href="/search">Search</Link></li>
               <li><Link href="/contact">Contact</Link></li>
@@ -38,6 +39,7 @@ export async function SiteFooter() {
               <li><Link href="/security">Vulnerability disclosure</Link></li>
               <li><Link href="/support-policy">Support policy</Link></li>
               <li><Link href="/portal">Client portal</Link></li>
+              <li><Link href="/share-your-experience">Share your experience</Link></li>
             </ul>
           </div>
         </nav>

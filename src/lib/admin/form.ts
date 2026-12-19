@@ -50,9 +50,10 @@ export function parseForm(res: ResourceDef, fd: FormData): { data: Data; errors:
         data[def.name] = raw === "on";
         break;
       case "number": {
-        if (!v) { data[def.name] = def.name === "assetSize" ? null : 0; break; }
-        const n = Number(v);
+        if (!v) { data[def.name] = def.name === "assetSize" || def.name === "priceFrom" ? null : 0; break; }
+        const n = Number(v.replace(/,/g, ""));
         if (!Number.isInteger(n)) errors[def.name] = "Enter a whole number.";
+        else if (def.name === "priceFrom" && n <= 0) errors[def.name] = "Enter a price above zero, or leave it empty.";
         else data[def.name] = n;
         break;
       }

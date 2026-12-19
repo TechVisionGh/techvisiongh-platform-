@@ -70,3 +70,10 @@ Core Web Vitals at the 75th percentile against their targets. No personal data i
 Roles: Administrator (everything), Editor (content and enquiries, no deleting or users), Client
 (portal only). "Reset two-step sign-in" helps a colleague who lost their phone. The audit log
 records sign-ins, changes, exports and deletions.
+
+## Starting prices, testimonials and free accessibility checks (December 2026)
+
+- **Starting prices.** In Dashboard > Services, open a service and fill the Price group. "Starting price" is a whole number, for example 1500, and shows as "From GHS 1,500" on the home page, the services list and the service page. Leave it empty and no price is shown.
+- **Testimonials.** Clients can send their words at /share-your-experience. Each one arrives in Dashboard > Testimonials, unverified and unpublished, and you get an email. Confirm it with the person, then tick Verified and Published. Published testimonials appear on the home page, and on a case study when "Related project" holds that project's web address name, for example netwave-store. If none are published, the section stays hidden.
+- **Free accessibility checks.** Requests from /free-accessibility-check arrive in Dashboard > Enquiries with the project type "Free accessibility check" and the website address. The page promises a short written summary within five working days.
+- **Book a call.** The "Book a free 15 minute call" buttons open WhatsApp with a ready message, using the WhatsApp number in Settings.

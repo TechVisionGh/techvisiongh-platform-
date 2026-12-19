@@ -128,3 +128,18 @@ export const DIRECTORY: { key: string; label: string; blurb: string }[] = [
   { key: "logistics", label: "Logistics", blurb: "Shipping, forwarding and delivery." },
   { key: "operations", label: "Financial and operational management", blurb: "Payments, cash handling and accountability." },
 ];
+
+/** "From GHS 1,500" or null when no starting price is set. */
+export function formatPriceFrom(amount: number | null | undefined, currency = "GHS") {
+  if (!amount || amount <= 0) return null;
+  return `From ${currency} ${amount.toLocaleString("en-GH")}`;
+}
+
+/** A wa.me link with a ready message, or null when no WhatsApp number is set. */
+export function whatsappLink(number: string, message?: string) {
+  const digits = number.replace(/\D/g, "");
+  if (!digits) return null;
+  return `https://wa.me/${digits}${message ? `?text=${encodeURIComponent(message)}` : ""}`;
+}
+
+export const CALL_MESSAGE = "Hello Tech Vision GH, I would like to book a free 15 minute call about a project.";

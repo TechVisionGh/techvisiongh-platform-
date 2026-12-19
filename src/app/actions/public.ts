@@ -166,3 +166,56 @@ export async function submitQuickEnquiry(_: FormState, fd: FormData): Promise<Fo
   await notify(`New quick enquiry ${reference}`, `${d.name} (${d.contact}) asked about: ${d.projectType}\n\n${d.description}`);
   return { ok: true, message: "Your request has been received.", reference };
 }
+
+/** Free accessibility check: a website address and a way to reply. Stored as a quick enquiry so it shows in Enquiries. */
+export async function submitAccessibilityCheck(_: FormState, fd: FormData): Promise<FormState> {
+  const v = values(fd);
+  if (isBot(fd)) return { ok: true, message: "Thank you. Your request has been received.", reference: "—" };
+  if (!(await rateLimit("enquiry", 5, 3600))) {
+    return { ok: false, message: "Too many requests from this connection. Please try again in an hour, or contact us on WhatsApp.", values: v };
+  }
+  const schema = z.object({
+    name: required("your name", 120),
+    contact: required("a phone number or email address", 200).refine(
+      (c) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c) || /^\+?[\d\s()-]{7,20}$/.test(c),
+      "Enter an email address like name@example.com or a phone number like 024 123 4567.",
+    ),
+    websiteUrl: required("the website address", 300).refine((s) => safeUrl(s) !== "" && /^https?:\/\//i.test(s), "Enter a full web address starting with https://"),
+    concerns: text(2000),
+  });
+  const parsed = schema.safeParse(v);
+  if (!parsed.success) return { ok: false, message: "Some answers need attention.", errors: fieldErrors(parsed.error), values: v };
+  const d = parsed.data;
+  const isEmail = d.contact.includes("@");
+  const reference = makeReference();
+  await db.enquiry.create({
+    data: {
+      reference, kind: "accessibility-check", projectType: "Free accessibility check",
+      functionality: d.concerns || "No specific concerns given. Check the main pages and the most important task on the site.",
+      existingUrl: safeUrl(d.websiteUrl), accessibilityNeeds: "Free accessibility check request",
+      name: d.name, email: isEmail ? d.contact.toLowerCase() : "", phone: isEmail ? "" : d.contact, attachments: [], milestones: [],
+    },
+  });
+  await notify(`Free accessibility check ${reference}`, `${d.name} (${d.contact}) asked for a free accessibility check of ${d.websiteUrl}\n\n${d.concerns}`);
+  return { ok: true, message: "Your request has been received.", reference };
+}
+
+/** A client shares their experience. It is saved unverified and unpublished until an administrator confirms it with them. */
+export async function submitTestimonial(_: FormState, fd: FormData): Promise<FormState> {
+  const v = values(fd);
+  if (isBot(fd)) return { ok: true, message: "Thank you for sharing your experience." };
+  if (!(await rateLimit("testimonial", 4, 3600))) return { ok: false, message: "Too many messages from this connection. Please try again later.", values: v };
+  const schema = z.object({
+    name: required("your name", 120),
+    role: text(160),
+    projectRef: text(120),
+    quote: required("your experience", 1200).min(20, "Write at least one full sentence about your experience."),
+    consent: z.literal("yes", { message: "Confirm that we may contact you and publish your words with your name." }),
+  });
+  const parsed = schema.safeParse(v);
+  if (!parsed.success) return { ok: false, message: "Some answers need attention.", errors: fieldErrors(parsed.error), values: v };
+  const d = parsed.data;
+  await db.testimonial.create({ data: { name: d.name, role: d.role, projectRef: d.projectRef, quote: d.quote, verified: false, published: false } });
+  await notify(`New testimonial from ${d.name}`, `${d.name}${d.role ? `, ${d.role}` : ""} wrote:\n\n${d.quote}\n\nConfirm it with them, then tick Verified and Published in Dashboard > Testimonials.`);
+  return { ok: true, message: "Thank you for sharing your experience. We will confirm it with you before it appears on the website." };
+}
