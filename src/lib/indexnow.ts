@@ -46,3 +46,21 @@ export async function submitIndexNow(pathsOrUrls: (string | null | undefined)[],
   } catch { /* logging must not break publishing */ }
   return { ok, skipped: false, message };
 }
+
+/**
+ * After each deploy, announce every sitemap page once, so pages and prices that arrive with new code
+ * reach Bing without anyone pressing "Submit all". Runs once per build, two minutes after the server starts.
+ */
+export function announceDeploy(buildId: string) {
+  const run = async () => {
+    try {
+      const key = "indexnow:deploy";
+      const last = await db.setting.findUnique({ where: { key } });
+      if ((last?.value as { buildId?: string } | null)?.buildId === buildId) return;
+      const { default: sitemap } = await import("@/app/sitemap");
+      const r = await submitIndexNow((await sitemap()).map((e) => e.url), "new deploy");
+      if (r.ok || r.skipped) await db.setting.upsert({ where: { key }, create: { key, value: { buildId } }, update: { value: { buildId } } });
+    } catch { /* never affect the running site */ }
+  };
+  setTimeout(run, 120_000).unref?.();
+}
