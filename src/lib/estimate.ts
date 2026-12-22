@@ -12,7 +12,7 @@ export type EstimatePackage = { id: string; name: string; note: string; price: n
 export type EstimateExtra = { id: string; name: string; note: string; price: number; includedIn: string[] };
 
 export const PACKAGES: EstimatePackage[] = [
-  { id: "starter", name: "Starter", note: "One page, mobile friendly, contact form, live in 1 to 2 weeks.", price: 1500, from: false },
+  { id: "starter", name: "Starter", note: "Up to 5 pages, mobile friendly, contact form, live in 1 to 2 weeks.", price: 1500, from: false },
   { id: "growth", name: "Growth", note: "Multi-page site you can edit, WhatsApp and Mobile Money, SEO basics.", price: 3500, from: false },
   { id: "premium", name: "Premium", note: "Full build, brand kit, training and priority support. Final price confirmed after a consultation.", price: 7000, from: true },
 ];
