@@ -7,6 +7,7 @@ import { notify } from "@/lib/mail";
 import { rateLimit, safeUrl } from "@/lib/security";
 import { storeUploads } from "@/lib/uploads";
 import { getSettings } from "@/lib/site";
+import { cedis, computeEstimate, findPackage } from "@/lib/estimate";
 
 export type FormState = {
   ok: boolean;
@@ -164,6 +165,61 @@ export async function submitQuickEnquiry(_: FormState, fd: FormData): Promise<Fo
     },
   });
   await notify(`New quick enquiry ${reference}`, `${d.name} (${d.contact}) asked about: ${d.projectType}\n\n${d.description}`);
+  return { ok: true, message: "Your request has been received.", reference };
+}
+
+/**
+ * Instant estimate request. The total is worked out again here from the package prices and rules
+ * in lib/estimate, never taken from the form, and stored as a quick enquiry.
+ */
+export async function submitEstimateEnquiry(_: FormState, fd: FormData): Promise<FormState> {
+  const v = values(fd);
+  if (isBot(fd)) return { ok: true, message: "Thank you. Your request has been received.", reference: "—" };
+  if (!(await rateLimit("enquiry", 5, 3600))) {
+    return { ok: false, message: "Too many requests from this connection. Please try again in an hour, or contact us on WhatsApp.", values: v };
+  }
+  const schema = z.object({
+    service: required("a package", 40),
+    name: required("your name", 120),
+    contact: required("a phone number or email address", 200).refine(
+      (c) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c) || /^\+?[\d\s()-]{7,20}$/.test(c),
+      "Enter an email address like name@example.com or a phone number like 024 123 4567.",
+    ),
+    description: text(2000),
+    agree: z.literal("yes", { error: "Tick the box to confirm you have read how the estimate and payment plans work." }),
+  });
+  const parsed = schema.safeParse(v);
+  if (!parsed.success) return { ok: false, message: "Some answers need attention.", errors: fieldErrors(parsed.error), values: v };
+  const d = parsed.data;
+  const pkg = findPackage(d.service);
+  if (!pkg) return { ok: false, message: "Some answers need attention.", errors: { service: "Choose a package from the list." }, values: v };
+
+  const est = computeEstimate({
+    packageId: pkg.id,
+    extras: fd.getAll("extras").map(String),
+    pages: Number(v.pages ?? 0),
+    plan: v.plan ?? "full",
+  });
+  const summary = [
+    `Instant estimate: ${pkg.name} website package`,
+    ...est.lines.map((l) => `- ${l.label}: ${cedis(l.amount)}`),
+    ...(est.charge ? [`- ${est.plan.name} charge (${est.plan.percent}%): ${cedis(est.charge)}`] : []),
+    `Estimated total: ${pkg.from ? "from " : ""}${cedis(est.total)}`,
+    `Payment: ${est.plan.name}`,
+    ...est.schedule.map((s) => `- ${s.label}: ${cedis(s.amount)}`),
+    ...(d.description ? ["", d.description] : []),
+  ].join("\n");
+
+  const isEmail = d.contact.includes("@");
+  const reference = makeReference();
+  await db.enquiry.create({
+    data: {
+      reference, kind: "quick", projectType: `Website: ${pkg.name} package`, functionality: summary, name: d.name,
+      email: isEmail ? d.contact.toLowerCase() : "", phone: isEmail ? "" : d.contact,
+      budgetAmount: est.total, currency: "GHS", paymentPreference: est.plan.name, attachments: [], milestones: [],
+    },
+  });
+  await notify(`New estimate request ${reference}`, `${d.name} (${d.contact})\n\n${summary}`);
   return { ok: true, message: "Your request has been received.", reference };
 }
 

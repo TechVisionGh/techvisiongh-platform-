@@ -67,7 +67,10 @@ export default async function ServicePage({ params }: Props) {
               <p className="mt-4"><span className="block font-display text-3xl">{formatPriceFrom(s.priceFrom, s.priceCurrency)}</span>{s.priceNote && <span className="text-muted">{s.priceNote}. </span>}<span className="text-muted">The final price follows a written scope.</span></p>
             )}
             <p className="mt-3">{s.paymentOptions}</p>
-            <Link href={`/start-a-project/detailed?type=${encodeURIComponent(s.name)}`} className="btn btn-primary mt-6 w-full">Request a quotation</Link>
+            {s.slug === "corporate-website-development" && (
+              <Link href="/start-a-project/estimate" className="btn btn-primary mt-6 w-full">Get an instant estimate</Link>
+            )}
+            <Link href={`/start-a-project/detailed?type=${encodeURIComponent(s.name)}`} className={s.slug === "corporate-website-development" ? "btn btn-ghost mt-3 w-full" : "btn btn-primary mt-6 w-full"}>Request a quotation</Link>
             <Link href="/contact" className="btn btn-ghost mt-3 w-full">Ask a question first</Link>
           </div>
           <h2 className="mt-10 font-sans text-lg font-semibold">Other services</h2>
