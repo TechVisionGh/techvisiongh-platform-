@@ -99,15 +99,47 @@ Each client agreement states the support period, response times and what is incl
 - Changes and new features after handover are quoted separately or covered by a maintenance plan.`,
 };
 
-LEGAL_DEFAULTS.instalments = `Many clients pay for software in parts rather than all at once. This page explains how that works. The amounts, number of payments and dates for your project are set in your written quotation; nothing on this page is a price.
+LEGAL_DEFAULTS.instalments = `Many clients pay for software in parts rather than all at once. This page explains the plans we offer and what happens if a payment is late. Your written quotation confirms the exact amounts and dates for your project; if it sets different terms, the quotation applies.
+
+You can see an estimate for your project, with each plan's payments worked out, on the [instant estimate](/start-a-project/estimate) page.
+
+## The plans
+
+| Plan | Deposit before work starts | Then | Extra charge |
+|---|---|---|---|
+| Pay in full | 50% | Two payments, each due when a milestone is delivered | None |
+| 3 months | 50% | 3 equal monthly payments | 10% of the price, at least GHS 150 |
+| 6 months | 50% | 6 equal monthly payments | 20% of the price, at least GHS 300 |
+
+Instalment plans are offered on projects of GHS 1,000 or more. The extra charge covers the cost of waiting for payment and of hosting your project while you pay. It is shown in your quotation before you agree to anything.
+
+**Example.** A website quoted at GHS 2,000:
+
+- Pay in full: GHS 2,000. Deposit GHS 1,000, then two milestone payments of GHS 500.
+- 3 months: GHS 2,200. Deposit GHS 1,100, then GHS 367, GHS 367 and GHS 366.
+- 6 months: GHS 2,400. Deposit GHS 1,200, then six payments of GHS 200.
 
 ## How it works
 
-1. **Discovery.** We talk about what you need, then send a written scope.
-2. **Written quotation.** It lists the total price, the milestones, what each payment covers and when it is due.
-3. **Agreement.** Work starts when you accept the quotation in writing and make the first agreed payment.
-4. **Milestones.** Each stage ends with something you can see and test, such as a design, a working preview or a finished feature. The next payment falls due when a milestone is delivered.
-5. **Handover.** When the final payment is received, we hand over the finished software, documentation and any agreed access.
+1. **Estimate or request.** Use the instant estimate, or tell us about your project and we send a written scope.
+2. **Written quotation.** It lists the total price, the plan, what each payment covers and when it is due.
+3. **Agreement.** Work starts when you accept the quotation in writing and pay the deposit.
+4. **Milestones.** Each stage ends with something you can see and test, such as a design, a working preview or a finished feature.
+5. **Hosting while you pay.** On a 3 or 6 month plan, we host your website or app until the last payment. You can use it fully from launch.
+6. **Handover.** When the final payment is received, we hand over the finished software, its source code, documentation, your data and any agreed access, or move it to the hosting of your choice.
+
+## Paying
+
+Pay by Mobile Money or card from the payment link we send, or in the [client portal](/portal). Cash and bank transfers are recorded by us. You can pay early or clear the balance at any time.
+
+## If a payment is late
+
+1. We send reminders by text message, WhatsApp and email before each payment is due, on the day, and if it is late.
+2. If a payment is late, a short notice with a Pay now link appears on your website.
+3. If it is still unpaid **7 days** after the due date, your website, its admin area and any app that uses it are paused, and visitors see a "temporarily paused" page.
+4. As soon as the late amount is paid, everything comes back online, usually within minutes.
+
+A pause never deletes or changes your content, your customers' data or your orders. Everything is kept safe. If you are going to be late, contact us before the due date: we can agree an extension in writing, and nothing is paused during an agreed extension.
 
 ## Following your plan
 
@@ -119,7 +151,7 @@ After handover, ongoing maintenance can be added as a separate agreement. Its sc
 
 ## Questions
 
-[Start a project](/start-a-project) or contact us to discuss a payment plan that suits your budget.`;
+[Get an instant estimate](/start-a-project/estimate), [start a project](/start-a-project) or contact us to discuss a payment plan that suits your budget.`;
 
 export async function getLegal(key: LegalKey) {
   try {

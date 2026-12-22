@@ -22,6 +22,7 @@ export default async function StartProjectPage() {
             Four questions. You get a reference number straight away, and we contact you to understand the rest.
           </PageIntro>
           <div className="mt-8 space-y-4 text-lg">
+            <p className="card p-5"><strong>Want a price now?</strong> <Link href="/start-a-project/estimate" className="underline">Get an instant estimate</Link>: choose your project type and features, see the total, and pick pay in full or 3 or 6 monthly payments.</p>
             <p>Already know exactly what you need? Use the <Link href="/start-a-project/detailed" className="underline">detailed project brief</Link> to give budget, timing, platforms and documents.</p>
             <p>Paying in parts? Read <Link href="/instalments" className="underline">how instalment plans work</Link>.</p>
             {s.contact.whatsapp && <p>Prefer to talk? <a href={`https://wa.me/${s.contact.whatsapp}`} className="underline" rel="noopener noreferrer">Message us on WhatsApp</a>.</p>}

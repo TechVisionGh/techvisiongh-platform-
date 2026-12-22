@@ -139,6 +139,43 @@ Put it on every page, just before the closing head tag. It works only on the web
 
 **Removal is noticed.** Each time the website loads, the code checks in. PayLock starts watching a website after the code first runs there, and visits it daily. If the code is gone while money is still owed, you and Tech Vision GH get a text and an email, your system gets a \`site.code_missing\` notification, and changes through your API are paused (status 423) until the code is back.
 
+## Server-side check
+
+The code above runs in the visitor's browser, so it cannot protect a website's API, admin area or a mobile app, and a visitor who blocks scripts will not see the pause. For websites you host, also check the state on the website's own server, before it answers any request.
+
+1. Read the site with \`GET /api/paylock/v1/sites/{siteKey}\` and your API key, from the server only.
+2. Cache the answer for about a minute, so one visit does not mean one call.
+3. When \`state\` is \`locked\`, answer pages with your paused page (status 503, with a link to \`payUrl\`) and API calls with status 402. Leave the routes your client needs to pay, if any, open.
+4. If PayLock cannot be reached, keep using the last answer for up to 72 hours, then let the website run.
+
+Node.js (Express) example:
+
+\`\`\`
+const KEY = process.env.PAYLOCK_API_KEY, SITE = process.env.PAYLOCK_SITE_KEY;
+let last = { state: "ok", at: 0, checked: 0 };
+async function paylockState() {
+  if (Date.now() - last.checked < 60_000) return last;
+  try {
+    const r = await fetch("${B}/api/paylock/v1/sites/" + SITE, { headers: { Authorization: "Bearer " + KEY }, signal: AbortSignal.timeout(3000) });
+    if (!r.ok) throw new Error(String(r.status));
+    const { site } = await r.json();
+    last = { state: site.state, payUrl: site.payUrl, at: Date.now(), checked: Date.now() };
+  } catch {
+    last.checked = Date.now();
+    if (Date.now() - last.at > 72 * 3600_000) last.state = "ok"; // never lock on a long outage
+  }
+  return last;
+}
+app.use(async (req, res, next) => {
+  const s = await paylockState();
+  if (s.state !== "locked") return next();
+  if (req.path.startsWith("/api/")) return res.status(402).json({ error: "This service is paused until a payment is made." });
+  res.status(503).set("Retry-After", "3600").send(pausedPage(s.payUrl));
+});
+\`\`\`
+
+Keep \`PAYLOCK_API_KEY\` in the server's environment variables. Never put it in the website's pages, a mobile app or a repository.
+
 ## Webhooks
 
 Set your address in the dashboard under **Notifications to your system**. PayLock sends a POST with a JSON body:

@@ -3,7 +3,7 @@ import { LegalPage } from "@/components/LegalPage";
 
 export const metadata = pageMetadata({
   title: "Instalment development plans",
-  description: "How Tech Vision GH instalment plans work: written quotations, milestones, agreed payment schedules, delivery and maintenance.",
+  description: "Tech Vision GH instalment plans: 50% deposit, then 3 or 6 monthly payments, what each plan adds, what happens if a payment is late, and handover.",
   path: "/instalments",
 });
 

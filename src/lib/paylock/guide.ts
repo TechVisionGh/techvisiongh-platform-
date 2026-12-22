@@ -1,7 +1,8 @@
 import { SITE_URL } from "@/lib/site";
 
 /** The PayLock guide for companies, in Markdown. Plain words; code only where a developer needs it. */
-export function paylockGuide() {
+export function paylockGuide(monthlyFee: number) {
+  const fee = `GHS ${monthlyFee.toLocaleString("en-GH")}`;
   const B = SITE_URL;
   return `PayLock lets your clients pay for a website in instalments, and pauses the website when a payment is late. It comes back online by itself as soon as they pay. Nothing on the website is ever deleted.
 
@@ -16,8 +17,8 @@ export function paylockGuide() {
 
 ## Plans
 
-- **Managed by Tech Vision GH.** We build the website and run PayLock for it. Your instalments are paid to Tech Vision GH.
-- **Your own gateway.** For companies that build their own websites. Your clients pay straight into your own Bridge or Paystack account; we never hold your money. You pay Tech Vision GH a fixed monthly fee to use PayLock.
+- **Managed by Tech Vision GH.** We build the website and run PayLock for it. Your instalments are paid to Tech Vision GH, and there is no separate PayLock fee: the plan's terms are in your quotation and on the [instalments page](/instalments).
+- **Your own gateway.** For companies that build their own websites. Your clients pay straight into your own Bridge or Paystack account; we never hold your money. You pay Tech Vision GH a fixed monthly fee to use PayLock, currently **${fee} a month** for all your client websites.
 
 If your monthly fee is not paid within 5 days of the renewal date, your dashboard and API pause until it is paid. **Your clients' websites are never paused because of your fee.** They stay online, and no reminders go to your clients while your service is paused.
 
@@ -59,6 +60,25 @@ Open the website in your dashboard and copy the line under **Code for the websit
 Paste it into every page, just before the closing head tag. On WordPress, use a header and footer code plugin. The code only works on the website address you entered, and if PayLock cannot be reached, the website stays online.
 
 **Important:** a client who controls the website's files could remove the code. Keep the hosting and domain in your company's account until the website is fully paid, and say so in your contract.
+
+## What the code can and cannot do
+
+The line of code runs in the visitor's browser. That makes it quick to add to any website, but it has limits you should know:
+
+- It covers the pages people see. It does not stop someone using the website's server directly, such as its API, and it does not cover a mobile app.
+- Someone who turns off JavaScript in their browser, or blocks the PayLock address, will not see the pause page.
+
+For websites you host yourself, add a **server-side check** as well (below). The website's own server then asks PayLock before it answers, so nothing reaches a visitor, the admin area, the API or an app while a site is paused.
+
+## Server-side check
+
+Your website's server reads the site's state with your API key and caches the answer for a minute:
+
+1. Call \`GET ${B}/api/paylock/v1/sites/{siteKey}\` with your API key (see **Server-side check** in the [developer documentation](/paylock-developers)).
+2. If \`state\` is \`locked\`, answer every request with your paused page and a link to \`payUrl\`, and answer API requests with status 402.
+3. If PayLock cannot be reached, keep using the last answer for up to 72 hours, then let the website run. A paying client is never paused by an outage.
+
+Keep the API key on the server only, never in the website's pages or an app.
 
 ## Day to day
 
