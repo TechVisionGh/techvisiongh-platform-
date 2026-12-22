@@ -113,11 +113,13 @@ You can see an estimate for your project, with each plan's payments worked out, 
 
 Instalment plans are offered on projects of GHS 1,000 or more. The extra charge covers the cost of waiting for payment and of hosting your project while you pay. It is shown in your quotation before you agree to anything.
 
-**Example.** A website quoted at GHS 2,000:
+Website packages start at Starter GHS 1,500, Growth GHS 3,500 and Premium from GHS 7,000.
 
-- Pay in full: GHS 2,000. Deposit GHS 1,000, then two milestone payments of GHS 500.
-- 3 months: GHS 2,200. Deposit GHS 1,100, then GHS 367, GHS 367 and GHS 366.
-- 6 months: GHS 2,400. Deposit GHS 1,200, then six payments of GHS 200.
+**Example.** A Growth website at GHS 3,500:
+
+- Pay in full: GHS 3,500. Deposit GHS 1,750, then two milestone payments of GHS 875.
+- 3 months: GHS 3,850. Deposit GHS 1,925, then GHS 642, GHS 642 and GHS 641.
+- 6 months: GHS 4,200. Deposit GHS 2,100, then six payments of GHS 350.
 
 ## How it works
 

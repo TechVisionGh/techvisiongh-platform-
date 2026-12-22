@@ -7,7 +7,7 @@ import { notify } from "@/lib/mail";
 import { rateLimit, safeUrl } from "@/lib/security";
 import { storeUploads } from "@/lib/uploads";
 import { getSettings } from "@/lib/site";
-import { cedis, computeEstimate } from "@/lib/estimate";
+import { cedis, computeEstimate, findPackage } from "@/lib/estimate";
 
 export type FormState = {
   ok: boolean;
@@ -169,8 +169,8 @@ export async function submitQuickEnquiry(_: FormState, fd: FormData): Promise<Fo
 }
 
 /**
- * Instant estimate request. The total is worked out again here from the service's price in the
- * database and the rules in lib/estimate, never taken from the form, and stored as a quick enquiry.
+ * Instant estimate request. The total is worked out again here from the package prices and rules
+ * in lib/estimate, never taken from the form, and stored as a quick enquiry.
  */
 export async function submitEstimateEnquiry(_: FormState, fd: FormData): Promise<FormState> {
   const v = values(fd);
@@ -179,7 +179,7 @@ export async function submitEstimateEnquiry(_: FormState, fd: FormData): Promise
     return { ok: false, message: "Too many requests from this connection. Please try again in an hour, or contact us on WhatsApp.", values: v };
   }
   const schema = z.object({
-    service: required("the type of project", 120),
+    service: required("a package", 40),
     name: required("your name", 120),
     contact: required("a phone number or email address", 200).refine(
       (c) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c) || /^\+?[\d\s()-]{7,20}$/.test(c),
@@ -191,21 +191,20 @@ export async function submitEstimateEnquiry(_: FormState, fd: FormData): Promise
   const parsed = schema.safeParse(v);
   if (!parsed.success) return { ok: false, message: "Some answers need attention.", errors: fieldErrors(parsed.error), values: v };
   const d = parsed.data;
-  const service = await db.service.findFirst({ where: { slug: d.service, published: true, priceFrom: { gt: 0 } } });
-  if (!service?.priceFrom) return { ok: false, message: "Some answers need attention.", errors: { service: "Choose a type of project from the list." }, values: v };
+  const pkg = findPackage(d.service);
+  if (!pkg) return { ok: false, message: "Some answers need attention.", errors: { service: "Choose a package from the list." }, values: v };
 
   const est = computeEstimate({
-    basePrice: service.priceFrom,
-    serviceSlug: service.slug,
+    packageId: pkg.id,
     extras: fd.getAll("extras").map(String),
     pages: Number(v.pages ?? 0),
     plan: v.plan ?? "full",
   });
   const summary = [
-    `Instant estimate: ${service.name}`,
+    `Instant estimate: ${pkg.name} website package`,
     ...est.lines.map((l) => `- ${l.label}: ${cedis(l.amount)}`),
     ...(est.charge ? [`- ${est.plan.name} charge (${est.plan.percent}%): ${cedis(est.charge)}`] : []),
-    `Estimated total: ${cedis(est.total)}`,
+    `Estimated total: ${pkg.from ? "from " : ""}${cedis(est.total)}`,
     `Payment: ${est.plan.name}`,
     ...est.schedule.map((s) => `- ${s.label}: ${cedis(s.amount)}`),
     ...(d.description ? ["", d.description] : []),
@@ -215,7 +214,7 @@ export async function submitEstimateEnquiry(_: FormState, fd: FormData): Promise
   const reference = makeReference();
   await db.enquiry.create({
     data: {
-      reference, kind: "quick", projectType: service.name, functionality: summary, name: d.name,
+      reference, kind: "quick", projectType: `Website: ${pkg.name} package`, functionality: summary, name: d.name,
       email: isEmail ? d.contact.toLowerCase() : "", phone: isEmail ? "" : d.contact,
       budgetAmount: est.total, currency: "GHS", paymentPreference: est.plan.name, attachments: [], milestones: [],
     },

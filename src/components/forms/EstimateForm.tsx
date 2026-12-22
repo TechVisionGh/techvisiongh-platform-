@@ -4,31 +4,27 @@ import Link from "next/link";
 import { useActionState, useMemo, useState } from "react";
 import { submitEstimateEnquiry, type FormState } from "@/app/actions/public";
 import {
-  DEPOSIT_PERCENT, EXTRAS, GRACE_DAYS, INSTALMENT_MINIMUM, MAX_PAGES, PAGE_PRICE, PLANS,
+  DEPOSIT_PERCENT, EXTRAS, GRACE_DAYS, INSTALMENT_MINIMUM, MAX_PAGES, PACKAGES, PAGE_PRICE, PLANS,
   cedis, computeEstimate, extraIncluded, planCharge,
 } from "@/lib/estimate";
 import { FormStatus, Honeypot, SuccessPanel, TextField } from "./Field";
 
-export type EstimateService = { slug: string; name: string; priceFrom: number; note: string };
-
-const LABELS = { service: "Type of project", name: "Your name", contact: "Phone number or email", description: "Anything else", agree: "Confirmation" };
+const LABELS = { service: "Package", name: "Your name", contact: "Phone number or email", description: "Anything else", agree: "Confirmation" };
 const legend = "mb-4 font-display text-2xl";
 const option = "flex min-h-11 cursor-pointer items-start gap-3 rounded-lg border border-line p-3 has-[:checked]:border-accent has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-60";
 const box = "mt-1 h-5 w-5 shrink-0 accent-[var(--accent)]";
 
-export function EstimateForm({ services }: { services: EstimateService[] }) {
+export function EstimateForm() {
   const [state, action, pending] = useActionState<FormState, FormData>(submitEstimateEnquiry, { ok: false, message: "" });
   const kept = state.values ?? {};
-  const [service, setService] = useState(kept.service || services[0]?.slug || "");
+  const [service, setService] = useState(kept.service || "growth");
   const [extras, setExtras] = useState<string[]>([]);
   const [pages, setPages] = useState(0);
   const [plan, setPlan] = useState(kept.plan || "full");
 
-  const chosen = services.find((s) => s.slug === service) ?? services[0];
-  const est = useMemo(
-    () => computeEstimate({ basePrice: chosen?.priceFrom ?? 0, serviceSlug: chosen?.slug ?? "", extras, pages, plan }),
-    [chosen, extras, pages, plan],
-  );
+  const est = useMemo(() => computeEstimate({ packageId: service, extras, pages, plan }), [service, extras, pages, plan]);
+  const chosen = est.pkg;
+  const from = chosen.from ? "from " : "";
 
   if (state.ok) {
     return (
@@ -38,8 +34,6 @@ export function EstimateForm({ services }: { services: EstimateService[] }) {
       </SuccessPanel>
     );
   }
-  if (!chosen) return <p>Online estimates are not available right now. Please <Link href="/start-a-project" className="underline">send a project request</Link> instead.</p>;
-
   const toggle = (id: string) => setExtras((xs) => (xs.includes(id) ? xs.filter((x) => x !== id) : [...xs, id]));
 
   return (
@@ -48,17 +42,17 @@ export function EstimateForm({ services }: { services: EstimateService[] }) {
         <FormStatus state={state} labels={LABELS} prefix="e-" />
 
         <fieldset>
-          <legend className={legend}>1. What do you need?</legend>
+          <legend className={legend}>1. Choose a website package</legend>
           <ul className="grid gap-3">
-            {services.map((s) => (
-              <li key={s.slug}>
+            {PACKAGES.map((p) => (
+              <li key={p.id}>
                 <label className={option}>
-                  <input type="radio" name="service" value={s.slug} checked={service === s.slug} onChange={() => setService(s.slug)} className={box} />
+                  <input type="radio" name="service" value={p.id} checked={chosen.id === p.id} onChange={() => setService(p.id)} className={box} />
                   <span className="grow">
-                    <span className="block font-semibold">{s.name}</span>
-                    {s.note && <span className="block text-sm text-muted">{s.note}</span>}
+                    <span className="block font-semibold">{p.name}</span>
+                    <span className="block text-sm text-muted">{p.note}</span>
                   </span>
-                  <span className="whitespace-nowrap font-semibold">from {cedis(s.priceFrom)}</span>
+                  <span className="whitespace-nowrap font-semibold">{p.from ? "from " : ""}{cedis(p.price)}</span>
                 </label>
               </li>
             ))}
@@ -68,10 +62,10 @@ export function EstimateForm({ services }: { services: EstimateService[] }) {
 
         <fieldset className="mt-10 border-t border-line pt-6">
           <legend className={legend}>2. Extra features</legend>
-          <p className="mb-4 text-muted">Tick what you need. Features already part of your project type show as included.</p>
+          <p className="mb-4 text-muted">Tick what you need. Features already part of your package show as included.</p>
           <ul className="grid gap-3">
             {EXTRAS.map((x) => {
-              const inc = extraIncluded(x, chosen.slug);
+              const inc = extraIncluded(x, chosen.id);
               return (
                 <li key={x.id}>
                   <label className={option}>
@@ -145,7 +139,7 @@ export function EstimateForm({ services }: { services: EstimateService[] }) {
 
       <aside aria-labelledby="e-summary" className="card p-6 lg:sticky lg:top-6">
         <h2 id="e-summary" className="text-2xl">Your estimate</h2>
-        <p className="mt-3 font-display text-4xl font-semibold tabular-nums md:text-5xl">{cedis(est.total)}</p>
+        <p className="mt-3 font-display text-4xl font-semibold tabular-nums md:text-5xl">{from}{cedis(est.total)}</p>
         <p className="text-muted">{est.plan.name}</p>
         <ul className="mt-5 divide-y divide-line border-y border-line">
           {est.lines.map((l) => (
@@ -154,14 +148,14 @@ export function EstimateForm({ services }: { services: EstimateService[] }) {
           {est.charge > 0 && (
             <li className="flex justify-between gap-4 py-2"><span>Instalment charge ({est.plan.percent}%)</span><span className="whitespace-nowrap tabular-nums">{cedis(est.charge)}</span></li>
           )}
-          <li className="flex justify-between gap-4 py-2 font-semibold"><span>Total</span><span className="whitespace-nowrap tabular-nums">{cedis(est.total)}</span></li>
+          <li className="flex justify-between gap-4 py-2 font-semibold"><span>Total</span><span className="whitespace-nowrap tabular-nums">{from}{cedis(est.total)}</span></li>
         </ul>
         <h3 className="mt-6 text-lg font-semibold">Payment schedule</h3>
         <ol className="mt-2 list-decimal space-y-1 pl-5 tabular-nums">
           {est.schedule.map((s) => <li key={s.label}>{s.label}: {cedis(s.amount)}</li>)}
         </ol>
-        <p className="mt-5 text-sm text-muted">Starting prices are for a typical project. The written quotation confirms the final price.</p>
-        <p aria-live="polite" className="sr-only">Estimated total {cedis(est.total)}, {est.plan.name}. Deposit {cedis(est.schedule[0].amount)}.</p>
+        <p className="mt-5 text-sm text-muted">The written quotation confirms the final price.{chosen.from ? " Premium projects are priced after a consultation." : ""}</p>
+        <p aria-live="polite" className="sr-only">Estimated total {from}{cedis(est.total)}, {est.plan.name}. Deposit {cedis(est.schedule[0].amount)}.</p>
       </aside>
     </div>
   );
