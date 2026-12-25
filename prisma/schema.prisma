@@ -108,6 +108,7 @@ model User {
   auditLogs       AuditLog[]
   tickets         Ticket[]
   emailVerifiedAt DateTime?
+  googleSub       String?          @unique @db.VarChar(64)
   resetCodeHash   String?          @db.VarChar(64)
   resetExpires    DateTime?
   resetAttempts   Int              @default(0)
@@ -763,6 +764,8 @@ model Course {
   examRetakeHours Int              @default(24)
   examSecurity    Int              @default(2)
   requireQuizzes  Boolean          @default(true)
+  /// The examination questions were written by AI and wait for an administrator to approve them.
+  examDraft       Boolean          @default(false)
   seoTitle        String           @default("")
   seoDescription  String           @default("") @db.Text
   importId        String?
@@ -815,6 +818,8 @@ model CourseLesson {
   videoTranscript String           @default("") @db.LongText
   freePreview     Boolean          @default(false)
   published       Boolean          @default(true)
+  /// Written by AI and waiting for an administrator to approve it. Hidden from students until then.
+  aiDraft         Boolean          @default(false)
   createdAt       DateTime         @default(now())
   updatedAt       DateTime         @updatedAt
   progress        LessonProgress[]

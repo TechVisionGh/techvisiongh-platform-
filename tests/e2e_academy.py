@@ -62,6 +62,18 @@ with sync_playwright() as p:
         ap.goto(BASE + "/admin/academy/import"); ap.set_input_files("#f-file", ZIP); ap.get_by_role("button", name="Upload and preview").click()
         ap.wait_for_url("**/admin/academy/import/*", timeout=60000)
         check("second import updates instead of creating", "Update the existing course" in ap.content() and "Create a draft" not in ap.content())
+        # AI-written lessons and examinations are applied by the deploy step and wait for review
+        import subprocess
+        subprocess.run(["npx", "tsx", "prisma/seed.ts"], check=True, capture_output=True)
+        ap.goto(BASE + "/admin/academy/review"); axe(ap, "admin AI review")
+        txt = ap.inner_text("main")
+        check("12 AI lessons wait for review", "Lessons waiting (12)" in txt, txt[:300])
+        check("15 AI examinations wait for review", "Final examinations waiting (15)" in txt)
+        anon0 = b.new_page(); anon0.goto(BASE + "/academy")
+        ap.get_by_role("button", name="Approve all examinations").click(); ap.wait_for_url("**exams=15")
+        check("examinations approved and switched on", "15 final examinations approved" in ap.content())
+        ap.get_by_role("button", name="Approve all lessons").click(); ap.wait_for_url("**lessons=12")
+        check("lessons approved and shown", "12 lessons approved" in ap.content())
 
     # ---- import the sample JSON course and publish it ----
     ap.goto(BASE + "/admin/academy/import")
@@ -132,6 +144,7 @@ with sync_playwright() as p:
 
     # ---- Tech Vision Assistant (only when the server runs with a key; tests use a local mock) ----
     sp.goto(BASE + "/academy/learn/getting-started-with-nvda"); sp.get_by_role("link", name="Starting NVDA").click(); sp.wait_for_selector("h1:has-text('Starting NVDA')")
+    check("read-aloud offered on lessons", sp.get_by_role("button", name="Read aloud").count() == 1)
     if "--ai" in sys.argv:
         axe(sp, "lesson with assistant")
         check("assistant marked in progress", "In progress" in sp.content())
@@ -258,5 +271,16 @@ with sync_playwright() as p:
     check("new password signs in", True)
     rp.goto(BASE + "/admin/login"); rp.fill("#f-email", "ama@test.local"); rp.fill("#f-password", "another long password here"); rp.get_by_role("button", name="Continue").click(); rp.wait_for_selector("text=academy/sign-in")
     check("student refused at the staff sign-in", True)
+    # ---- Google sign-in (only with --google; tests use a local mock of Google) ----
+    if "--google" in sys.argv:
+        gp = b.new_page()
+        gp.goto(BASE + "/academy/sign-in"); check("Google button shown when keys are set", gp.get_by_role("link", name="Sign in with Google").count() == 1)
+        gp.get_by_role("link", name="Sign in with Google").click(); gp.wait_for_url("**/academy/dashboard")
+        check("Google sign-in creates a confirmed student", "Kofi Google Test" in gp.content())
+        gp.context.clear_cookies(); gp.goto(BASE + "/api/academy/google/callback?code=x&state=forged"); gp.wait_for_url("**/academy/sign-in?google=expired")
+        check("forged Google callback refused", True)
+    else:
+        np_ = b.new_page(); np_.goto(BASE + "/academy/sign-in")
+        check("Google button hidden without keys", np_.get_by_role("link", name="Sign in with Google").count() == 0)
     b.close()
 print(f"\n{passed} passed, {failed} failed"); sys.exit(1 if failed else 0)

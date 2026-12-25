@@ -227,3 +227,6 @@ textarea.input { min-height: 8rem; }
   @keyframes float-in { from { transform: translateY(18px); } to { transform: none; } }
   .float-in { animation: float-in 900ms cubic-bezier(0.2, 0.7, 0.2, 1) both; }
 }
+
+/* Paragraph being read by the Academy read-aloud voice */
+.reading-now { outline: 3px solid var(--accent); outline-offset: 4px; background: color-mix(in oklab, var(--accent) 10%, transparent); }

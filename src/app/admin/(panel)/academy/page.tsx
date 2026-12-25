@@ -13,12 +13,14 @@ export default async function AcademyAdmin({ searchParams }: { searchParams: Pro
   await requireStaff();
   const sp = await searchParams;
   const since = new Date(); since.setUTCHours(0, 0, 0, 0);
-  const [courses, aid, reviews, learners, asked] = await Promise.all([
+  const [courses, aid, reviews, learners, asked, aiLessons, aiExams] = await Promise.all([
     db.course.findMany({ orderBy: [{ programme: "asc" }, { programmeOrder: "asc" }, { position: "asc" }], include: { _count: { select: { modules: true, enrollments: true, questions: true } }, modules: { select: { _count: { select: { lessons: true } } } } } }),
     db.aidApplication.count({ where: { status: "PENDING" } }),
     db.examAttempt.count({ where: { status: "REVIEW" } }),
     db.user.count({ where: { role: "LEARNER" } }),
     db.aiUsage.count({ where: { createdAt: { gte: since } } }),
+    db.courseLesson.count({ where: { aiDraft: true } }),
+    db.course.count({ where: { examDraft: true } }),
   ]);
   const gateway = academyGateway();
   return (
@@ -29,6 +31,7 @@ export default async function AcademyAdmin({ searchParams }: { searchParams: Pro
       {sp.bulk && <p role="status" className="mt-6 border-2 border-ok p-3 font-semibold">Courses {sp.bulk}. Courses without a summary or lessons were left as drafts.</p>}
       <ul className="mt-6 flex flex-wrap gap-4">
         <li><Link href="/admin/academy/import" className="btn btn-primary">Import courses</Link></li>
+        {aiLessons + aiExams > 0 && <li><Link href="/admin/academy/review" className="btn btn-primary">Review AI-written content ({aiLessons} lessons, {aiExams} examinations)</Link></li>}
         <li><Link href="/admin/academy/aid" className="btn btn-ghost">Financial aid{aid ? ` (${aid} waiting)` : ""}</Link></li>
         <li><Link href="/admin/academy/reviews" className="btn btn-ghost">Examination reviews and certificates{reviews ? ` (${reviews} waiting)` : ""}</Link></li>
         <li><Link href="/admin/academy/learners" className="btn btn-ghost">Students and payments ({learners})</Link></li>

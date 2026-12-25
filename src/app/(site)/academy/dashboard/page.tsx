@@ -19,7 +19,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
     db.coursePayment.findMany({ where: { userId: u.user.id }, include: { course: { select: { title: true } } }, orderBy: { createdAt: "desc" }, take: 20 }),
   ]);
   const rows = await Promise.all(enrolments.map(async (e) => {
-    const o = await courseOutline(e.course.slug, true);
+    const o = await courseOutline(e.course.slug, true, false);
     return o ? { e, o, p: await progressFor(u.user.id, o) } : null;
   }));
   const courses = rows.filter((r) => r !== null);

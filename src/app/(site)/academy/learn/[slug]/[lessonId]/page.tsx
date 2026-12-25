@@ -7,6 +7,7 @@ import { academyUser, courseOutline, enrollmentFor, flatLessons, lessonOpen } fr
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { AcademyNav } from "@/components/academy/AcademyNav";
 import { AudioLesson } from "@/components/academy/AudioLesson";
+import { ReadAloud } from "@/components/academy/ReadAloud";
 import { TechVisionAssistant } from "@/components/academy/TechVisionAssistant";
 import { assistantOn } from "@/lib/academy/assistant";
 import { completeLessonAction } from "../../../actions";
@@ -63,9 +64,13 @@ export default async function LessonPage({ params }: P) {
           {gate.reason === "preview" && <p className="mt-4 border-2 border-warn p-3">This is a free preview lesson. <Link href={`/academy/courses/${o.slug}`} className="underline">Join the course</Link> to save your progress and open every lesson.</p>}
           {lesson.minutes > 0 && <p className="mt-3 text-muted">About {lesson.minutes} {lesson.minutes === 1 ? "minute" : "minutes"} to read</p>}
         </header>
+        <section aria-labelledby="listen" className="mt-8 max-w-3xl">
+          <h2 id="listen" className="text-2xl">Listen to this lesson</h2>
+          <div className="mt-3"><ReadAloud targetId="lesson-text" /></div>
+        </section>
         {lesson.audioFile && (
           <section aria-labelledby="audio" className="mt-8 max-w-3xl">
-            <h2 id="audio" className="text-2xl">Listen</h2>
+            <h2 id="audio" className="text-2xl">Recorded audio</h2>
             <div className="mt-3"><AudioLesson src={`/api/academy/audio/${lesson.id}`} title={lesson.title} /></div>
             {lesson.audioTranscript && <details className="mt-3"><summary className="cursor-pointer font-semibold">Audio transcript</summary><div className="prose-tv mt-3" dangerouslySetInnerHTML={{ __html: renderMarkdown(lesson.audioTranscript) }} /></details>}
           </section>
@@ -77,7 +82,7 @@ export default async function LessonPage({ params }: P) {
             {lesson.videoTranscript && <details className="mt-3"><summary className="cursor-pointer font-semibold">Video transcript</summary><div className="prose-tv mt-3" dangerouslySetInnerHTML={{ __html: renderMarkdown(lesson.videoTranscript) }} /></details>}
           </section>
         )}
-        <div className="prose-tv mt-8 text-lg" dangerouslySetInnerHTML={{ __html: renderMarkdown(lesson.body) }} />
+        <div id="lesson-text" className="prose-tv mt-8 text-lg" dangerouslySetInnerHTML={{ __html: renderMarkdown(lesson.body) }} />
         <nav aria-label="Lesson" className="mt-12 flex max-w-3xl flex-wrap items-center gap-4 border-t border-line pt-6">
           {enrolled ? (
             <form action={completeLessonAction}>

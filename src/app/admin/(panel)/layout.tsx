@@ -6,7 +6,7 @@ import { logoutAction } from "../actions";
 
 export default async function PanelLayout({ children }: { children: React.ReactNode }) {
   const s = await requireStaff();
-  const [newEnquiries, openSubs, pendingReleases, openTickets, pausedSites, aidWaiting, reviewsWaiting] = await Promise.all([
+  const [newEnquiries, openSubs, pendingReleases, openTickets, pausedSites, aidWaiting, reviewsWaiting, aiWaiting] = await Promise.all([
     db.enquiry.count({ where: { status: "NEW" } }),
     db.submission.count({ where: { handled: false } }),
     db.release.count({ where: { approved: false, withdrawn: false } }),
@@ -14,6 +14,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
     import("@/lib/paylock/overview").then((m) => m.paylockOverview()).then((o) => o.paused.length).catch(() => 0),
     db.aidApplication.count({ where: { status: "PENDING" } }),
     db.examAttempt.count({ where: { status: "REVIEW" } }),
+    Promise.all([db.courseLesson.count({ where: { aiDraft: true } }), db.course.count({ where: { examDraft: true } })]).then(([a, b]) => a + b),
   ]);
   const admin = s.user.role === "ADMIN";
   const groups: { title: string; links: { href: string; label: string; count?: number; adminOnly?: boolean }[] }[] = [
@@ -32,6 +33,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
     { title: "Academy", links: [
       { href: "/admin/academy", label: "Courses" },
       { href: "/admin/academy/import", label: "Import courses" },
+      { href: "/admin/academy/review", label: "Review AI-written content", count: aiWaiting },
       { href: "/admin/academy/aid", label: "Financial aid", count: aidWaiting },
       { href: "/admin/academy/reviews", label: "Examination reviews", count: reviewsWaiting },
       { href: "/admin/academy/learners", label: "Students and payments" },

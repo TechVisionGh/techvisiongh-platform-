@@ -48,6 +48,10 @@ async function main() {
     await seedV4(db);
     await db.setting.create({ data: { key: "seed:v4", value: { at: new Date().toISOString() } } });
   }
+  if (!(await db.setting.findUnique({ where: { key: "academy-content:v1" } }))) {
+    const { seedAcademyContent } = await import("./seed-academy-content");
+    if (await seedAcademyContent(db)) await db.setting.create({ data: { key: "academy-content:v1", value: { at: new Date().toISOString() } } });
+  }
   console.log("Seed up to date.");
 }
 

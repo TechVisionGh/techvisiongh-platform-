@@ -27,15 +27,18 @@ export async function requireStudent(next = "/academy/dashboard") {
 
 export const publicCourseWhere = { published: true, archived: false } as const;
 
-/** A course with its modules and published lessons in order, without the bodies. */
-export async function courseOutline(slug: string, includeUnpublished = false) {
+/**
+ * A course with its modules and lessons in order, without the bodies. includeUnpublished also finds draft courses;
+ * hidden lessons are included only when includeHidden is true (staff previews), never for progress or certificates.
+ */
+export async function courseOutline(slug: string, includeUnpublished = false, includeHidden = includeUnpublished) {
   return db.course.findFirst({
     where: { slug, ...(includeUnpublished ? {} : publicCourseWhere) },
     include: {
       modules: {
         orderBy: { position: "asc" },
         include: {
-          lessons: { where: includeUnpublished ? {} : { published: true }, orderBy: { position: "asc" }, select: { id: true, title: true, minutes: true, freePreview: true, position: true, audioFile: true, videoUrl: true } },
+          lessons: { where: includeHidden ? {} : { published: true }, orderBy: { position: "asc" }, select: { id: true, title: true, minutes: true, freePreview: true, position: true, audioFile: true, videoUrl: true } },
           _count: { select: { questions: true } },
         },
       },
@@ -97,7 +100,7 @@ export function lessonOpen(o: Outline, lessonId: string, enrolled: boolean, done
 export async function issueCertificateIfDue(userId: string, courseId: string) {
   const course = await db.course.findUnique({ where: { id: courseId }, select: { slug: true } });
   if (!course) return null;
-  const o = await courseOutline(course.slug, true);
+  const o = await courseOutline(course.slug, true, false);
   if (!o) return null;
   const p = await progressFor(userId, o);
   if (p.cert) return p.cert;

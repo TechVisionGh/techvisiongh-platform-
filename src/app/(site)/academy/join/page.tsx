@@ -4,6 +4,7 @@ import { pageMetadata } from "@/lib/seo";
 import { academyUser } from "@/lib/academy/core";
 import { ActionForm, Input } from "@/components/admin/ui";
 import { AccountShell } from "@/components/academy/AccountShell";
+import { GoogleButton } from "@/components/academy/GoogleButton";
 import { joinAction } from "../actions";
 
 export const metadata = pageMetadata({ title: "Create an Academy account", description: "Create a free Tech Vision GH Academy account.", path: "/academy/join", noindex: true });
@@ -13,6 +14,7 @@ export default async function Join({ searchParams }: { searchParams: Promise<{ n
   if (await academyUser()) redirect(next.startsWith("/academy") ? next : "/academy/dashboard");
   return (
     <AccountShell title="Create an account" intro="An account is free. You need one to save your progress, pay for courses and receive certificates.">
+      <GoogleButton next={next} label="Continue with Google" />
       <ActionForm action={joinAction} submit="Create my account" labels={{ name: "Full name", email: "Email", password: "Password", consent: "Agreement" }}>
         <input type="hidden" name="next" value={next} />
         <Input f={{ name: "name", label: "Full name", hint: "As it should appear on your certificates.", autoComplete: "name", required: true }} />

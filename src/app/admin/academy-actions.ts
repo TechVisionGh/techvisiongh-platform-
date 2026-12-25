@@ -106,7 +106,7 @@ export async function saveCourseAction(_: AdminState, fd: FormData): Promise<Adm
       programmeOrder: n(fd, "programmeOrder", 0, 999, 0), level: s(fd, "level", 40) || "Beginner", audience: s(fd, "audience", 2000), prerequisites: s(fd, "prerequisites", 2000),
       objectives: lines(s(fd, "objectives", 8000)), outcomes: lines(s(fd, "outcomes", 8000)), instructorName: s(fd, "instructorName", 120), durationLabel: s(fd, "durationLabel", 60),
       pricePesewas: price!, aidAvailable: on(fd, "aidAvailable"), sequential: on(fd, "sequential"), requireQuizzes: on(fd, "requireQuizzes"), published, archived: on(fd, "archived"),
-      examEnabled, examQuestions: n(fd, "examQuestions", 1, 200, 30), examMinutes: n(fd, "examMinutes", 5, 300, 45), examPassMark: n(fd, "examPassMark", 1, 100, 75),
+      examEnabled, ...(examEnabled ? { examDraft: false } : {}), examQuestions: n(fd, "examQuestions", 1, 200, 30), examMinutes: n(fd, "examMinutes", 5, 300, 45), examPassMark: n(fd, "examPassMark", 1, 100, 75),
       examAttempts: n(fd, "examAttempts", 1, 20, 3), examRetakeHours: n(fd, "examRetakeHours", 0, 720, 24), examSecurity: n(fd, "examSecurity", 1, 2, 2),
       seoTitle: s(fd, "seoTitle", 120), seoDescription: s(fd, "seoDescription", 300),
     },
@@ -215,7 +215,7 @@ export async function saveLessonAction(_: AdminState, fd: FormData): Promise<Adm
   await db.courseLesson.update({
     where: { id },
     data: {
-      title, body: s(fd, "body", 400_000), minutes: n(fd, "minutes", 0, 600, 0), freePreview: on(fd, "freePreview"), published: on(fd, "published"), position: n(fd, "position", 0, 999, l.position),
+      aiDraft: false, title, body: s(fd, "body", 400_000), minutes: n(fd, "minutes", 0, 600, 0), freePreview: on(fd, "freePreview"), published: on(fd, "published"), position: n(fd, "position", 0, 999, l.position),
       videoUrl, videoTranscript: s(fd, "videoTranscript", 400_000), audioTranscript: s(fd, "audioTranscript", 400_000),
       ...(audio ?? (on(fd, "removeAudio") ? { audioFile: "", audioMime: "", audioBytes: 0 } : {})),
     },
@@ -346,4 +346,27 @@ export async function revokeCertificateAction(_: AdminState, fd: FormData): Prom
   await audit(me.userId, restore ? "academy.certificate_restored" : "academy.certificate_revoked", "certificate", code, reason);
   revalidatePath("/admin/academy/reviews");
   return { ok: true, message: restore ? `Certificate ${code} is valid again.` : `Certificate ${code} was revoked.` };
+}
+
+// ---------- Review of AI-written content ----------
+
+export async function approveLessonsAction(fd: FormData) {
+  const me = await requireStaff();
+  const ids = fd.getAll("ids").map(String).slice(0, 500);
+  const where = { aiDraft: true, body: { not: "" }, ...(fd.get("all") === "1" ? {} : { id: { in: ids } }) };
+  const r = await db.courseLesson.updateMany({ where, data: { aiDraft: false, published: true } });
+  await audit(me.userId, "academy.ai_lessons_approved", "lesson", "", String(r.count));
+  revalidatePath("/academy");
+  redirect(`/admin/academy/review?lessons=${r.count}`);
+}
+
+export async function approveExamsAction(fd: FormData) {
+  const me = await requireStaff();
+  const ids = fd.getAll("ids").map(String).slice(0, 200);
+  const courses = await db.course.findMany({ where: { examDraft: true, ...(fd.get("all") === "1" ? {} : { id: { in: ids } }) }, include: { _count: { select: { questions: { where: { bank: "FINAL" } } } } } });
+  const ready = courses.filter((c) => c._count.questions > 0).map((c) => c.id);
+  await db.course.updateMany({ where: { id: { in: ready } }, data: { examDraft: false, examEnabled: true } });
+  await audit(me.userId, "academy.ai_exams_approved", "course", "", ready.join(",").slice(0, 900));
+  revalidatePath("/academy");
+  redirect(`/admin/academy/review?exams=${ready.length}`);
 }

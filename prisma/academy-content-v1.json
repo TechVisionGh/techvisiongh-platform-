@@ -1,0 +1,2076 @@
+{
+ "note": "Written by AI (Claude) on 2026-12-25 from the course's own lessons and Microsoft's Narrator guide. Applied once on deploy as hidden lessons and switched-off examinations, for an administrator to review and approve.",
+ "lessons": [
+  {
+   "course": "computer-skills-for-visually-impaired-s1",
+   "module": "s1-m2",
+   "lesson": "s1-m2-l12",
+   "body": "JAWS has several tools that are not needed every day but save a lot of time once you know them. The next lessons cover four of them:\n\n- **JAWS Speech History**: hear, copy and paste anything JAWS has just said, such as an error message you want to report.\n- **JAWS Sound Splitter**: send JAWS speech to one ear and other sounds, such as a meeting or music, to the other.\n- **JAWS Notification History**: review Windows notifications you may have missed while you were working.\n- **The FS Clipboard**: copy text that JAWS shows you in places where the normal Windows copy commands do not work.\n\nYou do not need to learn them all at once. Read each lesson, try the keystrokes, and come back to the ones you find most useful."
+  },
+  {
+   "course": "computer-skills-for-visually-impaired-s1",
+   "module": "s1-m4",
+   "lesson": "s1-m4-l3",
+   "body": "Narrator has built-in help and a complete online guide from Microsoft.\n\n## Help inside Narrator\n\nYour Narrator key is Caps lock or Insert. Either one works in any Narrator command.\n\n- Press **Narrator key F1** to show the list of all Narrator commands.\n- Press **Narrator key F2** to show the commands for the item you are on.\n- Press **Narrator key 1** (on the number row) to turn input learning on or off. While it is on, Narrator tells you which key you pressed and what it does, without doing it. Press Narrator key 1 again to turn it off.\n- Press **Control** at any time to stop Narrator from reading.\n\n## Narrator settings and Narrator Home\n\nPress **Control Windows N** to open Narrator settings. From there you can also open Narrator Home, which has a link to the Narrator guide.\n\n## The Complete guide to Narrator\n\nMicrosoft publishes the Complete guide to Narrator on its support website. It is accessible and is also available as a Word document and a PDF. Search the web for \"Complete guide to Narrator\". Two parts are especially useful:\n\n- **Appendix B: Narrator keyboard commands and touch gestures**, the full list of commands.\n- **Chapter 2: Narrator basics**, how to move around, change the voice rate and volume, and stop speech."
+  },
+  {
+   "course": "computer-skills-for-visually-impaired-s2",
+   "module": "s2-m4",
+   "lesson": "s2-m4-l1",
+   "body": "Windows and Microsoft Office give you several kinds of menus for running commands. Knowing which kind you are in tells you which keys to use. The next lessons explain each one:\n\n- **Ribbons**: the Upper and Lower ribbons in Word, Excel, Outlook, PowerPoint and the Windows 10 File Explorer. Press Alt to open them. Keep them expanded so you can reach every command.\n- **Command search with Alt Q**: type what you want to do instead of hunting through the ribbons.\n- **Drop-down menus**: lists that open below a button or menu name. Use the Up and Down arrows and press Enter.\n- **Context menus**: opened with the Applications key, or Shift F10 if your keyboard has none. They show commands for the item you are on.\n- **Submenus**: menus inside a menu. Press Right arrow or Enter to open one and Left arrow or Escape to close it.\n- **Dialog boxes**: small windows where you fill in information or change settings. Move with Tab and Shift Tab.\n- **Dialog box elements**: buttons, edit fields, check boxes, radio buttons and combo boxes, and how to use each one.\n- **Multi-page dialog boxes**: dialogs with tabs, where Control Tab moves to the next page.\n\nAs you read, try each kind of menu in a program you already use."
+  },
+  {
+   "course": "computer-skills-for-visually-impaired-s8",
+   "module": "s8-m1",
+   "lesson": "s8-m1-l1",
+   "body": "These lessons cover JAWS settings that change how JAWS reads everywhere, not just in one program. Most of them are found quickly in Quick Settings (Insert V) or Settings Center (Insert 6 on the number row) by typing a word in the search box.\n\nThe next lessons cover:\n\n- **Punctuation levels**: how much punctuation JAWS speaks, from None to All.\n- **Typing echo**: whether JAWS speaks characters, words, both or nothing as you type.\n- **Detect languages**: whether JAWS switches voice for text in other languages.\n- **Speak dollars** and **number processing**: how amounts of money and long numbers are read.\n- **Disabling and enabling the JAWS voice assistant.**\n\nAfter these general settings come settings for Word, Excel and web browsing. Change one setting at a time and test it, so you know which change made the difference."
+  },
+  {
+   "course": "computer-skills-for-visually-impaired-s8",
+   "module": "s8-m1",
+   "lesson": "s8-m1-l17",
+   "body": "JAWS has settings made especially for Excel. They are changed in Quick Settings: open your Excel file and press Insert V, then type a word from the setting's name in the search box.\n\nThe next lessons cover:\n\n- **Cell text visibility detection**: being told when a cell's text is cut off for sighted readers.\n- **Cell verbosity**: how much JAWS tells you about each cell as you move.\n- **Monitor cells**: having JAWS read chosen cells, such as a total, whenever you ask.\n- **Comments announcement**: being told when a cell has a comment or note.\n\nRemember that settings changed while Excel is open apply to Excel only, unless you choose to make them the default."
+  },
+  {
+   "course": "computer-skills-for-visually-impaired-s8",
+   "module": "s8-m1",
+   "lesson": "s8-m1-l22",
+   "body": "JAWS has settings that make browsing the web smoother. Open your browser first, then use Quick Settings (Insert V) or Settings Center (Insert 6 on the number row). Remember the earlier lessons: decide whether a change is for one browser or for all of them.\n\nThe next lessons cover:\n\n- **Forms field entry and exit sounds**: the sounds JAWS plays when you go into and out of edit boxes and combo boxes.\n- **Forms mode customization**: when JAWS turns Forms mode on and off by itself.\n- **Automatic web page reading**: whether JAWS starts reading as soon as a page opens.\n- **Say All scheme**: how JAWS sounds while reading a whole page.\n- **Audio ducking**: lowering other sounds while JAWS speaks.\n- **Heading level announcement**: whether JAWS tells you the level of each heading."
+  },
+  {
+   "course": "computer-skills-for-visually-impaired-s12",
+   "module": "s12-m2",
+   "lesson": "s12-m2-l12",
+   "body": "The next lessons cover three more Googledocs features that you will use often:\n\n- **Spellcheck**: found in the Tools menu, or started with Control Alt X.\n- **Headers and footers, including page numbering.**\n- **Realtime collaboration**: working in the same document with other people at the same time, and following their changes and comments.\n\nRemember to keep screenreader support on (Control Alt Z) and to turn off the JAWS Virtual PC cursor (Insert Z) or switch NVDA to Focus mode (Insert Spacebar) while you edit."
+  },
+  {
+   "course": "computer-skills-for-visually-impaired-s12",
+   "module": "s12-m3",
+   "lesson": "s12-m3-l11",
+   "body": "Both sorting and filtering commands are found in the Data menu, whose shortcut key is Alt D.\n\n- **Sorting** puts the rows of your sheet in order by one column: alphabetically, by number or by date. Place your cursor on a cell with data in the column you want to sort by, not on the column header. Then use the Sort submenu in the Data menu.\n- **Filtering** hides the rows you do not want to see for now, without deleting them. Once a filter is on, your screenreader says \"Has filter dropdown\" as you move along the column header row.\n\nThe next two lessons give the steps for each. Before you sort, make sure every column of your data is included, so each row's data stays together."
+  },
+  {
+   "course": "computer-skills-for-visually-impaired-s12",
+   "module": "s12-m3",
+   "lesson": "s12-m3-l14",
+   "body": "These lessons cover more everyday Googlesheets tasks:\n\n- **Adjusting column width**: select the column with Control Spacebar pressed twice, then set the width in pixels.\n- **Wrapping text**: showing long text on several lines inside a cell.\n- **Hiding and unhiding columns and rows**: keeping data in the sheet but out of the way.\n- **Freezing panes**: keeping header rows or columns in place as you move through a large sheet.\n- **Realtime collaboration**: sharing a sheet and working on it with others at the same time.\n\nMany of these work much like the same tasks in Excel, which you may already know from the Excel course."
+  },
+  {
+   "course": "computer-skills-for-visually-impaired-s12",
+   "module": "s12-m7",
+   "lesson": "s12-m7-l12",
+   "body": "Once people have filled in your form, their answers are saved as response data. The next lessons show how to use it:\n\n- **Viewing response data in spreadsheets**: open the answers in a Googlesheet, or download them as a CSV (comma separated values) file to open in Excel.\n- **Other actions related to response data**: getting an email for each new response, unlinking the form, deleting previous responses, and turning Accepting responses on or off.\n\nThe Responses tab of the form is where all of this starts."
+  },
+  {
+   "course": "computer-skills-for-visually-impaired-s12",
+   "module": "s12-m7",
+   "lesson": "s12-m7-l15",
+   "body": "The last lessons on Google forms cover more ways to edit and manage your forms:\n\n- **Reordering questions** with the Google keystrokes Control Shift J (move down) and Control Shift K (move up).\n- **Adding sections** to split a long form into pages.\n- **The More button**: adding collaborators, making a copy of the form, and other actions.\n- **Native Google keystrokes** for working in forms.\n- **Quizzes**: turning a form into a quiz that is marked automatically.\n\nTry to add questions in the right order the first time, because reordering them can be slow."
+  },
+  {
+   "course": "computer-skills-for-visually-impaired-s13",
+   "module": "s13-m8",
+   "lesson": "s13-m8-l2",
+   "body": "There are two types of meetings: instant meetings and scheduled meetings.\n\n- An **instant meeting** starts now. You use the Meet now button in the Calendar tab, copy the meeting link, and send it to the people you want to join.\n- A **scheduled meeting** is set up ahead of time, with a date, a time and a list of attendees. It appears in your Teams calendar and the attendees receive an invitation.\n\nThe next lessons give the steps for each, then show how to find your scheduled meetings in the calendar. Remember that Control 4 opens the Calendar tab in Teams. If it does not respond, press Insert Z with JAWS to turn on Quick keys."
+  }
+ ],
+ "exams": [
+  {
+   "course": "computer-skills-for-visually-impaired-s1",
+   "questions": [
+    {
+     "id": "e1",
+     "prompt": "Which keys open JAWS?",
+     "options": [
+      "Control Alt J",
+      "Control Alt N",
+      "Control Windows Enter",
+      "Insert F4"
+     ],
+     "correct": 0,
+     "explanation": "Control Alt J is the JAWS desktop shortcut."
+    },
+    {
+     "id": "e2",
+     "prompt": "How do you close JAWS?",
+     "options": [
+      "Press Insert F4, then the Spacebar to confirm",
+      "Press Alt F4",
+      "Press Insert Q",
+      "Press Control Windows Enter"
+     ],
+     "correct": 0,
+     "explanation": "Insert F4 closes JAWS; the Spacebar confirms."
+    },
+    {
+     "id": "e3",
+     "prompt": "Which keys open NVDA once it is installed?",
+     "options": [
+      "Control Alt N",
+      "Control Alt J",
+      "Insert N",
+      "Windows N"
+     ],
+     "correct": 0
+    },
+    {
+     "id": "e4",
+     "prompt": "How do you quit NVDA?",
+     "options": [
+      "Press Insert Q, then OK",
+      "Press Insert F4",
+      "Press Control Alt N",
+      "Press Escape twice"
+     ],
+     "correct": 0
+    },
+    {
+     "id": "e5",
+     "prompt": "Which keys open the NVDA menus where settings are found?",
+     "options": [
+      "Insert N",
+      "Insert V",
+      "Insert J",
+      "Insert F1"
+     ],
+     "correct": 0
+    },
+    {
+     "id": "e6",
+     "prompt": "Which keys turn Narrator on and off?",
+     "options": [
+      "Control Windows Enter",
+      "Control Alt N",
+      "Control Windows N",
+      "Insert Q"
+     ],
+     "correct": 0
+    },
+    {
+     "id": "e7",
+     "prompt": "Which keys open Narrator Settings?",
+     "options": [
+      "Control Windows N",
+      "Control Windows Enter",
+      "Windows I",
+      "Insert N"
+     ],
+     "correct": 0
+    },
+    {
+     "id": "e8",
+     "prompt": "When Caps lock is your screenreader key, how do you turn capital letters on or off?",
+     "options": [
+      "Tap Caps lock twice quickly",
+      "Hold Caps lock for two seconds",
+      "Press Shift Caps lock",
+      "Press Control Caps lock"
+     ],
+     "correct": 0,
+     "explanation": "Fusion users running ZoomText and JAWS tap it three times."
+    },
+    {
+     "id": "e9",
+     "prompt": "In NVDA, which keys raise the voice rate?",
+     "options": [
+      "Control Insert Up arrow",
+      "Insert Up arrow",
+      "Control Alt Up arrow",
+      "Shift Up arrow"
+     ],
+     "correct": 0
+    },
+    {
+     "id": "e10",
+     "prompt": "Which keys open Windows Settings, where you can add a voice in another language?",
+     "options": [
+      "Windows I",
+      "Windows S",
+      "Windows D",
+      "Windows L"
+     ],
+     "correct": 0
+    },
+    {
+     "id": "e11",
+     "prompt": "Which keys take you to the Desktop?",
+     "options": [
+      "Windows D or Windows M",
+      "Windows E",
+      "Alt Tab",
+      "Control Escape"
+     ],
+     "correct": 0
+    },
+    {
+     "id": "e12",
+     "prompt": "Which three screenreaders does this course compare?",
+     "options": [
+      "JAWS, NVDA and Narrator",
+      "JAWS, VoiceOver and TalkBack",
+      "NVDA, ZoomText and Narrator",
+      "JAWS, Orca and NVDA"
+     ],
+     "correct": 0
+    }
+   ]
+  },
+  {
+   "course": "computer-skills-for-visually-impaired-s2",
+   "questions": [
+    {
+     "id": "e1",
+     "prompt": "Which keys turn Keyboard Help on and off with all three screenreaders?",
+     "options": [
+      "Insert 1 on the number row",
+      "Insert F1",
+      "Insert H",
+      "Control F1"
+     ],
+     "correct": 0
+    },
+    {
+     "id": "e2",
+     "prompt": "Which keys tell you the title of the current window?",
+     "options": [
+      "Insert T",
+      "Insert W",
+      "Alt T",
+      "Control T"
+     ],
+     "correct": 0
+    },
+    {
+     "id": "e3",
+     "prompt": "On the Desktop, which keys move to the top left icon and tell you how many icons there are?",
+     "options": [
+      "Control Home",
+      "Home",
+      "Page up",
+      "Control Page up"
+     ],
+     "correct": 0
+    },
+    {
+     "id": "e4",
+     "prompt": "In an Office program, which key opens the Upper ribbon?",
+     "options": [
+      "Alt",
+      "Control",
+      "F6",
+      "Applications key"
+     ],
+     "correct": 0
+    },
+    {
+     "id": "e5",
+     "prompt": "Which keys expand or collapse the ribbons?",
+     "options": [
+      "Control F1",
+      "Alt F1",
+      "Shift F10",
+      "Control R"
+     ],
+     "correct": 0
+    },
+    {
+     "id": "e6",
+     "prompt": "If your keyboard has no Applications key, which keys open a context menu?",
+     "options": [
+      "Shift F10",
+      "Alt F10",
+      "Control Space",
+      "Windows X"
+     ],
+     "correct": 0
+    },
+    {
+     "id": "e7",
+     "prompt": "In File Explorer, which keys go back up one folder level? Choose all that apply.",
+     "type": "multiple",
+     "options": [
+      "Backspace",
+      "Alt Left arrow",
+      "Alt Up arrow",
+      "Control Z"
+     ],
+     "correct": [
+      0,
+      1,
+      2
+     ]
+    },
+    {
+     "id": "e8",
+     "prompt": "Which keys undo your last action?",
+     "options": [
+      "Control Z",
+      "Control Y",
+      "Control U",
+      "Alt Z"
+     ],
+     "correct": 0
+    },
+    {
+     "id": "e9",
+     "prompt": "With any screenreader, which keys go to the File Explorer Address bar to hear the full folder path?",
+     "options": [
+      "Alt D",
+      "Alt A",
+      "Control L",
+      "F4"
+     ],
+     "correct": 0
+    },
+    {
+     "id": "e10",
+     "prompt": "In an Office program, which keys save your work quickly?",
+     "options": [
+      "Control S",
+      "Alt S",
+      "Control W",
+      "F12"
+     ],
+     "correct": 0
+    },
+    {
+     "id": "e11",
+     "prompt": "In Windows 11, after pressing Shift F10 on a file, what must you choose to see the full set of commands?",
+     "options": [
+      "Show more options",
+      "Properties",
+      "Open with",
+      "Send to"
+     ],
+     "correct": 0
+    },
+    {
+     "id": "e12",
+     "prompt": "How do you open an installed program from the Start menu?",
+     "options": [
+      "Press the Windows key, type its name and press Enter",
+      "Press Alt F4 and type its name",
+      "Press Control Escape twice",
+      "Press Windows R and press Tab"
+     ],
+     "correct": 0
+    }
+   ]
+  },
+  {
+   "course": "computer-skills-for-visually-impaired-s3",
+   "questions": [
+    {
+     "id": "e1",
+     "prompt": "What is the shortcut for the Font dialog in Word?",
+     "options": [
+      "Control D",
+      "Control F",
+      "Alt F",
+      "Control Shift F"
+     ],
+     "correct": 0
+    },
+    {
+     "id": "e2",
+     "prompt": "With JAWS or NVDA, which keys tell you the font and paragraph formatting where your cursor is?",
+     "options": [
+      "Insert F",
+      "Insert T",
+      "Insert F7",
+      "Control Shift F"
+     ],
+     "correct": 0
+    },
+    {
+     "id": "e3",
+     "prompt": "What does Insert F report if you select text first?",
+     "options": [
+      "Formatting of the selected text",
+      "Only the formatting at the cursor",
+      "The number of words",
+      "Nothing"
+     ],
+     "correct": 0
+    },
+    {
+     "id": "e4",
+     "prompt": "What is the ribbon shortcut to open the Bullets split button?",
+     "options": [
+      "Alt H U",
+      "Alt H N",
+      "Alt N B",
+      "Alt P B"
+     ],
+     "correct": 0
+    },
+    {
+     "id": "e5",
+     "prompt": "Which keys give you a list of headings in a Word document?",
+     "options": [
+      "Insert F6",
+      "Insert F7",
+      "Insert F5",
+      "Control F6"
+     ],
+     "correct": 0
+    },
+    {
+     "id": "e6",
+     "prompt": "With JAWS, after pressing Insert Z, which key moves to the next heading?",
+     "options": [
+      "H",
+      "N",
+      "Tab",
+      "Down arrow"
+     ],
+     "correct": 0
+    },
+    {
+     "id": "e7",
+     "prompt": "In a Word table, which keys move to the next and previous cell?",
+     "options": [
+      "Tab and Shift Tab",
+      "Enter and Shift Enter",
+      "Page down and Page up",
+      "F6 and Shift F6"
+     ],
+     "correct": 0
+    },
+    {
+     "id": "e8",
+     "prompt": "In a Word table, which keys move to the top left and bottom right cells?",
+     "options": [
+      "Control Home and Control End",
+      "Home and End",
+      "Alt Home and Alt End",
+      "Page up and Page down"
+     ],
+     "correct": 0
+    },
+    {
+     "id": "e9",
+     "prompt": "Which keys open the Find and replace dialog?",
+     "options": [
+      "Control H",
+      "Control F",
+      "Control R",
+      "Alt H"
+     ],
+     "correct": 0
+    },
+    {
+     "id": "e10",
+     "prompt": "Which keys open the Go to page command?",
+     "options": [
+      "Control G",
+      "Control P",
+      "Alt G",
+      "F5 Shift"
+     ],
+     "correct": 0
+    },
+    {
+     "id": "e11",
+     "prompt": "Which ribbon shortcut starts editing the header?",
+     "options": [
+      "Alt N H E",
+      "Alt N O E",
+      "Alt H E",
+      "Alt P H"
+     ],
+     "correct": 0,
+     "explanation": "Alt N O E edits the footer."
+    },
+    {
+     "id": "e12",
+     "prompt": "On an image you selected, how do you add a description for screenreader users?",
+     "options": [
+      "Press the Applications key and choose Edit alt text",
+      "Press Control D",
+      "Press Alt N P",
+      "Press Insert F"
+     ],
+     "correct": 0
+    }
+   ]
+  },
+  {
+   "course": "computer-skills-for-visually-impaired-s4",
+   "questions": [
+    {
+     "id": "e1",
+     "prompt": "In Outlook, which keys start a new email message?",
+     "options": [
+      "Control N",
+      "Control M",
+      "Alt N",
+      "Control E"
+     ],
+     "correct": 0
+    },
+    {
+     "id": "e2",
+     "prompt": "Which keys send a message? Choose all that apply.",
+     "type": "multiple",
+     "options": [
+      "Alt S",
+      "Control Enter",
+      "Control S",
+      "Alt Enter"
+     ],
+     "correct": [
+      0,
+      1
+     ]
+    },
+    {
+     "id": "e3",
+     "prompt": "While reading a message, which key closes it?",
+     "options": [
+      "Escape",
+      "Delete",
+      "Alt F4 twice",
+      "Backspace"
+     ],
+     "correct": 0
+    },
+    {
+     "id": "e4",
+     "prompt": "Which keys open the folder tree view? Choose all that apply.",
+     "type": "multiple",
+     "options": [
+      "Control Y",
+      "Shift F6",
+      "Control T",
+      "Alt Y"
+     ],
+     "correct": [
+      0,
+      1
+     ]
+    },
+    {
+     "id": "e5",
+     "prompt": "In an open message, how do you reach an attached file?",
+     "options": [
+      "Press Control Home, then Shift Tab once and press Enter",
+      "Press Alt A",
+      "Press Control Shift A",
+      "Press F6 three times"
+     ],
+     "correct": 0
+    },
+    {
+     "id": "e6",
+     "prompt": "Which keys start a simple search of your messages?",
+     "options": [
+      "Control E",
+      "Control F",
+      "Alt S",
+      "F3 Alt"
+     ],
+     "correct": 0
+    },
+    {
+     "id": "e7",
+     "prompt": "Which keys create a new custom folder?",
+     "options": [
+      "Control Shift E",
+      "Control Shift N",
+      "Alt F N",
+      "Control N"
+     ],
+     "correct": 0
+    },
+    {
+     "id": "e8",
+     "prompt": "Which ribbon shortcut sorts messages by sender (From)?",
+     "options": [
+      "Alt V A B F",
+      "Alt V A B D",
+      "Alt H S",
+      "Alt F A"
+     ],
+     "correct": 0,
+     "explanation": "Alt V A B D sorts by date."
+    },
+    {
+     "id": "e9",
+     "prompt": "What happens when you press Escape in a new contact dialog?",
+     "options": [
+      "You are asked whether to save your changes",
+      "The contact is deleted",
+      "The contact is saved without asking",
+      "Outlook closes"
+     ],
+     "correct": 0
+    },
+    {
+     "id": "e10",
+     "prompt": "In the calendar, which keys move to the next and previous event?",
+     "options": [
+      "Tab and Shift Tab",
+      "Down and Up arrow",
+      "Page down and Page up",
+      "F6 and Shift F6"
+     ],
+     "correct": 0
+    },
+    {
+     "id": "e11",
+     "prompt": "Which shortcut switches the calendar to the first of its views?",
+     "options": [
+      "Control Alt 1",
+      "Control 1",
+      "Alt 1",
+      "Control Shift 1"
+     ],
+     "correct": 0
+    },
+    {
+     "id": "e12",
+     "prompt": "Which ribbon shortcut opens the Reading pane submenu?",
+     "options": [
+      "Alt V P N",
+      "Alt V R P",
+      "Alt H R",
+      "Alt F T"
+     ],
+     "correct": 0
+    }
+   ]
+  },
+  {
+   "course": "computer-skills-for-visually-impaired-s5",
+   "questions": [
+    {
+     "id": "e1",
+     "prompt": "In a new blank Excel file, what do you hear when you press Insert T?",
+     "options": [
+      "Book1, Sheet 1, A1",
+      "Document1",
+      "New workbook, cell 1",
+      "Excel, row 1"
+     ],
+     "correct": 0
+    },
+    {
+     "id": "e2",
+     "prompt": "Which key moves one cell to the right, like Right arrow?",
+     "options": [
+      "Tab",
+      "Enter",
+      "Spacebar",
+      "F2"
+     ],
+     "correct": 0
+    },
+    {
+     "id": "e3",
+     "prompt": "You typed in a cell and realise it is a mistake. Which key cancels it before it replaces the old data?",
+     "options": [
+      "Escape",
+      "Enter",
+      "Delete",
+      "Tab"
+     ],
+     "correct": 0
+    },
+    {
+     "id": "e4",
+     "prompt": "Which formula adds cells A1 and A2?",
+     "options": [
+      "=A1+A2",
+      "A1+A2=",
+      "+A1A2",
+      "=SUM A1 A2"
+     ],
+     "correct": 0
+    },
+    {
+     "id": "e5",
+     "prompt": "Which key lets you edit the content inside a cell?",
+     "options": [
+      "F2",
+      "F4",
+      "F7",
+      "Enter"
+     ],
+     "correct": 0
+    },
+    {
+     "id": "e6",
+     "prompt": "Which keys select an entire row?",
+     "options": [
+      "Shift Spacebar",
+      "Control Spacebar",
+      "Shift Enter",
+      "Control R"
+     ],
+     "correct": 0
+    },
+    {
+     "id": "e7",
+     "prompt": "Which keys select an entire column?",
+     "options": [
+      "Control Spacebar",
+      "Shift Spacebar",
+      "Alt Spacebar",
+      "Control C"
+     ],
+     "correct": 0
+    },
+    {
+     "id": "e8",
+     "prompt": "Which keys move to the next and previous worksheet?",
+     "options": [
+      "Control Page down and Control Page up",
+      "Alt Page down and Alt Page up",
+      "Tab and Shift Tab",
+      "F6 and Shift F6"
+     ],
+     "correct": 0
+    },
+    {
+     "id": "e9",
+     "prompt": "With your cursor on the column headers row, which keys turn on filtering?",
+     "options": [
+      "Control Shift L",
+      "Control Shift F",
+      "Alt D F",
+      "Control L"
+     ],
+     "correct": 0
+    },
+    {
+     "id": "e10",
+     "prompt": "On a filtered column header, which keys open its filter list?",
+     "options": [
+      "Alt Down arrow",
+      "Control Down arrow",
+      "Shift Down arrow",
+      "F4"
+     ],
+     "correct": 0
+    },
+    {
+     "id": "e11",
+     "prompt": "From anywhere in a sheet, what is a quick way into the Sort submenu?",
+     "options": [
+      "Press the Applications key, then O",
+      "Press Alt S",
+      "Press Control Shift S",
+      "Press F9"
+     ],
+     "correct": 0
+    },
+    {
+     "id": "e12",
+     "prompt": "With JAWS, which keys open the Elements list where you can pick a worksheet?",
+     "options": [
+      "Insert F7",
+      "Insert F6",
+      "Insert F5",
+      "Insert S"
+     ],
+     "correct": 0
+    }
+   ]
+  },
+  {
+   "course": "computer-skills-for-visually-impaired-s6",
+   "questions": [
+    {
+     "id": "e1",
+     "prompt": "Which key opens the Slide show view to read a whole presentation?",
+     "options": [
+      "F5",
+      "F6",
+      "F7",
+      "F12"
+     ],
+     "correct": 0
+    },
+    {
+     "id": "e2",
+     "prompt": "In the Slide show view, which keys go to the next slide? Choose all that apply.",
+     "type": "multiple",
+     "options": [
+      "Spacebar",
+      "Page down",
+      "Tab",
+      "Home"
+     ],
+     "correct": [
+      0,
+      1
+     ]
+    },
+    {
+     "id": "e3",
+     "prompt": "You hear \"has notes\" on a slide. Which keys read the notes?",
+     "options": [
+      "Control Shift N",
+      "Control N",
+      "Insert N",
+      "Alt N"
+     ],
+     "correct": 0
+    },
+    {
+     "id": "e4",
+     "prompt": "Which key leaves the Slide show view and returns to Normal view?",
+     "options": [
+      "Escape",
+      "Enter",
+      "Alt F4",
+      "F5"
+     ],
+     "correct": 0
+    },
+    {
+     "id": "e5",
+     "prompt": "Which key moves between the panes of PowerPoint, such as the Slide thumbnails pane?",
+     "options": [
+      "F6",
+      "F2",
+      "Tab",
+      "Control Tab"
+     ],
+     "correct": 0
+    },
+    {
+     "id": "e6",
+     "prompt": "In the Slide area pane, which key moves from one placeholder or object to the next?",
+     "options": [
+      "Tab",
+      "Down arrow",
+      "F6",
+      "Enter"
+     ],
+     "correct": 0
+    },
+    {
+     "id": "e7",
+     "prompt": "After typing text in a placeholder, which key leaves edit mode?",
+     "options": [
+      "Escape",
+      "Enter",
+      "Tab",
+      "Control Enter"
+     ],
+     "correct": 0
+    },
+    {
+     "id": "e8",
+     "prompt": "In which ribbon tab do you find Themes?",
+     "options": [
+      "Design",
+      "Home",
+      "Insert",
+      "View"
+     ],
+     "correct": 0
+    },
+    {
+     "id": "e9",
+     "prompt": "Which JAWS feature describes images and graphics that are not accessible?",
+     "options": [
+      "PictureSmart",
+      "Speech History",
+      "Sound Splitter",
+      "Quick Settings"
+     ],
+     "correct": 0
+    },
+    {
+     "id": "e10",
+     "prompt": "How do you start a JAWS PictureSmart description?",
+     "options": [
+      "Press Insert Spacebar, then P C",
+      "Press Insert P",
+      "Press Control Alt P",
+      "Press Insert F7"
+     ],
+     "correct": 0
+    },
+    {
+     "id": "e11",
+     "prompt": "In the Slide thumbnails pane, which keys cut the selected slide?",
+     "options": [
+      "Control X",
+      "Control C",
+      "Delete",
+      "Alt X"
+     ],
+     "correct": 0
+    },
+    {
+     "id": "e12",
+     "prompt": "In the Slide show view, which key goes back one slide?",
+     "options": [
+      "Backspace",
+      "Spacebar",
+      "Tab",
+      "Escape"
+     ],
+     "correct": 0
+    }
+   ]
+  },
+  {
+   "course": "computer-skills-for-visually-impaired-s7",
+   "questions": [
+    {
+     "id": "e1",
+     "prompt": "In any browser, which keys move to the Address bar? Choose all that apply.",
+     "type": "multiple",
+     "options": [
+      "Alt D",
+      "F6",
+      "Control D",
+      "F5"
+     ],
+     "correct": [
+      0,
+      1
+     ]
+    },
+    {
+     "id": "e2",
+     "prompt": "Which keys open a new browser tab?",
+     "options": [
+      "Control T",
+      "Control N",
+      "Alt T",
+      "Control Shift T"
+     ],
+     "correct": 0
+    },
+    {
+     "id": "e3",
+     "prompt": "With JAWS and Narrator, which keys list the headings on a page?",
+     "options": [
+      "Insert F6",
+      "Insert F7",
+      "Insert F5",
+      "Insert H"
+     ],
+     "correct": 0
+    },
+    {
+     "id": "e4",
+     "prompt": "With JAWS and Narrator, which keys list the links on a page?",
+     "options": [
+      "Insert F7",
+      "Insert F6",
+      "Insert F3",
+      "Insert L"
+     ],
+     "correct": 0
+    },
+    {
+     "id": "e5",
+     "prompt": "Which keys open your browsing history in any browser?",
+     "options": [
+      "Control H",
+      "Control J",
+      "Alt H",
+      "Control Shift H"
+     ],
+     "correct": 0
+    },
+    {
+     "id": "e6",
+     "prompt": "Which keys start clearing your browsing data?",
+     "options": [
+      "Control Shift Delete",
+      "Control Delete",
+      "Alt Delete",
+      "Shift Delete"
+     ],
+     "correct": 0
+    },
+    {
+     "id": "e7",
+     "prompt": "In Chrome and Edge, which keys open the browser menu?",
+     "options": [
+      "Alt F",
+      "Alt M",
+      "Control M",
+      "F10"
+     ],
+     "correct": 0
+    },
+    {
+     "id": "e8",
+     "prompt": "On YouTube with JAWS, how do you get into the search box quickly?",
+     "options": [
+      "Press E, then Enter",
+      "Press S, then Enter",
+      "Press Control F",
+      "Press Alt S"
+     ],
+     "correct": 0
+    },
+    {
+     "id": "e9",
+     "prompt": "On YouTube search results, each result is a heading and a link. Which key moves to the next result?",
+     "options": [
+      "H",
+      "L",
+      "Tab",
+      "E"
+     ],
+     "correct": 0
+    },
+    {
+     "id": "e10",
+     "prompt": "To share a web page, how do you copy its address?",
+     "options": [
+      "Press Alt D, then Control C",
+      "Press Control A, then Control C",
+      "Press Control S",
+      "Press Insert C"
+     ],
+     "correct": 0
+    },
+    {
+     "id": "e11",
+     "prompt": "Which keys close the Windows Default apps settings window, which has no OK button?",
+     "options": [
+      "Alt F4",
+      "Escape",
+      "Control W",
+      "Alt Tab"
+     ],
+     "correct": 0
+    },
+    {
+     "id": "e12",
+     "prompt": "With JAWS, from the top of a page, which keys open Screen-Sensitive Help with a summary of the page?",
+     "options": [
+      "Insert F1",
+      "Insert F2",
+      "Insert S",
+      "Insert T"
+     ],
+     "correct": 0
+    }
+   ]
+  },
+  {
+   "course": "computer-skills-for-visually-impaired-s8",
+   "questions": [
+    {
+     "id": "e1",
+     "prompt": "Which keys open JAWS Quick Settings?",
+     "options": [
+      "Insert V",
+      "Insert 6",
+      "Insert J",
+      "Insert Q"
+     ],
+     "correct": 0
+    },
+    {
+     "id": "e2",
+     "prompt": "Which keys open JAWS Settings Center?",
+     "options": [
+      "Insert 6 on the number row",
+      "Insert V",
+      "Insert F2",
+      "Insert S"
+     ],
+     "correct": 0
+    },
+    {
+     "id": "e3",
+     "prompt": "In Settings Center, how do you make a change for all applications rather than one?",
+     "options": [
+      "Make a default change, for example with Control Shift D from the search box",
+      "Press Insert V twice",
+      "Restart JAWS",
+      "Press Alt A"
+     ],
+     "correct": 0
+    },
+    {
+     "id": "e4",
+     "prompt": "How many levels of spoken punctuation does JAWS offer?",
+     "options": [
+      "Four",
+      "Two",
+      "Three",
+      "Six"
+     ],
+     "correct": 0,
+     "explanation": "None, Some, Most (the default) and All."
+    },
+    {
+     "id": "e5",
+     "prompt": "Which JAWS punctuation level is the default?",
+     "options": [
+      "Most",
+      "None",
+      "Some",
+      "All"
+     ],
+     "correct": 0
+    },
+    {
+     "id": "e6",
+     "prompt": "Which JAWS Excel setting tells you that a cell's text is cut off for sighted readers?",
+     "options": [
+      "Cell text visibility detection",
+      "Monitor cells",
+      "Cell verbosity",
+      "Comments announcement"
+     ],
+     "correct": 0
+    },
+    {
+     "id": "e7",
+     "prompt": "Which keys open the NVDA Document Formatting settings?",
+     "options": [
+      "Insert Control D",
+      "Insert D",
+      "Control Alt D",
+      "Insert F"
+     ],
+     "correct": 0
+    },
+    {
+     "id": "e8",
+     "prompt": "Which keys open Narrator Settings?",
+     "options": [
+      "Control Windows N",
+      "Insert V",
+      "Insert N",
+      "Windows I"
+     ],
+     "correct": 0
+    },
+    {
+     "id": "e9",
+     "prompt": "In Narrator, which keys cycle between text-only reading and all text details?",
+     "options": [
+      "Insert V",
+      "Insert F",
+      "Insert T",
+      "Insert D"
+     ],
+     "correct": 0
+    },
+    {
+     "id": "e10",
+     "prompt": "What does audio ducking do?",
+     "options": [
+      "Lowers other sounds while the screenreader speaks",
+      "Mutes the screenreader",
+      "Records your voice",
+      "Reads web pages automatically"
+     ],
+     "correct": 0
+    },
+    {
+     "id": "e11",
+     "prompt": "What are the JAWS forms field entry and exit sounds?",
+     "options": [
+      "Sounds played when you go into and out of edit boxes and combo boxes",
+      "Error sounds",
+      "Sounds for new email",
+      "Startup sounds"
+     ],
+     "correct": 0
+    },
+    {
+     "id": "e12",
+     "prompt": "In Quick Settings, how do you find a setting quickly?",
+     "options": [
+      "Type a word from its name in the search box",
+      "Press F3",
+      "Press Alt S",
+      "Press Control F"
+     ],
+     "correct": 0
+    }
+   ]
+  },
+  {
+   "course": "computer-skills-for-visually-impaired-s9",
+   "questions": [
+    {
+     "id": "e1",
+     "prompt": "Which key starts spellchecking in Word?",
+     "options": [
+      "F7",
+      "F5",
+      "Control F7",
+      "Alt F7"
+     ],
+     "correct": 0
+    },
+    {
+     "id": "e2",
+     "prompt": "In the older spellchecker, where do you land when you press F7?",
+     "options": [
+      "On the Ignore button",
+      "On the Change button",
+      "In the document",
+      "On the Close button"
+     ],
+     "correct": 0
+    },
+    {
+     "id": "e3",
+     "prompt": "When spellchecking a PowerPoint presentation with JAWS, which keys say the misspelled word and the suggestion?",
+     "options": [
+      "Insert F7",
+      "Insert F6",
+      "Insert S",
+      "F7"
+     ],
+     "correct": 0
+    },
+    {
+     "id": "e4",
+     "prompt": "Which keys open JAWS Settings Center?",
+     "options": [
+      "Insert 6 on the number row",
+      "Insert V",
+      "Insert J",
+      "Insert 1"
+     ],
+     "correct": 0
+    },
+    {
+     "id": "e5",
+     "prompt": "With JAWS Text Analyzer, which keys jump to the next inconsistency?",
+     "options": [
+      "Alt Windows I",
+      "Control Windows I",
+      "Insert I",
+      "Alt I"
+     ],
+     "correct": 0
+    },
+    {
+     "id": "e6",
+     "prompt": "Which keys open the Find and replace dialog in Word?",
+     "options": [
+      "Control H",
+      "Control F",
+      "Control G",
+      "Control R"
+     ],
+     "correct": 0
+    },
+    {
+     "id": "e7",
+     "prompt": "With JAWS, which keys open Speech and Sound Schemes?",
+     "options": [
+      "Insert Alt S",
+      "Insert S",
+      "Control Alt S",
+      "Insert F2"
+     ],
+     "correct": 0
+    },
+    {
+     "id": "e8",
+     "prompt": "Which keys open the NVDA Document Formatting dialog?",
+     "options": [
+      "Insert Control D",
+      "Insert D",
+      "Control D",
+      "Insert F"
+     ],
+     "correct": 0
+    },
+    {
+     "id": "e9",
+     "prompt": "Which keys add a new comment in Word?",
+     "options": [
+      "Control Alt M",
+      "Control M",
+      "Alt M",
+      "Control Shift C"
+     ],
+     "correct": 0
+    },
+    {
+     "id": "e10",
+     "prompt": "Besides the shortcut, how else can you add a comment?",
+     "options": [
+      "Press the Applications key and choose New comment",
+      "Press F7",
+      "Press Alt R",
+      "Press Control N"
+     ],
+     "correct": 0
+    },
+    {
+     "id": "e11",
+     "prompt": "Which keys open the Word Options dialog?",
+     "options": [
+      "Alt F T",
+      "Alt O",
+      "Control Alt O",
+      "Alt T O"
+     ],
+     "correct": 0
+    },
+    {
+     "id": "e12",
+     "prompt": "What is spellchecking the most important tool for, according to this course?",
+     "options": [
+      "Correcting typing mistakes and some grammatical errors",
+      "Formatting headings",
+      "Adding comments",
+      "Counting words"
+     ],
+     "correct": 0
+    }
+   ]
+  },
+  {
+   "course": "computer-skills-for-visually-impaired-s10",
+   "questions": [
+    {
+     "id": "e1",
+     "prompt": "What does PDF stand for?",
+     "options": [
+      "Portable document format",
+      "Printed document file",
+      "Public data format",
+      "Protected document form"
+     ],
+     "correct": 0
+    },
+    {
+     "id": "e2",
+     "prompt": "With JAWS in Acrobat Reader, which keys search for text?",
+     "options": [
+      "Control Insert F",
+      "Control F",
+      "Insert F",
+      "Alt F"
+     ],
+     "correct": 0
+    },
+    {
+     "id": "e3",
+     "prompt": "With JAWS, which key jumps to the next search result?",
+     "options": [
+      "F3",
+      "Insert F3",
+      "F4",
+      "Enter"
+     ],
+     "correct": 0,
+     "explanation": "With NVDA and Narrator it is Insert F3."
+    },
+    {
+     "id": "e4",
+     "prompt": "With any screenreader, which keys tell you the current page and let you go to another page?",
+     "options": [
+      "Control Shift N",
+      "Control G",
+      "Control P",
+      "Alt P"
+     ],
+     "correct": 0
+    },
+    {
+     "id": "e5",
+     "prompt": "After filling in some form fields in a PDF, which keys save it?",
+     "options": [
+      "Control S",
+      "Alt S",
+      "F12",
+      "Control Shift S"
+     ],
+     "correct": 0
+    },
+    {
+     "id": "e6",
+     "prompt": "Which keys add a temporary JAWS placemarker in a PDF?",
+     "options": [
+      "Control Windows K",
+      "Control K",
+      "Insert K",
+      "Alt K"
+     ],
+     "correct": 0
+    },
+    {
+     "id": "e7",
+     "prompt": "Which keys open the JAWS Placemarker list?",
+     "options": [
+      "Control Shift K",
+      "Control K",
+      "Insert Shift K",
+      "Alt Shift K"
+     ],
+     "correct": 0
+    },
+    {
+     "id": "e8",
+     "prompt": "Which keys move to the next and previous placemarker?",
+     "options": [
+      "K and Shift K",
+      "P and Shift P",
+      "Tab and Shift Tab",
+      "F6 and Shift F6"
+     ],
+     "correct": 0
+    },
+    {
+     "id": "e9",
+     "prompt": "In Word, which key opens the Save as dialog so you can save as a PDF?",
+     "options": [
+      "F12",
+      "F7",
+      "Control S",
+      "Alt F4"
+     ],
+     "correct": 0
+    },
+    {
+     "id": "e10",
+     "prompt": "Which keys open the Open file dialog in Word, to open a PDF in Word?",
+     "options": [
+      "Control F12",
+      "Control O O",
+      "Alt F12",
+      "Shift F12"
+     ],
+     "correct": 0
+    },
+    {
+     "id": "e11",
+     "prompt": "How do you make Acrobat Reader the program that opens PDF files?",
+     "options": [
+      "Change it in Default apps in Windows Settings",
+      "Press Control D in Acrobat",
+      "Rename the file",
+      "Open the file twice"
+     ],
+     "correct": 0
+    },
+    {
+     "id": "e12",
+     "prompt": "With an online PDF open, which keys open the Save As dialog to download it?",
+     "options": [
+      "Control S",
+      "Control D",
+      "Alt D",
+      "Control J"
+     ],
+     "correct": 0
+    }
+   ]
+  },
+  {
+   "course": "computer-skills-for-visually-impaired-s11",
+   "questions": [
+    {
+     "id": "e1",
+     "prompt": "What is cloud storage?",
+     "options": [
+      "A way to save files online so you can reach them on several devices and share them",
+      "A part of your computer's hard drive",
+      "A type of USB drive",
+      "An email folder"
+     ],
+     "correct": 0
+    },
+    {
+     "id": "e2",
+     "prompt": "Which three services does this course cover?",
+     "options": [
+      "Dropbox, OneDrive and Google Drive",
+      "Dropbox, iCloud and Mega",
+      "OneDrive, Box and pCloud",
+      "Google Drive, iCloud and Box"
+     ],
+     "correct": 0
+    },
+    {
+     "id": "e3",
+     "prompt": "How do you share a file or folder from Dropbox in File Explorer?",
+     "options": [
+      "Press the Applications key and choose Copy Dropbox link",
+      "Press Control C",
+      "Press Alt D",
+      "Press Control Shift S"
+     ],
+     "correct": 0
+    },
+    {
+     "id": "e4",
+     "prompt": "What do you do with the copied link?",
+     "options": [
+      "Paste it into an email to the people you want to share with",
+      "Print it",
+      "Save it as a PDF",
+      "Type it into Word"
+     ],
+     "correct": 0
+    },
+    {
+     "id": "e5",
+     "prompt": "On a shared Dropbox web page, how do you find the Download button quickly?",
+     "options": [
+      "Press B until you reach it",
+      "Press D",
+      "Press Control D",
+      "Press H"
+     ],
+     "correct": 0
+    },
+    {
+     "id": "e6",
+     "prompt": "When someone opens a shared Dropbox folder, what do they usually get?",
+     "options": [
+      "A zip file containing the folder's files",
+      "A single PDF",
+      "A web page only",
+      "Nothing"
+     ],
+     "correct": 0
+    },
+    {
+     "id": "e7",
+     "prompt": "Besides sharing, what is another benefit of cloud storage?",
+     "options": [
+      "Your files are backed up automatically to a safe online place",
+      "Your computer runs faster",
+      "Files cannot be deleted",
+      "It needs no internet"
+     ],
+     "correct": 0
+    },
+    {
+     "id": "e8",
+     "prompt": "How do you share a file from OneDrive in File Explorer?",
+     "options": [
+      "Press the Applications key and choose Share",
+      "Press F2",
+      "Press Alt S",
+      "Press Delete"
+     ],
+     "correct": 0
+    },
+    {
+     "id": "e9",
+     "prompt": "Who can open a shared file?",
+     "options": [
+      "People who have been given permission to access it",
+      "Anyone on the internet",
+      "Only you",
+      "Only people in your country"
+     ],
+     "correct": 0
+    },
+    {
+     "id": "e10",
+     "prompt": "Which key opens a context menu on a file?",
+     "options": [
+      "Applications key (or Shift F10)",
+      "F1",
+      "Alt",
+      "Windows key"
+     ],
+     "correct": 0
+    }
+   ]
+  },
+  {
+   "course": "computer-skills-for-visually-impaired-s12",
+   "questions": [
+    {
+     "id": "e1",
+     "prompt": "Which keys turn on screenreader support in Google Docs and Sheets?",
+     "options": [
+      "Control Alt Z",
+      "Control Alt H",
+      "Control Alt S",
+      "Control Z"
+     ],
+     "correct": 0
+    },
+    {
+     "id": "e2",
+     "prompt": "Which keys turn on braille support?",
+     "options": [
+      "Control Alt H",
+      "Control Alt B",
+      "Control Alt Z",
+      "Insert B"
+     ],
+     "correct": 0
+    },
+    {
+     "id": "e3",
+     "prompt": "Before editing a Google document with JAWS, what should you do?",
+     "options": [
+      "Press Insert Z to turn off the Virtual PC cursor",
+      "Press Insert V",
+      "Press Control Alt J",
+      "Press Escape twice"
+     ],
+     "correct": 0
+    },
+    {
+     "id": "e4",
+     "prompt": "With NVDA, which keys switch from Browse mode to Focus mode?",
+     "options": [
+      "Insert Spacebar",
+      "Insert Z",
+      "Insert F",
+      "Control Spacebar"
+     ],
+     "correct": 0
+    },
+    {
+     "id": "e5",
+     "prompt": "In Google Docs, which keys show the list of keyboard shortcuts?",
+     "options": [
+      "Control Slash",
+      "Control Question mark",
+      "Control K",
+      "F1"
+     ],
+     "correct": 0,
+     "explanation": "In Gmail, press the question mark instead."
+    },
+    {
+     "id": "e6",
+     "prompt": "Which keys start spellcheck in Google Docs?",
+     "options": [
+      "Control Alt X",
+      "F7",
+      "Control Alt S",
+      "Control Shift X"
+     ],
+     "correct": 0
+    },
+    {
+     "id": "e7",
+     "prompt": "Which keys open the Data menu in Google Sheets?",
+     "options": [
+      "Alt D",
+      "Alt A",
+      "Control D",
+      "Alt S"
+     ],
+     "correct": 0
+    },
+    {
+     "id": "e8",
+     "prompt": "In Google Sheets, how do you select a whole column?",
+     "options": [
+      "Press Control Spacebar twice",
+      "Press Shift Spacebar",
+      "Press Control A",
+      "Press Alt C"
+     ],
+     "correct": 0
+    },
+    {
+     "id": "e9",
+     "prompt": "What is the default column width in Google Sheets?",
+     "options": [
+      "120 pixels",
+      "96 pixels",
+      "100 pixels",
+      "1 inch"
+     ],
+     "correct": 0
+    },
+    {
+     "id": "e10",
+     "prompt": "In Google Calendar, which key opens the Go to command so you can type a date?",
+     "options": [
+      "G",
+      "D",
+      "A",
+      "T"
+     ],
+     "correct": 0
+    },
+    {
+     "id": "e11",
+     "prompt": "In Google Forms, which keys move a question down?",
+     "options": [
+      "Control Shift J",
+      "Control Shift K",
+      "Control Down arrow",
+      "Alt Down arrow"
+     ],
+     "correct": 0,
+     "explanation": "Control Shift K moves it up."
+    },
+    {
+     "id": "e12",
+     "prompt": "What is a CSV file?",
+     "options": [
+      "A spreadsheet of comma separated values with the formatting removed",
+      "A compressed video",
+      "A Google Docs template",
+      "A secure email"
+     ],
+     "correct": 0
+    }
+   ]
+  },
+  {
+   "course": "computer-skills-for-visually-impaired-s13",
+   "questions": [
+    {
+     "id": "e1",
+     "prompt": "In a Zoom meeting, which keys turn your video on or off?",
+     "options": [
+      "Alt V",
+      "Alt A",
+      "Alt Y",
+      "Alt S"
+     ],
+     "correct": 0
+    },
+    {
+     "id": "e2",
+     "prompt": "In a Zoom meeting, which keys raise or lower your hand?",
+     "options": [
+      "Alt Y",
+      "Alt H",
+      "Alt R",
+      "Alt V"
+     ],
+     "correct": 0
+    },
+    {
+     "id": "e3",
+     "prompt": "On a landline phone, how do you raise your hand in Zoom?",
+     "options": [
+      "Press Star 9",
+      "Press Star 6",
+      "Press 0",
+      "Press Hash"
+     ],
+     "correct": 0
+    },
+    {
+     "id": "e4",
+     "prompt": "Which keystroke returns you quickly to the active Zoom meeting window?",
+     "options": [
+      "Shift Control Alt",
+      "Alt Tab",
+      "Control Tab",
+      "Windows Tab"
+     ],
+     "correct": 0
+    },
+    {
+     "id": "e5",
+     "prompt": "In the Zoom desktop app, which keys move between its tabs, such as Home?",
+     "options": [
+      "Control Tab",
+      "Alt Tab",
+      "F6",
+      "Tab"
+     ],
+     "correct": 0
+    },
+    {
+     "id": "e6",
+     "prompt": "Which keys open the Screen share dialog in Zoom?",
+     "options": [
+      "Alt S",
+      "Alt H",
+      "Control S",
+      "Alt Shift S"
+     ],
+     "correct": 0
+    },
+    {
+     "id": "e7",
+     "prompt": "In Microsoft Teams, which keys open the Calendar tab?",
+     "options": [
+      "Control 4",
+      "Control 2",
+      "Control 1",
+      "Alt C"
+     ],
+     "correct": 0
+    },
+    {
+     "id": "e8",
+     "prompt": "In a Teams meeting, which keys mute or unmute you?",
+     "options": [
+      "Control Shift M",
+      "Alt M",
+      "Control M",
+      "Control Shift A"
+     ],
+     "correct": 0
+    },
+    {
+     "id": "e9",
+     "prompt": "In a Teams meeting, which keys turn your camera on or off?",
+     "options": [
+      "Control Shift O",
+      "Control Shift C",
+      "Alt V",
+      "Control Shift V"
+     ],
+     "correct": 0
+    },
+    {
+     "id": "e10",
+     "prompt": "What are the two types of Teams meetings?",
+     "options": [
+      "Instant and scheduled",
+      "Public and private",
+      "Audio and video",
+      "Short and long"
+     ],
+     "correct": 0
+    },
+    {
+     "id": "e11",
+     "prompt": "Which JAWS keystroke helps you silence alerts and chat when they become distracting?",
+     "options": [
+      "Alt Windows S",
+      "Insert S",
+      "Control Alt S",
+      "Insert Space"
+     ],
+     "correct": 0
+    },
+    {
+     "id": "e12",
+     "prompt": "To send a Zoom chat to one person instead of everyone, what do you change?",
+     "options": [
+      "The To everyone drop-down, choosing that participant",
+      "The meeting password",
+      "Your display name",
+      "The video setting"
+     ],
+     "correct": 0
+    }
+   ]
+  },
+  {
+   "course": "computer-skills-for-visually-impaired-s14",
+   "questions": [
+    {
+     "id": "e1",
+     "prompt": "What kind of software does this course use for editing?",
+     "options": [
+      "Simple, accessible and free software",
+      "Expensive professional software only",
+      "Online editors only",
+      "Phone apps only"
+     ],
+     "correct": 0
+    },
+    {
+     "id": "e2",
+     "prompt": "In File Explorer, how do you convert an audio file to MP3 or WAV with File Converter?",
+     "options": [
+      "Press the Applications key, open the File Converter submenu and choose the format",
+      "Rename the file",
+      "Open it in Word",
+      "Press Control S"
+     ],
+     "correct": 0
+    },
+    {
+     "id": "e3",
+     "prompt": "In Windows 11, what must you choose in the context menu to see File Converter?",
+     "options": [
+      "Show more options",
+      "Properties",
+      "Open with",
+      "Compress"
+     ],
+     "correct": 0
+    },
+    {
+     "id": "e4",
+     "prompt": "In the audio editor, which keys open a file for editing?",
+     "options": [
+      "Control O",
+      "Control N",
+      "Alt O",
+      "Control E"
+     ],
+     "correct": 0
+    },
+    {
+     "id": "e5",
+     "prompt": "In the audio editor, which keys select from your marker back to the beginning?",
+     "options": [
+      "Shift Home",
+      "Control Home",
+      "Shift End",
+      "Alt Home"
+     ],
+     "correct": 0
+    },
+    {
+     "id": "e6",
+     "prompt": "In the video lessons, which keys start and stop a recording?",
+     "options": [
+      "Alt R",
+      "Alt S",
+      "Control R",
+      "F9"
+     ],
+     "correct": 0
+    },
+    {
+     "id": "e7",
+     "prompt": "Which key opens the menu bar in the audio editor?",
+     "options": [
+      "Alt",
+      "F10 Shift",
+      "Control",
+      "Windows"
+     ],
+     "correct": 0
+    },
+    {
+     "id": "e8",
+     "prompt": "Which video format is converted to in the video lessons with File Converter?",
+     "options": [
+      "AVI",
+      "MP3",
+      "PDF",
+      "DOCX"
+     ],
+     "correct": 0
+    }
+   ]
+  },
+  {
+   "course": "computer-skills-for-visually-impaired-s15",
+   "questions": [
+    {
+     "id": "e1",
+     "prompt": "What does AI stand for?",
+     "options": [
+      "Artificial intelligence",
+      "Automatic input",
+      "Advanced internet",
+      "Audio interface"
+     ],
+     "correct": 0
+    },
+    {
+     "id": "e2",
+     "prompt": "Which tool's general release in late 2022 started the wide public interest in AI described in this course?",
+     "options": [
+      "ChatGPT from OpenAI",
+      "Windows Narrator",
+      "JAWS",
+      "Google Docs"
+     ],
+     "correct": 0
+    },
+    {
+     "id": "e3",
+     "prompt": "On the Copilot or Gemini page, which key moves to the prompt edit field?",
+     "options": [
+      "E",
+      "P",
+      "H",
+      "Tab"
+     ],
+     "correct": 0
+    },
+    {
+     "id": "e4",
+     "prompt": "After typing your prompt, how do you send it?",
+     "options": [
+      "Press Enter, or Tab to the Submit button and press Enter",
+      "Press Escape",
+      "Press Control S",
+      "Press Alt F4"
+     ],
+     "correct": 0
+    },
+    {
+     "id": "e5",
+     "prompt": "In Gemini, your prompt is tagged as a heading. Which keys move back to it?",
+     "options": [
+      "Shift H",
+      "H",
+      "Control Home",
+      "Shift Tab"
+     ],
+     "correct": 0
+    },
+    {
+     "id": "e6",
+     "prompt": "Which app connects you with sighted volunteers and an AI that describes photos?",
+     "options": [
+      "Be My Eyes",
+      "Zoom",
+      "Dropbox",
+      "Outlook"
+     ],
+     "correct": 0
+    },
+    {
+     "id": "e7",
+     "prompt": "With JAWS run from the System Tray, which keys open the JAWS menus?",
+     "options": [
+      "Insert J",
+      "Insert N",
+      "Control Alt J",
+      "Insert V"
+     ],
+     "correct": 0
+    },
+    {
+     "id": "e8",
+     "prompt": "Where do you turn on PictureSmart with generative AI in JAWS?",
+     "options": [
+      "In the Early Adopter Program dialog, under Options",
+      "In Windows Settings",
+      "In Word Options",
+      "In Narrator Settings"
+     ],
+     "correct": 0
+    },
+    {
+     "id": "e9",
+     "prompt": "Which keys start a JAWS PictureSmart description?",
+     "options": [
+      "Insert Spacebar, then P C",
+      "Insert P",
+      "Control P",
+      "Insert F7"
+     ],
+     "correct": 0
+    },
+    {
+     "id": "e10",
+     "prompt": "When accuracy is critical, for example when asking for HTML code for a web page, what should you do with the AI's answer?",
+     "options": [
+      "Check it carefully, and open the sources it gives to verify it",
+      "Use it without reading it",
+      "Ask the same question in another language",
+      "Print it"
+     ],
+     "correct": 0
+    }
+   ]
+  }
+ ]
+}
