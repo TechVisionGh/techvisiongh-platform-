@@ -62,7 +62,7 @@ export default async function LessonPage({ params }: P) {
           <p className="eyebrow">{meta.moduleTitle} · lesson {i + 1} of {list.length}</p>
           <h1 className="mt-5 text-4xl">{lesson.title}</h1>
           {gate.reason === "preview" && <p className="mt-4 border-2 border-warn p-3">This is a free preview lesson. <Link href={`/academy/courses/${o.slug}`} className="underline">Join the course</Link> to save your progress and open every lesson.</p>}
-          {lesson.minutes > 0 && <p className="mt-3 text-muted">About {lesson.minutes} {lesson.minutes === 1 ? "minute" : "minutes"} to read</p>}
+          <p className="mt-3 text-muted">Instructor: {o.instructorName || "Tech Vision GH"}{lesson.minutes > 0 ? ` · About ${lesson.minutes} ${lesson.minutes === 1 ? "minute" : "minutes"} to read` : ""}</p>
         </header>
         <section aria-labelledby="listen" className="mt-8 max-w-3xl">
           <h2 id="listen" className="text-2xl">Listen to this lesson</h2>

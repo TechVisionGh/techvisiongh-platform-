@@ -65,7 +65,7 @@ with sync_playwright() as p:
         # AI-written lessons and examinations are applied by the deploy step and wait for review
         import subprocess
         subprocess.run(["npx", "tsx", "prisma/seed.ts"], check=True, capture_output=True)
-        ap.goto(BASE + "/admin/academy/review"); axe(ap, "admin AI review")
+        ap.goto(BASE + "/admin/academy/review"); axe(ap, "admin review")
         txt = ap.inner_text("main")
         check("12 AI lessons wait for review", "Lessons waiting (12)" in txt, txt[:300])
         check("15 AI examinations wait for review", "Final examinations waiting (15)" in txt)
@@ -105,6 +105,7 @@ with sync_playwright() as p:
     check("free preview offered", lesson_links.count() == 1)
     lesson_links.first.click(); anon.wait_for_url("**/academy/learn/**")
     check("free preview readable without an account", "Press Control Alt N" in anon.content())
+    check("lesson shows Tech Vision GH as instructor", "Instructor: Tech Vision GH" in anon.inner_text("main"))
     axe(anon, "lesson page")
     prev_url = anon.url
     # the second lesson needs enrolment

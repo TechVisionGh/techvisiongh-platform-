@@ -5,7 +5,7 @@ import { renderMarkdown } from "@/lib/content";
 import { approveExamsAction, approveLessonsAction, approveRevisionsAction, rejectRevisionAction } from "../../../academy-actions";
 import { ConfirmButton } from "@/components/admin/ui";
 
-export const metadata = { title: "Review AI-written content" };
+export const metadata = { title: "Review new content" };
 
 export default async function Review({ searchParams }: { searchParams: Promise<{ lessons?: string; exams?: string; revisions?: string; rejected?: string }> }) {
   await requireStaff();
@@ -20,8 +20,8 @@ export default async function Review({ searchParams }: { searchParams: Promise<{
   return (
     <div className="max-w-5xl">
       <p><Link href="/admin/academy" className="underline">Academy</Link></p>
-      <h1 className="mt-4 text-4xl">Review AI-written content</h1>
-      <p className="mt-3 max-w-3xl text-muted">These lessons and examination questions were written by AI from the courses' own text. Students cannot see them until you approve them. Read them, correct anything in the lesson or question editors, then approve. Editing and saving a lesson also counts as approving it.</p>
+      <h1 className="mt-4 text-4xl">Review new content</h1>
+      <p className="mt-3 max-w-3xl text-muted">These lessons and examination questions were prepared from the courses' own text. Students cannot see them until you approve them. Read them, correct anything in the lesson or question editors, then approve. Editing and saving a lesson also counts as approving it.</p>
       {sp.lessons && <p role="status" className="mt-6 border-2 border-ok p-3 font-semibold">{sp.lessons} lessons approved and shown to students.</p>}
       {sp.revisions && <p role="status" className="mt-6 border-2 border-ok p-3 font-semibold">{sp.revisions} fuller lessons approved. Students now see the new text.</p>}
       {sp.rejected && <p role="status" className="mt-6 border-2 border-ok p-3 font-semibold">Proposed version discarded. The lesson keeps its current text.</p>}

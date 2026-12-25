@@ -32,7 +32,7 @@ export default async function AcademyAdmin({ searchParams }: { searchParams: Pro
       {sp.bulk && <p role="status" className="mt-6 border-2 border-ok p-3 font-semibold">Courses {sp.bulk}. Courses without a summary or lessons were left as drafts.</p>}
       <ul className="mt-6 flex flex-wrap gap-4">
         <li><Link href="/admin/academy/import" className="btn btn-primary">Import courses</Link></li>
-        {aiLessons + aiExams + aiRevisions > 0 && <li><Link href="/admin/academy/review" className="btn btn-primary">Review AI-written content ({aiLessons} new lessons, {aiRevisions} fuller lessons, {aiExams} examinations)</Link></li>}
+        {aiLessons + aiExams + aiRevisions > 0 && <li><Link href="/admin/academy/review" className="btn btn-primary">Review new content ({aiLessons} new lessons, {aiRevisions} fuller lessons, {aiExams} examinations)</Link></li>}
         <li><Link href="/admin/academy/aid" className="btn btn-ghost">Financial aid{aid ? ` (${aid} waiting)` : ""}</Link></li>
         <li><Link href="/admin/academy/reviews" className="btn btn-ghost">Examination reviews and certificates{reviews ? ` (${reviews} waiting)` : ""}</Link></li>
         <li><Link href="/admin/academy/learners" className="btn btn-ghost">Students and payments ({learners})</Link></li>

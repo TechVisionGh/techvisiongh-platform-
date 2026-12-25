@@ -33,7 +33,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
     { title: "Academy", links: [
       { href: "/admin/academy", label: "Courses" },
       { href: "/admin/academy/import", label: "Import courses" },
-      { href: "/admin/academy/review", label: "Review AI-written content", count: aiWaiting },
+      { href: "/admin/academy/review", label: "Review new content", count: aiWaiting },
       { href: "/admin/academy/aid", label: "Financial aid", count: aidWaiting },
       { href: "/admin/academy/reviews", label: "Examination reviews", count: reviewsWaiting },
       { href: "/admin/academy/learners", label: "Students and payments" },

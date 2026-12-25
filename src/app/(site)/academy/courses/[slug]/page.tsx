@@ -147,11 +147,11 @@ export default async function CoursePage({ params, searchParams }: P) {
             {o.audience && <div><h2 className="text-lg font-semibold">Who it is for</h2><p className="mt-1 text-muted">{o.audience}</p></div>}
             {o.prerequisites && <div><h2 className="text-lg font-semibold">Before you start</h2><p className="mt-1 whitespace-pre-line text-muted">{o.prerequisites}</p></div>}
             <div><h2 className="text-lg font-semibold">Certificate</h2><p className="mt-1 text-muted">Finish every lesson{o.modules.some((m) => m._count.questions) ? " and pass the module quizzes" : ""}{o.examEnabled && o._count.questions ? ` and the final examination (pass mark ${o.examPassMark}%)` : ""} to receive a certificate of {o.examEnabled && o._count.questions ? "achievement" : "completion"} from {ACADEMY}.</p></div>
-            {o.instructorName && <div><h2 className="text-lg font-semibold">Instructor</h2><p className="mt-1 text-muted">{o.instructorName}</p></div>}
+            <div><h2 className="text-lg font-semibold">Instructor</h2><p className="mt-1 text-muted">{o.instructorName || "Tech Vision GH"}</p></div>
           </aside>
         </div>
       </article>
-      <JsonLd data={[{ "@context": "https://schema.org", "@type": "Course", name: o.title, description: o.summary, url: `${SITE_URL}/academy/courses/${o.slug}`, provider: { "@type": "Organization", name: "Tech Vision GH Digital Solution", sameAs: SITE_URL }, ...(o.pricePesewas > 0 ? { offers: { "@type": "Offer", price: (o.pricePesewas / 100).toFixed(2), priceCurrency: "GHS", category: "Paid" } } : {}) }]} />
+      <JsonLd data={[{ "@context": "https://schema.org", "@type": "Course", name: o.title, description: o.summary, url: `${SITE_URL}/academy/courses/${o.slug}`, provider: { "@type": "Organization", name: "Tech Vision GH Digital Solution", sameAs: SITE_URL }, instructor: { "@type": "Organization", name: o.instructorName || "Tech Vision GH" }, ...(o.pricePesewas > 0 ? { offers: { "@type": "Offer", price: (o.pricePesewas / 100).toFixed(2), priceCurrency: "GHS", category: "Paid" } } : {}) }]} />
     </>
   );
 }

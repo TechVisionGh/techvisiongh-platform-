@@ -1,5 +1,5 @@
 {
- "note": "Fuller versions of 50 short lessons, written by AI (Claude) on 2026-12-25 from each course's own lessons. Applied once on deploy as proposed revisions: the current text stays live until an administrator approves the new version.",
+ "note": "Fuller versions of 50 short lessons, prepared from each course's own lessons. Applied once on deploy as proposed revisions: the current text stays live until an administrator approves the new version.",
  "lessons": [
   {
    "course": "computer-skills-for-visually-impaired-s1",

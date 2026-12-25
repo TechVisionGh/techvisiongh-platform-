@@ -76,7 +76,7 @@ export async function newCourseAction(_: AdminState, fd: FormData): Promise<Admi
   if (title.length < 3) return { ok: false, message: "Some fields need attention.", errors: { title: "Enter a course title." } };
   let slug = slugify(title).slice(0, 80) || "course";
   for (let i = 2; await db.course.findUnique({ where: { slug } }); i++) slug = `${slugify(title).slice(0, 74)}-${i}`;
-  const c = await db.course.create({ data: { title, slug, summary: "", pricePesewas: 6000, published: false } });
+  const c = await db.course.create({ data: { title, slug, summary: "", pricePesewas: 6000, published: false, instructorName: "Tech Vision GH" } });
   await audit(me.userId, "academy.course_created", "course", c.id);
   redirect(`/admin/academy/courses/${c.id}`);
 }
@@ -104,7 +104,7 @@ export async function saveCourseAction(_: AdminState, fd: FormData): Promise<Adm
     data: {
       title, slug, summary: s(fd, "summary", 600), description: s(fd, "description", 200_000), category: s(fd, "category", 80), programme: s(fd, "programme", 120),
       programmeOrder: n(fd, "programmeOrder", 0, 999, 0), level: s(fd, "level", 40) || "Beginner", audience: s(fd, "audience", 2000), prerequisites: s(fd, "prerequisites", 2000),
-      objectives: lines(s(fd, "objectives", 8000)), outcomes: lines(s(fd, "outcomes", 8000)), instructorName: s(fd, "instructorName", 120), durationLabel: s(fd, "durationLabel", 60),
+      objectives: lines(s(fd, "objectives", 8000)), outcomes: lines(s(fd, "outcomes", 8000)), instructorName: s(fd, "instructorName", 120) || "Tech Vision GH", durationLabel: s(fd, "durationLabel", 60),
       pricePesewas: price!, aidAvailable: on(fd, "aidAvailable"), sequential: on(fd, "sequential"), requireQuizzes: on(fd, "requireQuizzes"), published, archived: on(fd, "archived"),
       examEnabled, ...(examEnabled ? { examDraft: false } : {}), examQuestions: n(fd, "examQuestions", 1, 200, 30), examMinutes: n(fd, "examMinutes", 5, 300, 45), examPassMark: n(fd, "examPassMark", 1, 100, 75),
       examAttempts: n(fd, "examAttempts", 1, 20, 3), examRetakeHours: n(fd, "examRetakeHours", 0, 720, 24), examSecurity: n(fd, "examSecurity", 1, 2, 2),
@@ -348,7 +348,7 @@ export async function revokeCertificateAction(_: AdminState, fd: FormData): Prom
   return { ok: true, message: restore ? `Certificate ${code} is valid again.` : `Certificate ${code} was revoked.` };
 }
 
-// ---------- Review of AI-written content ----------
+// ---------- Review of new content ----------
 
 export async function approveLessonsAction(fd: FormData) {
   const me = await requireStaff();

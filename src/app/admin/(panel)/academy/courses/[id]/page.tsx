@@ -40,7 +40,7 @@ export default async function CourseEdit({ params, searchParams }: { params: Pro
               <Input f={{ name: "programmeOrder", label: "Order in the programme", defaultValue: String(c.programmeOrder), inputMode: "numeric" }} />
               <Input f={{ name: "category", label: "Category", defaultValue: c.category }} />
               <Input f={{ name: "durationLabel", label: "Study time label (optional)", hint: "For example: About 8 hours", defaultValue: c.durationLabel }} />
-              <Input f={{ name: "instructorName", label: "Instructor (optional)", defaultValue: c.instructorName }} />
+              <Input f={{ name: "instructorName", label: "Instructor", hint: "Shown on the course page. Leave empty for Tech Vision GH.", defaultValue: c.instructorName }} />
             </div>
             <TextArea f={{ name: "audience", label: "Who it is for", defaultValue: c.audience }} rows={2} />
             <TextArea f={{ name: "prerequisites", label: "Before you start", defaultValue: c.prerequisites }} rows={2} />

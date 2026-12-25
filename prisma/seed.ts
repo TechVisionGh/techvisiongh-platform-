@@ -56,6 +56,10 @@ async function main() {
     const { seedAcademyContentV2 } = await import("./seed-academy-content");
     if (await seedAcademyContentV2(db)) await db.setting.create({ data: { key: "academy-content:v2", value: { at: new Date().toISOString() } } });
   }
+  if (!(await db.setting.findUnique({ where: { key: "academy-instructor:v1" } }))) {
+    await db.course.updateMany({ data: { instructorName: "Tech Vision GH" } });
+    await db.setting.create({ data: { key: "academy-instructor:v1", value: { at: new Date().toISOString() } } });
+  }
   console.log("Seed up to date.");
 }
 

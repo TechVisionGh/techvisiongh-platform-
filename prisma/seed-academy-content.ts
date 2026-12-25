@@ -7,7 +7,7 @@ type Q = { id: string; prompt: string; options: string[]; correct: number | numb
 type Exam = { course: string; questions: Q[] };
 
 /**
- * Applies AI-written lessons and examination banks to the imported courses, once.
+ * Applies prepared lessons and examination banks to the imported courses, once.
  * Lessons are filled only where they are still empty or very short, and stay hidden (aiDraft) until approved.
  * Examination questions are added with the examination switched off (examDraft) until approved.
  * Returns false when the courses have not been imported yet, so the step runs again on a later deploy.

@@ -764,7 +764,7 @@ model Course {
   examRetakeHours Int              @default(24)
   examSecurity    Int              @default(2)
   requireQuizzes  Boolean          @default(true)
-  /// The examination questions were written by AI and wait for an administrator to approve them.
+  /// New examination questions waiting for an administrator to approve them.
   examDraft       Boolean          @default(false)
   seoTitle        String           @default("")
   seoDescription  String           @default("") @db.Text
@@ -820,7 +820,7 @@ model CourseLesson {
   published       Boolean          @default(true)
   /// Written by AI and waiting for an administrator to approve it. Hidden from students until then.
   aiDraft         Boolean          @default(false)
-  /// A fuller version written by AI, waiting for approval. The live text (body) is unchanged until then.
+  /// A fuller version waiting for approval. The live text (body) is unchanged until then.
   aiBody          String           @default("") @db.LongText
   createdAt       DateTime         @default(now())
   updatedAt       DateTime         @updatedAt

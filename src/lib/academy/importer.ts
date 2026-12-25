@@ -12,6 +12,9 @@ import { slugify } from "@/lib/content";
  * Nothing is saved until the preview has been reviewed. Everything is saved unpublished.
  */
 
+/** The instructor shown on every course unless a package or an administrator names another. */
+export const INSTRUCTOR = "Tech Vision GH";
+
 export type ImportQuestion = { id: string; type: "single" | "multiple" | "truefalse"; prompt: string; options: string[]; correct: number[]; explanation: string; marks: number; difficulty: string };
 export type ImportLesson = { id: string; title: string; content: string; minutes: number; freePreview: boolean; audioTranscript: string };
 export type ImportModule = { id: string; title: string; summary: string; passMark: number; lessons: ImportLesson[]; quiz: ImportQuestion[] };
@@ -116,7 +119,7 @@ function readCourse(c: Record<string, unknown>, i: number, issues: Issue[], prog
     description: str(c.description, 100_000), category: str(c.category, 80), programme: str(c.programme, 120) || programme, programmeOrder: Math.round(num(c.programmeOrder ?? c.order, i + 1)),
     level: str(c.level, 40) || "Beginner", audience: str(c.audience ?? c.targetAudience, 2000), prerequisites: arr(c.prerequisites).map((x) => str(x, 400)).join("\n") || str(c.prerequisites, 2000),
     objectives: arr(c.objectives).map((x) => str(x, 400)).filter(Boolean), outcomes: arr(c.outcomes ?? c.learningOutcomes).map((x) => str(x, 400)).filter(Boolean),
-    instructor: str(c.instructor, 120), duration: str(c.duration ?? c.estimatedDuration, 60), pricePesewas: price, sequential: c.sequential === true,
+    instructor: str(c.instructor, 120) || INSTRUCTOR, duration: str(c.duration ?? c.estimatedDuration, 60), pricePesewas: price, sequential: c.sequential === true,
     requireQuizzes: cert.requireQuizzes !== false, modules,
     exam: ex && examQs.length ? { questionsPerAttempt: Math.max(1, Math.min(per || examQs.length, examQs.length)), minutes: Math.max(5, Math.round(num(ex.durationMinutes ?? ex.minutes, 45))), passMark: pass(ex.passMark, 75, `${where} final examination`, issues), attempts: Math.max(1, Math.round(num(ex.attempts ?? ex.maxAttempts, 3))), retakeHours: Math.max(0, Math.round(num(ex.retakeHours ?? ex.retakeWaitHours, 24))), security: Math.min(2, Math.max(1, Math.round(num(ex.security ?? ex.securityLevel, 2)))), questions: examQs } : null,
   };
@@ -206,7 +209,7 @@ function fromManifestZip(files: Record<string, Uint8Array>, issues: Issue[]): Im
     return {
       id: `${slugify(programme).slice(0, 60)}-s${sectionNo}`, slug: slugify(title).slice(0, 80), title, summary: desc.split("\n").find((l) => l.trim().length > 40)?.trim().slice(0, 300) ?? title,
       description: textToMarkdown(desc), category: "Assistive technology", programme, programmeOrder: ord(dir), level: "Beginner", audience: "Blind and visually impaired computer users",
-      prerequisites: "", objectives: [], outcomes: [], instructor: "", duration: "", pricePesewas: null, sequential: false, requireQuizzes: true, modules, exam: null,
+      prerequisites: "", objectives: [], outcomes: [], instructor: INSTRUCTOR, duration: "", pricePesewas: null, sequential: false, requireQuizzes: true, modules, exam: null,
     };
   });
 }
