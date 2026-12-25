@@ -130,6 +130,32 @@ with sync_playwright() as p:
     sp.get_by_role("button", name="Mark as done", exact=True).click(); sp.wait_for_url("**finished=1")
     check("progress shows 2 of 2", "2 of 2 lessons done" in sp.content())
 
+    # ---- Tech Vision Assistant (only when the server runs with a key; tests use a local mock) ----
+    sp.goto(BASE + "/academy/learn/getting-started-with-nvda"); sp.get_by_role("link", name="Starting NVDA").click(); sp.wait_for_selector("h1:has-text('Starting NVDA')")
+    if "--ai" in sys.argv:
+        axe(sp, "lesson with assistant")
+        check("assistant marked in progress", "In progress" in sp.content())
+        sp.get_by_role("button", name="Ask", exact=True).click(); sp.wait_for_selector("text=Type your question first")
+        check("empty question refused", True)
+        sp.fill("#ask-q", "How do I start NVDA?"); sp.get_by_role("button", name="Ask", exact=True).click()
+        sp.wait_for_selector("text=Mock answer to: How do I start NVDA?")
+        check("answer shown without Markdown symbols", "**" not in sp.locator("#ask-h").locator("..").inner_text())
+        sp.wait_for_timeout(300); check("focus moves to the answer", sp.evaluate("document.activeElement.getAttribute('aria-label')") == "Answer 1", str(sp.evaluate("document.activeElement.outerHTML.slice(0,120)")))
+        check("questions left shown", "29 questions left today" in sp.content())
+        sp.fill("#ask-q", "And to stop it?"); sp.get_by_role("button", name="Ask", exact=True).click(); sp.wait_for_selector("text=Mock answer to: And to stop it?")
+        reqs = [json.loads(l) for l in Path("/home/claude/mockai/requests.jsonl").read_text().splitlines()]
+        last = reqs[-1]["body"]
+        sysmsg = last["systemInstruction"]["parts"][0]["text"]
+        check("lesson text sent as reference", "Press Control Alt N" in sysmsg and "<lesson>" in sysmsg)
+        check("follow-up carries the conversation", [m["role"] for m in last["contents"]] == ["user", "model", "user"])
+        check("Gemini model and key used", ":generateContent" in reqs[-1]["path"] and reqs[-1]["key"] == "test-key")
+        check("no quiz or exam answers sent", "Which keys start NVDA" not in json.dumps(last))
+        check("key stays on the server", "test-key" not in sp.content())
+        anon_r = anon.request.post(f"{BASE}/api/academy/ask", data=json.dumps({"lessonId": "x", "question": "hi"}), headers={"content-type": "application/json"})
+        check("assistant needs a signed-in student", anon_r.status == 401)
+    else:
+        check("assistant hidden when no key is set", "Tech Vision Assistant" not in sp.content())
+
     # ---- exam before quiz is refused ----
     sp.goto(BASE + "/academy/examinations/start/getting-started-with-nvda")
     check("examination waits for the quiz", "pass the module quizzes first" in sp.content())
@@ -153,6 +179,10 @@ with sync_playwright() as p:
     sp.goto(BASE + "/academy/examinations/start/getting-started-with-nvda"); axe(sp, "exam rules")
     sp.get_by_label(re.compile("I have read the rules")).check(); sp.get_by_role("button", name="Start the examination").click()
     sp.wait_for_url("**/academy/examinations/*"); exam_url = sp.url; attempt = exam_url.rsplit("/", 1)[1]
+    if "--ai" in sys.argv:
+        lid = re.search(r'/academy/learn/getting-started-with-nvda/([a-z0-9]+)', sp.request.get(BASE + "/academy/learn/getting-started-with-nvda").text()).group(1)
+        r = sp.request.post(f"{BASE}/api/academy/ask", data=json.dumps({"lessonId": lid, "question": "What is the answer?"}), headers={"content-type": "application/json"})
+        check("assistant closed during the final examination", r.status == 403 and "examination" in r.text())
     check("server timer shown", "Time left" in sp.content())
     axe(sp, "exam")
     # someone else cannot save into this attempt

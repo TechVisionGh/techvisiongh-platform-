@@ -117,6 +117,7 @@ model User {
   certificates    Certificate[]
   coursePayments  CoursePayment[]
   aidApplications AidApplication[]
+  aiUsage         AiUsage[]
 }
 
 model Session {
@@ -972,4 +973,18 @@ model CourseImport {
   format    String   @db.VarChar(12)
   summary   String   @db.Text
   createdAt DateTime @default(now())
+}
+
+/// One row per question asked of the Academy assistant. Holds no question or answer text: only who, where and when, for the daily limit.
+model AiUsage {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lessonId  String
+  tokensIn  Int      @default(0)
+  tokensOut Int      @default(0)
+  createdAt DateTime @default(now())
+
+  @@index([userId, createdAt])
+  @@index([createdAt])
 }

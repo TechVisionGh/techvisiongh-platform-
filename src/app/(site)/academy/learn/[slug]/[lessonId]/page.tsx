@@ -7,6 +7,8 @@ import { academyUser, courseOutline, enrollmentFor, flatLessons, lessonOpen } fr
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { AcademyNav } from "@/components/academy/AcademyNav";
 import { AudioLesson } from "@/components/academy/AudioLesson";
+import { TechVisionAssistant } from "@/components/academy/TechVisionAssistant";
+import { assistantOn } from "@/lib/academy/assistant";
 import { completeLessonAction } from "../../../actions";
 
 type P = { params: Promise<{ slug: string; lessonId: string }> };
@@ -89,6 +91,7 @@ export default async function LessonPage({ params }: P) {
           <Link href={enrolled || u?.staff ? `/academy/learn/${o.slug}` : `/academy/courses/${o.slug}`} className="underline">Course contents</Link>
         </nav>
         {isDone && <p className="mt-4 text-muted">You have finished this lesson.</p>}
+        {assistantOn() && (enrolled || u?.staff) && <TechVisionAssistant lessonId={lesson.id} lessonTitle={lesson.title} />}
       </article>
     </>
   );

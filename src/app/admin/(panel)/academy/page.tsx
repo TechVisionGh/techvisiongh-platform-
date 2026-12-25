@@ -3,6 +3,7 @@ import { requireStaff } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { formatGhs } from "@/lib/academy/money";
 import { academyGateway } from "@/lib/academy/payments";
+import { assistantOn, dailyLimit } from "@/lib/academy/assistant";
 import { ActionForm, Input } from "@/components/admin/ui";
 import { bulkPublishAction, newCourseAction } from "../../academy-actions";
 
@@ -11,11 +12,13 @@ export const metadata = { title: "Academy" };
 export default async function AcademyAdmin({ searchParams }: { searchParams: Promise<{ imported?: string; bulk?: string }> }) {
   await requireStaff();
   const sp = await searchParams;
-  const [courses, aid, reviews, learners] = await Promise.all([
+  const since = new Date(); since.setUTCHours(0, 0, 0, 0);
+  const [courses, aid, reviews, learners, asked] = await Promise.all([
     db.course.findMany({ orderBy: [{ programme: "asc" }, { programmeOrder: "asc" }, { position: "asc" }], include: { _count: { select: { modules: true, enrollments: true, questions: true } }, modules: { select: { _count: { select: { lessons: true } } } } } }),
     db.aidApplication.count({ where: { status: "PENDING" } }),
     db.examAttempt.count({ where: { status: "REVIEW" } }),
     db.user.count({ where: { role: "LEARNER" } }),
+    db.aiUsage.count({ where: { createdAt: { gte: since } } }),
   ]);
   const gateway = academyGateway();
   return (
@@ -33,6 +36,9 @@ export default async function AcademyAdmin({ searchParams }: { searchParams: Pro
       </ul>
       <p className={`mt-6 max-w-3xl border-2 p-3 ${gateway ? "border-ok" : "border-warn"}`}>
         {gateway === "test" ? "Payments: test mode (this is not the live site)." : gateway ? `Payments: on, through ${gateway === "bridge" ? "TheBridge" : "Paystack"}.` : "Payments: off. Students can apply for financial aid, and you can give access under Students. To take payments, add TheBridge (BRIDGE_ settings) or ACADEMY_PAYSTACK_SECRET_KEY to the hosting environment."}
+      </p>
+      <p className={`mt-3 max-w-3xl border-2 p-3 ${assistantOn() ? "border-ok" : "border-warn"}`}>
+        {assistantOn() ? `Tech Vision Assistant (in progress): on, using Google Gemini. Enrolled students can ask ${dailyLimit()} questions a day about the lesson they are reading. ${asked} asked today.` : "Tech Vision Assistant (in progress): off. To switch it on, add GEMINI_API_KEY (from Google AI Studio) to the hosting environment. Optional: GEMINI_MODEL (default gemini-3.5-flash-lite) and ACADEMY_AI_DAILY, the daily limit per student (default 30)."}
       </p>
       <form action={bulkPublishAction} className="mt-8">
         <table className="table">
