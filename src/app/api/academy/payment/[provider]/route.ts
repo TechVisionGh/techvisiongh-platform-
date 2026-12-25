@@ -22,6 +22,7 @@ function referenceIn(raw: string) {
  * confirmed by asking the gateway itself; the callback's own claims are never trusted.
  */
 export async function POST(req: Request, ctx: { params: Promise<{ provider: string }> }) {
+  await (await import("@/lib/stored-keys")).ensureKeysLoaded();
   const { provider } = await ctx.params;
   if (provider !== "bridge" && provider !== "paystack") return new NextResponse(null, { status: 404 });
   if (!(await rateLimit("academy-webhook", 300, 3600))) return new NextResponse(null, { status: 429 });

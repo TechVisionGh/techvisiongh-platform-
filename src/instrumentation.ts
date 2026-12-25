@@ -2,6 +2,12 @@
 export async function register() {
   if (process.env.NEXT_RUNTIME === "nodejs") {
     try {
+      const { loadStoredKeys } = await import("./lib/stored-keys");
+      await loadStoredKeys();
+    } catch {
+      /* the database may not be reachable yet; keys load again when saved */
+    }
+    try {
       const { writeCronHeaderFile } = await import("./lib/paylock/cron");
       await writeCronHeaderFile();
     } catch {

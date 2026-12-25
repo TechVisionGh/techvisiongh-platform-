@@ -1,0 +1,2 @@
+-- AlterTable
+ALTER TABLE `CourseLesson` ADD COLUMN `aiBody` LONGTEXT NOT NULL DEFAULT '';

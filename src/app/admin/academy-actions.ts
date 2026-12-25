@@ -215,7 +215,7 @@ export async function saveLessonAction(_: AdminState, fd: FormData): Promise<Adm
   await db.courseLesson.update({
     where: { id },
     data: {
-      aiDraft: false, title, body: s(fd, "body", 400_000), minutes: n(fd, "minutes", 0, 600, 0), freePreview: on(fd, "freePreview"), published: on(fd, "published"), position: n(fd, "position", 0, 999, l.position),
+      aiDraft: false, aiBody: "", title, body: s(fd, "body", 400_000), minutes: n(fd, "minutes", 0, 600, 0), freePreview: on(fd, "freePreview"), published: on(fd, "published"), position: n(fd, "position", 0, 999, l.position),
       videoUrl, videoTranscript: s(fd, "videoTranscript", 400_000), audioTranscript: s(fd, "audioTranscript", 400_000),
       ...(audio ?? (on(fd, "removeAudio") ? { audioFile: "", audioMime: "", audioBytes: 0 } : {})),
     },
@@ -369,4 +369,67 @@ export async function approveExamsAction(fd: FormData) {
   await audit(me.userId, "academy.ai_exams_approved", "course", "", ready.join(",").slice(0, 900));
   revalidatePath("/academy");
   redirect(`/admin/academy/review?exams=${ready.length}`);
+}
+
+export async function approveRevisionsAction(fd: FormData) {
+  const me = await requireStaff();
+  const all = fd.get("all") === "1";
+  const ids = fd.getAll("ids").map(String).slice(0, 500);
+  const rows = await db.courseLesson.findMany({ where: { aiBody: { not: "" }, ...(all ? {} : { id: { in: ids } }) }, select: { id: true, aiBody: true } });
+  for (const r of rows) await db.courseLesson.update({ where: { id: r.id }, data: { body: r.aiBody, aiBody: "", minutes: Math.max(1, Math.round(r.aiBody.split(/\s+/).length / 130)) } });
+  await audit(me.userId, "academy.ai_revisions_approved", "lesson", "", String(rows.length));
+  revalidatePath("/academy");
+  redirect(`/admin/academy/review?revisions=${rows.length}`);
+}
+
+export async function rejectRevisionAction(id: string) {
+  const me = await requireStaff();
+  await db.courseLesson.updateMany({ where: { id }, data: { aiBody: "" } });
+  await audit(me.userId, "academy.ai_revision_rejected", "lesson", id);
+  redirect("/admin/academy/review?rejected=1");
+}
+
+// ---------- Keys and connections ----------
+
+export async function saveKeysAction(_: AdminState, fd: FormData): Promise<AdminState> {
+  const me = await requireAdmin();
+  const { KEY_GROUPS, saveKey, removeKey } = await import("@/lib/stored-keys");
+  const group = KEY_GROUPS.find((g) => g.id === fd.get("group"));
+  if (!group) return { ok: false, message: "Unknown group." };
+  const errors: Record<string, string> = {};
+  const changes: [string, string][] = [];
+  for (const k of group.keys) {
+    const v = String(fd.get(k.name) ?? "").trim();
+    if (!v) continue;
+    if (v.length > 400 || /\s/.test(v)) errors[k.name] = "Paste the value exactly, with no spaces.";
+    else if (k.name === "BRIDGE_SERVICE_ID" && !/^\d+$/.test(v)) errors[k.name] = "The service ID is a number.";
+    else if (k.name === "GOOGLE_CLIENT_ID" && !v.endsWith(".apps.googleusercontent.com")) errors[k.name] = "A Google client ID ends in .apps.googleusercontent.com.";
+    else changes.push([k.name, v]);
+  }
+  if (Object.keys(errors).length) return { ok: false, message: "Some fields need attention.", errors };
+  const remove = group.keys.filter((k) => fd.get(`remove_${k.name}`) === "on").map((k) => k.name);
+  if (!changes.length && !remove.length) return { ok: false, message: "Paste at least one key, or tick a key to remove." };
+  for (const [n, v] of changes) await saveKey(n as never, v);
+  for (const n of remove) await removeKey(n as never);
+  await audit(me.userId, "settings.keys_saved", "setting", group.id, [...changes.map(([n]) => n), ...remove.map((n) => `-${n}`)].join(","));
+  revalidatePath("/admin/keys");
+  return { ok: true, message: `${group.title}: ${changes.length ? `${changes.length} saved` : ""}${changes.length && remove.length ? ", " : ""}${remove.length ? `${remove.length} removed` : ""}. It works straight away; no rebuild needed.` };
+}
+
+export async function testGeminiAction(_: AdminState): Promise<AdminState> {
+  await requireAdmin();
+  const key = process.env.GEMINI_API_KEY;
+  if (!key) return { ok: false, message: "Paste the Gemini API key first." };
+  const model = (process.env.GEMINI_MODEL || "gemini-3.5-flash-lite").replace(/[^a-zA-Z0-9._-]/g, "");
+  try {
+    const r = await fetch(`${(process.env.GEMINI_BASE_URL || "https://generativelanguage.googleapis.com").replace(/\/$/, "")}/v1beta/models/${model}:generateContent`, {
+      method: "POST", headers: { "content-type": "application/json", "x-goog-api-key": key },
+      body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: "Reply with the single word: ready" }] }], generationConfig: { maxOutputTokens: 20 } }),
+      signal: AbortSignal.timeout(20_000),
+    });
+    if (r.ok) return { ok: true, message: "Gemini answered. The Tech Vision Assistant is working." };
+    return { ok: false, message: r.status === 400 || r.status === 401 || r.status === 403 ? "Google refused the key. Check that you pasted the whole Gemini API key." : r.status === 404 ? `Google does not offer the model ${model} to this key.` : `Gemini did not answer (status ${r.status}). Try again in a minute.` };
+  } catch {
+    return { ok: false, message: "Gemini could not be reached. Try again in a minute." };
+  }
 }

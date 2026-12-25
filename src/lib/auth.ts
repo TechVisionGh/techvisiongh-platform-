@@ -82,6 +82,7 @@ export async function destroySession() {
 }
 
 export const getSession = cache(async () => {
+  await (await import("./stored-keys")).ensureKeysLoaded();
   const token = (await cookies()).get(SESSION_COOKIE)?.value;
   if (!token) return null;
   const session = await db.session.findUnique({ where: { tokenHash: sha256(token) }, include: { user: true } });

@@ -69,6 +69,12 @@ with sync_playwright() as p:
         txt = ap.inner_text("main")
         check("12 AI lessons wait for review", "Lessons waiting (12)" in txt, txt[:300])
         check("15 AI examinations wait for review", "Final examinations waiting (15)" in txt)
+        check("50 fuller lessons wait for review", "Fuller versions of short lessons (50)" in txt)
+        ap.get_by_role("button", name="Approve all fuller versions").click(); ap.wait_for_url("**revisions=50")
+        check("fuller lessons approved", "50 fuller lessons approved" in ap.content())
+        import subprocess as sp2
+        body = sp2.run(["mysql", "-uroot", "tvgh", "-N", "-e", "SELECT body FROM CourseLesson WHERE externalId='s2-m3-l4'"], capture_output=True, text=True).stdout
+        check("approved lesson text replaced", "Narrator" in body and "Windows I" in body)
         anon0 = b.new_page(); anon0.goto(BASE + "/academy")
         ap.get_by_role("button", name="Approve all examinations").click(); ap.wait_for_url("**exams=15")
         check("examinations approved and switched on", "15 final examinations approved" in ap.content())
@@ -271,6 +277,25 @@ with sync_playwright() as p:
     check("new password signs in", True)
     rp.goto(BASE + "/admin/login"); rp.fill("#f-email", "ama@test.local"); rp.fill("#f-password", "another long password here"); rp.get_by_role("button", name="Continue").click(); rp.wait_for_selector("text=academy/sign-in")
     check("student refused at the staff sign-in", True)
+    # ---- Keys pasted in the dashboard (only with --keys: the server starts with no keys in its environment) ----
+    if "--keys" in sys.argv:
+        ap.goto(BASE + "/admin/keys"); axe(ap, "admin keys")
+        check("keys page shows nothing connected", ap.inner_text("main").count("not connected yet") == 3, str(ap.inner_text("main").count("not connected yet")))
+        ap.fill("#google-f-GOOGLE_CLIENT_ID", "not-a-google-id"); ap.get_by_role("button", name="Save Google sign-in keys").click(); ap.wait_for_selector("text=apps.googleusercontent.com")
+        check("bad Google client ID refused", True)
+        ap.fill("#google-f-GOOGLE_CLIENT_ID", "test-client.apps.googleusercontent.com"); ap.fill("#google-f-GOOGLE_CLIENT_SECRET", "test-secret-value-1234")
+        ap.get_by_role("button", name="Save Google sign-in keys").click(); ap.wait_for_selector("text=2 saved")
+        ap.fill("#gemini-f-GEMINI_API_KEY", "test-key-from-dashboard"); ap.get_by_role("button", name="Save Tech Vision Assistant (Gemini) keys").click(); ap.wait_for_selector("text=1 saved")
+        ap.reload()
+        check("saved keys shown only by their ending", "ending in 1234" in ap.content() and "test-secret-value" not in ap.content() and "test-key-from-dashboard" not in ap.content())
+        ap.get_by_role("button", name="Test the Gemini key").click(); ap.wait_for_selector("text=Gemini answered")
+        check("Gemini key test works", True)
+        sp_g = b.new_page(); sp_g.goto(BASE + "/academy/sign-in")
+        check("Google button appears after pasting keys", sp_g.get_by_role("link", name="Sign in with Google").count() == 1)
+        import subprocess as sp3
+        raw = sp3.run(["mysql", "-uroot", "tvgh", "-N", "-e", "SELECT value FROM Setting WHERE `key` LIKE 'key:%'"], capture_output=True, text=True).stdout
+        check("keys stored encrypted", "test-secret-value" not in raw and "test-key-from-dashboard" not in raw and raw.count("iv") == 3)
+
     # ---- Google sign-in (only with --google; tests use a local mock of Google) ----
     if "--google" in sys.argv:
         gp = b.new_page()

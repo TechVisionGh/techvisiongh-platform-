@@ -14,7 +14,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
     import("@/lib/paylock/overview").then((m) => m.paylockOverview()).then((o) => o.paused.length).catch(() => 0),
     db.aidApplication.count({ where: { status: "PENDING" } }),
     db.examAttempt.count({ where: { status: "REVIEW" } }),
-    Promise.all([db.courseLesson.count({ where: { aiDraft: true } }), db.course.count({ where: { examDraft: true } })]).then(([a, b]) => a + b),
+    Promise.all([db.courseLesson.count({ where: { aiDraft: true } }), db.course.count({ where: { examDraft: true } }), db.courseLesson.count({ where: { aiBody: { not: "" } } })]).then(([a, b, c]) => a + b + c),
   ]);
   const admin = s.user.role === "ADMIN";
   const groups: { title: string; links: { href: string; label: string; count?: number; adminOnly?: boolean }[] }[] = [
@@ -45,6 +45,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
     { title: "Site", links: [
       { href: "/admin/seo", label: "SEO health" },
       { href: "/admin/integrations", label: "Integrations" },
+      { href: "/admin/keys", label: "Keys and connections", adminOnly: true },
       { href: "/admin/settings", label: "Settings, pages and policies", adminOnly: true },
       { href: "/admin/users", label: "Users and permissions", adminOnly: true },
       { href: "/admin/audit", label: "Audit log", adminOnly: true },

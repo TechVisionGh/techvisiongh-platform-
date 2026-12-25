@@ -820,6 +820,8 @@ model CourseLesson {
   published       Boolean          @default(true)
   /// Written by AI and waiting for an administrator to approve it. Hidden from students until then.
   aiDraft         Boolean          @default(false)
+  /// A fuller version written by AI, waiting for approval. The live text (body) is unchanged until then.
+  aiBody          String           @default("") @db.LongText
   createdAt       DateTime         @default(now())
   updatedAt       DateTime         @updatedAt
   progress        LessonProgress[]

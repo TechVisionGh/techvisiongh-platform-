@@ -14,6 +14,7 @@ import { rateLimit } from "@/lib/security";
  * never from what the callback says.
  */
 export async function POST(req: Request, ctx: { params: Promise<{ provider: string }> }) {
+  await (await import("@/lib/stored-keys")).ensureKeysLoaded();
   const { provider } = await ctx.params;
   if (provider !== "bridge" && provider !== "paystack") return new NextResponse(null, { status: 404 });
   // Each callback makes us ask the gateway; limit how often one address can make us do that.

@@ -40,3 +40,23 @@ export async function seedAcademyContent(db: PrismaClient) {
   }
   return true;
 }
+
+/**
+ * Fuller versions of short lessons. Stored as a proposed revision (aiBody); the live text is unchanged
+ * until an administrator approves it on the review page. Skips lessons that were already lengthened by hand.
+ */
+export async function seedAcademyContentV2(db: PrismaClient) {
+  const file = JSON.parse(readFileSync(path.join(__dirname, "academy-content-v2.json"), "utf8")) as { lessons: Lesson[] };
+  const found = await db.course.count({ where: { externalId: { in: [...new Set(file.lessons.map((l) => l.course))] } } });
+  if (!found) return false;
+  for (const l of file.lessons) {
+    const course = await db.course.findUnique({ where: { externalId: l.course } });
+    if (!course) continue;
+    const mod = await db.courseModule.findUnique({ where: { courseId_externalId: { courseId: course.id, externalId: l.module } } });
+    if (!mod) continue;
+    const row = await db.courseLesson.findUnique({ where: { moduleId_externalId: { moduleId: mod.id, externalId: l.lesson } } });
+    if (!row || row.body.trim().length >= 600 || row.aiBody) continue;
+    await db.courseLesson.update({ where: { id: row.id }, data: { aiBody: l.body } });
+  }
+  return true;
+}

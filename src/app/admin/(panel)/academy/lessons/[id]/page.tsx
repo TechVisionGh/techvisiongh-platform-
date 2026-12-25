@@ -18,6 +18,8 @@ export default async function LessonEdit({ params }: { params: Promise<{ id: str
       <p><Link href={`/admin/academy/courses/${l.module.course.id}`} className="underline">{l.module.course.title}</Link> › {l.module.title}</p>
       <h1 className="mt-4 text-4xl">{l.title}</h1>
       <p className="mt-2"><Link href={`/academy/learn/${l.module.course.slug}/${l.id}`} className="underline">Preview this lesson</Link></p>
+      {l.aiBody && <p className="mt-4 border-2 border-warn p-3">A fuller version of this lesson, written by AI, is waiting on the <Link href="/admin/academy/review" className="underline">Review AI-written content</Link> page. Saving this form keeps your text and discards that version.</p>}
+      {l.aiDraft && <p className="mt-4 border-2 border-warn p-3">This lesson was written by AI and is hidden from students. Saving this form with &ldquo;Show this lesson to students&rdquo; ticked approves it.</p>}
       <div className="mt-8">
         <ActionForm action={saveLessonAction} submit="Save lesson" labels={{ title: "Title", audio: "Audio", videoUrl: "Video" }}>
           <input type="hidden" name="id" value={l.id} />
