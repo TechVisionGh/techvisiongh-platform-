@@ -155,6 +155,7 @@ export default async function ProductPage({ params }: Props) {
           {live.length > 0 && (
             <section aria-labelledby="history" className="mt-12">
               <h2 id="history" className="text-2xl md:text-3xl">Changelog and previous versions</h2>
+              {p.githubRepo && <p className="mt-3"><Link href={`/downloads/${p.slug}/whats-new`} className="underline">What&apos;s new in every version, from the oldest to the newest</Link></p>}
               <ol className="mt-6 border-t border-line">
                 {live.map((r) => (
                   <li key={r.id} id={`v${r.version}`} className="border-b border-line py-6">
@@ -178,6 +179,7 @@ export default async function ProductPage({ params }: Props) {
           <h2 id="support" className="text-2xl">Help and support</h2>
           <ul className="mt-4 space-y-2">
             {p.docsUrl && <li><a href={p.docsUrl} rel="noopener" className="underline">User guide</a></li>}
+            {p.githubRepo && <li><Link href={`/downloads/${p.slug}/whats-new`} className="underline">What&apos;s new, every version</Link></li>}
             {p.supportUrl && <li><a href={p.supportUrl} rel="noopener" className="underline">Report a bug on GitHub</a></li>}
             <li><Link href="/learn" className="underline">Tutorials and guides</Link></li>
           </ul>
