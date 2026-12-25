@@ -101,6 +101,7 @@ export async function syncGithubReleases(onlyProductId?: string) {
         added++;
         if (auto) published++;
       }
+      await tidyWaitingReleases(product.id);
       await db.product.update({ where: { id: product.id }, data: { lastSyncAt: new Date() } });
       if (published) await submitIndexNow([`/downloads/${product.slug}`, "/downloads"], `${product.name} release published`);
       results.push({
@@ -123,4 +124,17 @@ export async function syncGithubReleases(onlyProductId?: string) {
 /** True when a product's releases have not been checked recently. */
 export function syncDue(lastSyncAt: Date | null) {
   return !lastSyncAt || Date.now() - lastSyncAt.getTime() > SYNC_EVERY_MS;
+}
+
+/**
+ * Keeps "Waiting for approval" free of duplicates: of the test builds (pre-releases) still waiting, only the newest
+ * stays; releases with no downloadable file are set aside. Nothing published is touched, and set-aside
+ * releases can still be approved from the releases list.
+ */
+export async function tidyWaitingReleases(productId: string) {
+  const waiting = await db.release.findMany({ where: { productId, approved: false, withdrawn: false }, orderBy: { publishedAt: "desc" }, select: { id: true, channel: true, assetUrl: true } });
+  const newestBeta = waiting.find((r) => r.channel === "BETA" && r.assetUrl);
+  const drop = waiting.filter((r) => !r.assetUrl || (r.channel === "BETA" && r.id !== newestBeta?.id)).map((r) => r.id);
+  if (drop.length) await db.release.updateMany({ where: { id: { in: drop } }, data: { withdrawn: true } });
+  return drop.length;
 }

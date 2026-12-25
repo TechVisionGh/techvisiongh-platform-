@@ -65,6 +65,11 @@ async function main() {
     await removeFilipika(db);
     await db.setting.create({ data: { key: "remove-filipika:v1", value: { at: new Date().toISOString() } } });
   }
+  if (!(await db.setting.findUnique({ where: { key: "tidy-releases:v1" } }))) {
+    const { tidyReleases } = await import("./seed-tidy-releases");
+    await tidyReleases(db);
+    await db.setting.create({ data: { key: "tidy-releases:v1", value: { at: new Date().toISOString() } } });
+  }
   console.log("Seed up to date.");
 }
 

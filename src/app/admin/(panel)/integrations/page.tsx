@@ -29,9 +29,10 @@ export default async function IntegrationsPage({ searchParams }: { searchParams:
 
       <section aria-labelledby="pending" className="mt-12">
         <h2 id="pending" className="text-2xl">Waiting for approval</h2>
+        <p className="mt-2 text-muted">Older test builds are cleared from this list automatically, so only the newest one waits here.</p>
         {pending.length === 0 ? <p className="mt-2 text-muted">Nothing waiting.</p> : (
           <ul className="mt-3 space-y-2">
-            {pending.map((r) => <li key={r.id}><Link href={`/admin/r/releases/${r.id}`} className="underline">{r.product.name} {r.version}</Link> ({formatDate(r.publishedAt)})</li>)}
+            {pending.map((r) => <li key={r.id}><Link href={`/admin/r/releases/${r.id}`} className="underline">{r.product.name} {r.version}</Link> ({formatDate(r.publishedAt)}){r.channel === "BETA" ? ", test build (pre-release on GitHub): approve only if everyone should get it" : ""}</li>)}
           </ul>
         )}
       </section>
