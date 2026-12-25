@@ -37,7 +37,7 @@ export default async function CoursePage({ params, searchParams }: P) {
   const lessons = flatLessons(o);
   const minutes = lessons.reduce((n, l) => n + l.minutes, 0);
   const gateway = academyGateway();
-  const preview = lessons.find((l) => l.freePreview);
+  const previews = lessons.filter((l) => l.freePreview);
   const objectives = Array.isArray(o.objectives) ? (o.objectives as string[]) : [];
   const outcomes = Array.isArray(o.outcomes) ? (o.outcomes as string[]) : [];
   return (
@@ -119,7 +119,13 @@ export default async function CoursePage({ params, searchParams }: P) {
               {aidApps[0]?.status === "DECLINED" && <p className="mt-2 text-muted">Your last application was not approved{aidApps[0].staffNote ? `: ${aidApps[0].staffNote}` : "."}</p>}
             </div>
           )}
-          {!enrolled && preview && <p className="mt-6"><Link href={`/academy/learn/${o.slug}/${preview.id}`} className="underline">Try a free lesson: {preview.title}</Link></p>}
+          {!enrolled && previews.length > 0 && (
+            <div className="mt-6 border-t border-line pt-4">
+              <h3 className="text-lg font-semibold">Try before you pay</h3>
+              <p className="mt-1">The first {previews.length === 1 ? "lesson is" : `${previews.length} lessons are`} free for everyone, with no account needed:</p>
+              <ul className="mt-2 list-disc pl-6">{previews.map((l) => <li key={l.id}><Link href={`/academy/learn/${o.slug}/${l.id}`} className="underline">{l.title}</Link></li>)}</ul>
+            </div>
+          )}
         </section>
 
         <div className="mt-12 grid gap-12 lg:grid-cols-[1fr_22rem]">
@@ -135,7 +141,7 @@ export default async function CoursePage({ params, searchParams }: P) {
                     <details>
                       <summary className="cursor-pointer p-4 text-lg font-semibold">Module {i + 1}: {m.title} <span className="font-normal text-muted">({m.lessons.length} {m.lessons.length === 1 ? "lesson" : "lessons"}{m._count.questions ? ", quiz" : ""})</span></summary>
                       <ol className="list-decimal border-t border-line px-10 py-3">
-                        {m.lessons.map((l) => <li key={l.id} className="py-1">{l.title}{l.freePreview ? " (free preview)" : ""}{l.audioFile ? " (audio)" : ""}</li>)}
+                        {m.lessons.map((l) => <li key={l.id} className="py-1">{l.title}{l.freePreview ? " (free)" : ""}{l.audioFile ? " (audio)" : ""}</li>)}
                       </ol>
                     </details>
                   </li>

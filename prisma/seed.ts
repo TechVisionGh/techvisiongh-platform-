@@ -70,6 +70,11 @@ async function main() {
     await tidyReleases(db);
     await db.setting.create({ data: { key: "tidy-releases:v1", value: { at: new Date().toISOString() } } });
   }
+  if (!(await db.setting.findUnique({ where: { key: "free-lessons:v1" } }))) {
+    const { setFreeLessons } = await import("./seed-free-lessons");
+    await setFreeLessons(db);
+    await db.setting.create({ data: { key: "free-lessons:v1", value: { at: new Date().toISOString() } } });
+  }
   console.log("Seed up to date.");
 }
 

@@ -32,6 +32,15 @@ const num = (v: unknown, d: number) => (typeof v === "number" && Number.isFinite
 const arr = (v: unknown) => (Array.isArray(v) ? v : []);
 const idOf = (v: unknown, fallback: string) => (str(v, 120) || fallback).toLowerCase().replace(/[^a-z0-9._-]+/g, "-").slice(0, 120);
 
+/** How many lessons at the start of every course anyone can read before paying. */
+export const FREE_LESSONS = 2;
+
+/** Marks the first lessons of a course (with text) as free previews. */
+function markFreeLessons(modules: ImportModule[]) {
+  let left = FREE_LESSONS;
+  for (const m of modules) for (const l of m.lessons) { l.freePreview = left > 0 && !!l.content.trim(); if (l.freePreview) left--; }
+}
+
 // ---------- Academy JSON ----------
 
 function readQuestion(q: Record<string, unknown>, where: string, i: number, issues: Issue[]): ImportQuestion | null {
@@ -105,6 +114,7 @@ function readCourse(c: Record<string, unknown>, i: number, issues: Issue[], prog
     return { id: idOf(m.id, `m${mi + 1}`), title: mt, summary: str(m.summary ?? m.description, 50_000), passMark: pass(quiz.passMark ?? m.passMark, 70, mw, issues), lessons, quiz: questions(quiz.questions ?? m.questions, `${mw} quiz`, issues) };
   });
   if (!modules.length) issues.push({ level: "error", where, message: "The course has no modules." });
+  if (!modules.some((m) => m.lessons.some((l) => l.freePreview))) markFreeLessons(modules);
   const ex = (c.finalExamination ?? c.finalExam ?? c.exam) as Record<string, unknown> | undefined;
   const examQs = ex ? questions(ex.questions ?? ex.questionBank, `${where} final examination`, issues) : [];
   const per = ex ? Math.round(num(ex.questionsPerAttempt ?? ex.questionsPresented, Math.min(30, examQs.length))) : 0;
@@ -200,11 +210,11 @@ function fromManifestZip(files: Record<string, Uint8Array>, issues: Issue[]): Im
       if (introWords >= 25 || (!lessons.length && introWords)) {
         lessons.unshift({ id: `s${sectionNo}-m${ord(md)}-l0`, title: lessons.length ? `Introduction to ${mtitle}` : mtitle, content: textToMarkdown(mdesc.body), minutes: Math.max(1, Math.round(introWords / 130)), freePreview: false, audioTranscript: "" });
       }
-      lessons.forEach((l, k) => { l.freePreview = mi === 0 && k === 0; });
       if (!lessons.length) issues.push({ level: "warning", where: `${where} › ${mtitle}`, message: "The module has no lessons." });
       const firstSentence = (mdesc.body.split("\n").find((x) => x.trim().length > 30) ?? "").trim();
       return { id: `s${sectionNo}-m${ord(md)}`, title: mtitle, summary: firstSentence.length > 300 ? `${firstSentence.slice(0, 297).replace(/\s+\S*$/, "")}…` : firstSentence, passMark: 70, lessons, quiz: [] };
     });
+    markFreeLessons(modules);
     if (!modules.some((m) => m.quiz.length)) issues.push({ level: "warning", where, message: "No quiz questions yet. Students can complete it by finishing every lesson." });
     return {
       id: `${slugify(programme).slice(0, 60)}-s${sectionNo}`, slug: slugify(title).slice(0, 80), title, summary: desc.split("\n").find((l) => l.trim().length > 40)?.trim().slice(0, 300) ?? title,

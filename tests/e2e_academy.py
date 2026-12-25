@@ -80,6 +80,10 @@ with sync_playwright() as p:
         check("examinations approved and switched on", "15 final examinations approved" in ap.content())
         ap.get_by_role("button", name="Approve all lessons").click(); ap.wait_for_url("**lessons=12")
         check("lessons approved and shown", "12 lessons approved" in ap.content())
+        sp2.run(["npx", "tsx", "-e", "import('./prisma/seed-free-lessons').then(async m => { const { PrismaClient } = await import('@prisma/client'); const db = new PrismaClient(); await m.setFreeLessons(db); await db.$disconnect(); })"], check=True, capture_output=True)
+        free = sp2.run(["mysql", "-uroot", "tvgh", "-N", "-e", "SELECT c.externalId, COUNT(*) FROM CourseLesson l JOIN CourseModule m ON m.id=l.moduleId JOIN Course c ON c.id=m.courseId WHERE l.freePreview=1 AND c.externalId LIKE 'computer%' GROUP BY c.externalId"], capture_output=True, text=True).stdout.split("\n")
+        free = [r for r in free if r.strip()]
+        check("every course has exactly 2 free lessons", len(free) == 15 and all(r.endswith("\t2") for r in free), str(free[:3]))
 
     # ---- import the sample JSON course and publish it ----
     ap.goto(BASE + "/admin/academy/import")
@@ -105,8 +109,9 @@ with sync_playwright() as p:
     check("catalogue hides drafts", "Screenreader Basics" not in anon.content())
     anon.goto(BASE + "/academy/courses/getting-started-with-nvda"); axe(anon, "course page")
     check("course page shows the price", "GHS 60" in anon.content())
-    lesson_links = anon.get_by_role("link", name=re.compile("Try a free lesson"))
-    check("free preview offered", lesson_links.count() == 1)
+    check("free lessons offered before paying", "Try before you pay" in anon.content())
+    lesson_links = anon.get_by_role("link", name="Starting NVDA", exact=True)
+    check("free preview offered", lesson_links.count() >= 1)
     lesson_links.first.click(); anon.wait_for_url("**/academy/learn/**")
     check("free preview readable without an account", "Press Control Alt N" in anon.content())
     check("lesson shows Tech Vision GH as instructor", "Instructor: Tech Vision GH" in anon.inner_text("main"))
