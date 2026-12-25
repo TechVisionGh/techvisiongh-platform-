@@ -15,6 +15,7 @@ export default async function UsersPage() {
       <dl className="mt-4 max-w-3xl space-y-1 text-muted">
         <div><dt className="inline font-semibold text-ink">Administrator:</dt> <dd className="inline">everything, including users, settings, deleting and backups.</dd></div>
         <div><dt className="inline font-semibold text-ink">Editor:</dt> <dd className="inline">content, enquiries and messages; cannot delete content or manage users.</dd></div>
+        <div><dt className="inline font-semibold text-ink">Learner:</dt> <dd className="inline">Academy student; signs in at /academy only.</dd></div>
         <div><dt className="inline font-semibold text-ink">Client:</dt> <dd className="inline">client portal only, and only their own projects.</dd></div>
       </dl>
       <table className="table mt-8">
@@ -24,12 +25,12 @@ export default async function UsersPage() {
           {users.map((u) => (
             <tr key={u.id}>
               <td>{u.name}</td><td>{u.email}</td><td>{u.role.toLowerCase()}</td>
-              <td>{u.role === "CLIENT" ? "Not required" : u.mfaEnabled ? "On" : "Not set up yet"}</td>
+              <td>{u.role === "CLIENT" || u.role === "LEARNER" ? "Email code at sign-up" : u.mfaEnabled ? "On" : "Not set up yet"}</td>
               <td>{formatDate(u.createdAt)}</td>
               <td>
                 {u.id !== me.userId && (
                   <div className="flex flex-wrap gap-3">
-                    {u.role !== "CLIENT" && u.mfaEnabled && (
+                    {u.role !== "CLIENT" && u.role !== "LEARNER" && u.mfaEnabled && (
                       <form action={resetUserMfa.bind(null, u.id)}><ConfirmButton label="Reset two-step sign-in" className="underline" confirmText={`Reset two-step sign-in for ${u.name}? They will set it up again at next sign-in.`} /></form>
                     )}
                     <form action={deleteUser.bind(null, u.id)}><ConfirmButton label="Delete" className="text-danger underline" confirmText={`Delete the account for ${u.name}? This cannot be undone.`} /></form>

@@ -1,0 +1,270 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://techvisiongh.com/academy-import-schema.json",
+ "title": "Tech Vision GH Academy course package",
+ "description": "Version 1.0. One course, or several in 'courses'. Ids keep imports stable: importing again updates matching courses, modules, lessons and questions instead of copying them. Everything is imported as an unpublished draft.",
+ "type": "object",
+ "properties": {
+  "schemaVersion": {
+   "const": "1.0"
+  },
+  "programme": {
+   "type": "string",
+   "description": "Optional programme name shared by all courses."
+  },
+  "courses": {
+   "type": "array",
+   "items": {
+    "$ref": "#/$defs/course"
+   }
+  },
+  "course": {
+   "$ref": "#/$defs/course"
+  }
+ },
+ "$defs": {
+  "question": {
+   "type": "object",
+   "required": [
+    "prompt",
+    "options",
+    "correct"
+   ],
+   "properties": {
+    "id": {
+     "type": "string"
+    },
+    "type": {
+     "enum": [
+      "single",
+      "multiple",
+      "truefalse"
+     ],
+     "default": "single"
+    },
+    "prompt": {
+     "type": "string"
+    },
+    "options": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "minItems": 2
+    },
+    "correct": {
+     "description": "Index (0-based), option letter, option text, or an array of these for type 'multiple'.",
+     "oneOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "string"
+      },
+      {
+       "type": "array"
+      }
+     ]
+    },
+    "explanation": {
+     "type": "string"
+    },
+    "marks": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 20,
+     "default": 1
+    },
+    "difficulty": {
+     "type": "string"
+    }
+   }
+  },
+  "lesson": {
+   "type": "object",
+   "required": [
+    "title",
+    "content"
+   ],
+   "properties": {
+    "id": {
+     "type": "string"
+    },
+    "title": {
+     "type": "string"
+    },
+    "content": {
+     "type": "string",
+     "description": "Markdown. Text first: everything important must be in the text."
+    },
+    "minutes": {
+     "type": "integer"
+    },
+    "freePreview": {
+     "type": "boolean"
+    },
+    "audioTranscript": {
+     "type": "string"
+    }
+   }
+  },
+  "module": {
+   "type": "object",
+   "required": [
+    "title",
+    "lessons"
+   ],
+   "properties": {
+    "id": {
+     "type": "string"
+    },
+    "title": {
+     "type": "string"
+    },
+    "summary": {
+     "type": "string"
+    },
+    "lessons": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/lesson"
+     }
+    },
+    "quiz": {
+     "type": "object",
+     "properties": {
+      "passMark": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100,
+       "default": 70
+      },
+      "questions": {
+       "type": "array",
+       "items": {
+        "$ref": "#/$defs/question"
+       }
+      }
+     }
+    }
+   }
+  },
+  "course": {
+   "type": "object",
+   "required": [
+    "title",
+    "modules"
+   ],
+   "properties": {
+    "id": {
+     "type": "string"
+    },
+    "slug": {
+     "type": "string"
+    },
+    "title": {
+     "type": "string"
+    },
+    "summary": {
+     "type": "string"
+    },
+    "description": {
+     "type": "string"
+    },
+    "category": {
+     "type": "string"
+    },
+    "programme": {
+     "type": "string"
+    },
+    "programmeOrder": {
+     "type": "integer"
+    },
+    "level": {
+     "type": "string"
+    },
+    "audience": {
+     "type": "string"
+    },
+    "prerequisites": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "objectives": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "outcomes": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "instructor": {
+     "type": "string"
+    },
+    "duration": {
+     "type": "string"
+    },
+    "priceGhs": {
+     "type": "number",
+     "description": "Price in cedis. Leave out to use the price chosen when importing."
+    },
+    "sequential": {
+     "type": "boolean"
+    },
+    "certification": {
+     "type": "object",
+     "properties": {
+      "requireQuizzes": {
+       "type": "boolean",
+       "default": true
+      }
+     }
+    },
+    "modules": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/module"
+     }
+    },
+    "finalExamination": {
+     "type": "object",
+     "properties": {
+      "questionsPerAttempt": {
+       "type": "integer"
+      },
+      "durationMinutes": {
+       "type": "integer"
+      },
+      "passMark": {
+       "type": "integer"
+      },
+      "attempts": {
+       "type": "integer"
+      },
+      "retakeHours": {
+       "type": "integer"
+      },
+      "securityLevel": {
+       "enum": [
+        1,
+        2
+       ]
+      },
+      "questions": {
+       "type": "array",
+       "items": {
+        "$ref": "#/$defs/question"
+       }
+      }
+     }
+    }
+   }
+  }
+ }
+}

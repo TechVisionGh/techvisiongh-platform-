@@ -48,6 +48,7 @@ export async function loginAction(_: AdminState, fd: FormData): Promise<AdminSta
     };
   }
   const staff = isStaff(res.user.role);
+  if (res.user.role === "LEARNER") return { ok: false, message: "Academy student accounts sign in at techvisiongh.com/academy/sign-in.", values: { email } };
   if (portal && staff) return { ok: false, message: "Staff accounts sign in at the dashboard.", values: { email } };
   if (!portal && !staff) return { ok: false, message: "Client accounts sign in at the client portal.", values: { email } };
   const created = await createSession(res.user.id, false);

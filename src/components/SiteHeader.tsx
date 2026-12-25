@@ -23,6 +23,7 @@ export async function SiteHeader() {
     { label: "Services", href: "/services" },
     { label: "Accessibility and Innovation", href: "/accessibility-innovation" },
     { label: "Software Downloads", href: "/downloads" },
+    { label: "Academy", href: "/academy" },
     { label: "Learning and Resources", href: "/learn" },
     { label: "Contact", href: "/contact" },
   ];

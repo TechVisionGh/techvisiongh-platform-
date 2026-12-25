@@ -6,12 +6,14 @@ import { logoutAction } from "../actions";
 
 export default async function PanelLayout({ children }: { children: React.ReactNode }) {
   const s = await requireStaff();
-  const [newEnquiries, openSubs, pendingReleases, openTickets, pausedSites] = await Promise.all([
+  const [newEnquiries, openSubs, pendingReleases, openTickets, pausedSites, aidWaiting, reviewsWaiting] = await Promise.all([
     db.enquiry.count({ where: { status: "NEW" } }),
     db.submission.count({ where: { handled: false } }),
     db.release.count({ where: { approved: false, withdrawn: false } }),
     db.ticket.count({ where: { status: { not: "resolved" } } }),
     import("@/lib/paylock/overview").then((m) => m.paylockOverview()).then((o) => o.paused.length).catch(() => 0),
+    db.aidApplication.count({ where: { status: "PENDING" } }),
+    db.examAttempt.count({ where: { status: "REVIEW" } }),
   ]);
   const admin = s.user.role === "ADMIN";
   const groups: { title: string; links: { href: string; label: string; count?: number; adminOnly?: boolean }[] }[] = [
@@ -26,6 +28,13 @@ export default async function PanelLayout({ children }: { children: React.ReactN
       { href: "/admin/paylock", label: "Instalment plans and companies", count: pausedSites },
       { href: "/admin/enquiries", label: "Project requests (create plans here)" },
       { href: "/paylock-guide", label: "PayLock guide" },
+    ] },
+    { title: "Academy", links: [
+      { href: "/admin/academy", label: "Courses" },
+      { href: "/admin/academy/import", label: "Import courses" },
+      { href: "/admin/academy/aid", label: "Financial aid", count: aidWaiting },
+      { href: "/admin/academy/reviews", label: "Examination reviews", count: reviewsWaiting },
+      { href: "/admin/academy/learners", label: "Students and payments" },
     ] },
     { title: "Content", links: [
       ...RESOURCES.map((r) => ({ href: `/admin/r/${r.key}`, label: r.label, count: r.key === "releases" ? pendingReleases : undefined })),

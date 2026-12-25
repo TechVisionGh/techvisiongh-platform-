@@ -21,7 +21,7 @@ const config: NextConfig = {
       { protocol: "https", hostname: "raw.githubusercontent.com" },
     ],
   },
-  experimental: { serverActions: { bodySizeLimit: "16mb" } },
+  experimental: { serverActions: { bodySizeLimit: "64mb" } },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },

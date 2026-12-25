@@ -40,20 +40,18 @@ export default async function LearnPage({ searchParams }: { searchParams: Promis
           Courses, tutorials and documentation, written to work with screen readers. Every video comes with a transcript.
         </PageIntro>
       </div>
-      {filipika && (
-        <section aria-labelledby="filipika" className="card mt-10 grid gap-4 p-6 md:grid-cols-[1fr_auto] md:items-center">
-          <div>
-            <h2 id="filipika" className="text-2xl">Full courses on Filipika</h2>
-            <p className="mt-2 text-muted">
-              Filipika, our learning platform, teaches Windows, Microsoft Office, Google Workspace, Zoom and Teams through the screen reader, in 14 course modules with financial aid available.
-            </p>
-          </div>
-          <div className="flex flex-wrap gap-3">
-            <a href={filipika.websiteUrl} className="btn btn-primary" rel="noopener">Browse courses on Filipika<span className="sr-only"> (filipika.org)</span></a>
-            <Link href="/ecosystem/filipika" className="btn btn-ghost">About Filipika</Link>
-          </div>
-        </section>
-      )}
+      <section aria-labelledby="academy" className="card mt-10 grid gap-4 p-6 md:grid-cols-[1fr_auto] md:items-center">
+        <div>
+          <h2 id="academy" className="text-2xl">Full courses in the Tech Vision GH Academy</h2>
+          <p className="mt-2 text-muted">
+            The Academy, built with our Filipika learning platform, teaches Windows, Microsoft Office, the web, Google Workspace, Zoom and Teams through the screen reader, with progress tracking, quizzes and certificates. Financial aid is available.
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-3">
+          <Link href="/academy" className="btn btn-primary">Browse Academy courses</Link>
+          {filipika && <Link href="/ecosystem/filipika" className="btn btn-ghost">About Filipika</Link>}
+        </div>
+      </section>
       <form role="search" method="get" className="mt-12 flex max-w-xl items-end gap-3">
         <div className="field flex-1"><label htmlFor="learn-q">Search resources</label><input id="learn-q" name="q" type="search" defaultValue={q} className="input" /></div>
         <button className="btn btn-primary" type="submit">Search</button>

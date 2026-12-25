@@ -37,7 +37,7 @@ def only_latest_download(page_html):
     import re
     return len(set(re.findall(r'/api/download/[a-z0-9]+', page_html))) <= 1
 
-PUBLIC = ["/", "/about", "/about/founder", "/about/founder/cv", "/ecosystem/filipika", "/ecosystem", "/ecosystem/netwave-store", "/apps", "/projects", "/projects/kasa-screen-reader",
+PUBLIC = ["/", "/academy", "/academy/verify", "/about", "/about/founder", "/about/founder/cv", "/ecosystem/filipika", "/ecosystem", "/ecosystem/netwave-store", "/apps", "/projects", "/projects/kasa-screen-reader",
           "/projects/go-drops-logistics", "/services", "/services/school-management-software", "/accessibility-innovation",
           "/accessibility-innovation/research/whatsapp-accessibility-with-nvda", "/downloads", "/downloads/kasa-screen-reader",
           "/downloads/kasa-assistant", "/learn", "/learn/getting-started-with-kasa-screen-reader", "/search?q=kasa", "/contact",

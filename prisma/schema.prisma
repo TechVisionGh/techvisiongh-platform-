@@ -13,6 +13,7 @@ enum Role {
   ADMIN
   EDITOR
   CLIENT
+  LEARNER
 }
 
 enum Ownership {
@@ -90,37 +91,47 @@ enum SubmissionKind {
 }
 
 model User {
-  id           String    @id @default(cuid())
-  email        String    @unique
-  name         String
-  passwordHash String
-  role         Role      @default(CLIENT)
-  totpSecret   String?
-  mfaEnabled   Boolean   @default(false)
-  mfaMethod    String    @default("totp") @db.VarChar(10)
-  failedLogins Int       @default(0)
-  lockedUntil  DateTime?
-  createdAt    DateTime  @default(now())
-  updatedAt    DateTime  @updatedAt
-  sessions     Session[]
-  enquiries    Enquiry[]
-  auditLogs    AuditLog[]
-  tickets      Ticket[]
+  id              String           @id @default(cuid())
+  email           String           @unique
+  name            String
+  passwordHash    String
+  role            Role             @default(CLIENT)
+  totpSecret      String?
+  mfaEnabled      Boolean          @default(false)
+  mfaMethod       String           @default("totp") @db.VarChar(10)
+  failedLogins    Int              @default(0)
+  lockedUntil     DateTime?
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+  sessions        Session[]
+  enquiries       Enquiry[]
+  auditLogs       AuditLog[]
+  tickets         Ticket[]
+  emailVerifiedAt DateTime?
+  resetCodeHash   String?          @db.VarChar(64)
+  resetExpires    DateTime?
+  resetAttempts   Int              @default(0)
+  enrollments     Enrollment[]
+  lessonProgress  LessonProgress[]
+  examAttempts    ExamAttempt[]
+  certificates    Certificate[]
+  coursePayments  CoursePayment[]
+  aidApplications AidApplication[]
 }
 
 model Session {
-  id         String   @id @default(cuid())
-  tokenHash  String   @unique
-  userId     String
-  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  mfaPassed  Boolean  @default(false)
+  id                String    @id @default(cuid())
+  tokenHash         String    @unique
+  userId            String
+  user              User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  mfaPassed         Boolean   @default(false)
   emailCodeHash     String?   @db.VarChar(64)
   emailCodeExpires  DateTime?
   emailCodeSentAt   DateTime?
   emailCodeAttempts Int       @default(0)
-  expiresAt  DateTime
-  createdAt  DateTime @default(now())
-  userAgent  String?  @db.VarChar(255)
+  expiresAt         DateTime
+  createdAt         DateTime  @default(now())
+  userAgent         String?   @db.VarChar(255)
 
   @@index([userId])
 }
@@ -154,53 +165,53 @@ model Business {
 }
 
 model Project {
-  id                  String          @id @default(cuid())
-  slug                String          @unique
-  name                String
-  summary             String          @db.Text
-  clientName          String          @default("")
-  ownership           Ownership       @default(OWNED)
-  industry            String          @default("")
-  country             String          @default("Ghana")
-  category            ProjectCategory
-  status              ProjectStatus   @default(IN_DEVELOPMENT)
-  launchDate          DateTime?
-  technologies        Json // string[]
-  features            Json // string[]
-  problem             String          @default("") @db.Text
-  objectives          String          @default("") @db.Text
-  approach            String          @default("") @db.Text
-  architecture        String          @default("") @db.Text
-  experience          String          @default("") @db.Text
-  accessibility       String          @default("") @db.Text
-  challenges          String          @default("") @db.Text
-  solutions           String          @default("") @db.Text
-  outcomes            String          @default("") @db.Text
-  websiteUrl          String          @default("")
-  downloadUrl         String          @default("")
-  repoUrl             String          @default("")
-  videoUrl            String          @default("")
-  coverImage          String          @default("")
-  coverAlt            String          @default("")
-  gallery             Json // [{ "src": string, "alt": string }]
-  featured            Boolean         @default(false)
-  published           Boolean         @default(false)
-  clientApproved      Boolean         @default(false) // publication permission from the client
-  confidential        Boolean         @default(false) // never published; internal record only
-  requirements        String          @default("") @db.Text
-  decisions           String          @default("") @db.Text
-  relatedServices     Json? // service slugs
-  directory           String          @default("")
-  logoUrl             String          @default("")
-  logoAlt             String          @default("")
-  needsReview         String          @default("") @db.Text // notes for the administrator
-  sortOrder           Int             @default(0)
-  seoTitle            String          @default("")
-  seoDescription      String          @default("") @db.VarChar(320)
-  businessId          String?
-  business            Business?       @relation(fields: [businessId], references: [id], onDelete: SetNull)
-  createdAt           DateTime        @default(now())
-  updatedAt           DateTime        @updatedAt
+  id              String          @id @default(cuid())
+  slug            String          @unique
+  name            String
+  summary         String          @db.Text
+  clientName      String          @default("")
+  ownership       Ownership       @default(OWNED)
+  industry        String          @default("")
+  country         String          @default("Ghana")
+  category        ProjectCategory
+  status          ProjectStatus   @default(IN_DEVELOPMENT)
+  launchDate      DateTime?
+  technologies    Json // string[]
+  features        Json // string[]
+  problem         String          @default("") @db.Text
+  objectives      String          @default("") @db.Text
+  approach        String          @default("") @db.Text
+  architecture    String          @default("") @db.Text
+  experience      String          @default("") @db.Text
+  accessibility   String          @default("") @db.Text
+  challenges      String          @default("") @db.Text
+  solutions       String          @default("") @db.Text
+  outcomes        String          @default("") @db.Text
+  websiteUrl      String          @default("")
+  downloadUrl     String          @default("")
+  repoUrl         String          @default("")
+  videoUrl        String          @default("")
+  coverImage      String          @default("")
+  coverAlt        String          @default("")
+  gallery         Json // [{ "src": string, "alt": string }]
+  featured        Boolean         @default(false)
+  published       Boolean         @default(false)
+  clientApproved  Boolean         @default(false) // publication permission from the client
+  confidential    Boolean         @default(false) // never published; internal record only
+  requirements    String          @default("") @db.Text
+  decisions       String          @default("") @db.Text
+  relatedServices Json? // service slugs
+  directory       String          @default("")
+  logoUrl         String          @default("")
+  logoAlt         String          @default("")
+  needsReview     String          @default("") @db.Text // notes for the administrator
+  sortOrder       Int             @default(0)
+  seoTitle        String          @default("")
+  seoDescription  String          @default("") @db.VarChar(320)
+  businessId      String?
+  business        Business?       @relation(fields: [businessId], references: [id], onDelete: SetNull)
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
 }
 
 model Service {
@@ -323,39 +334,39 @@ model Testimonial {
 }
 
 model Enquiry {
-  id                 String        @id @default(cuid())
-  reference          String        @unique
+  id                 String           @id @default(cuid())
+  reference          String           @unique
   projectType        String
-  businessName       String        @default("")
-  industry           String        @default("")
-  functionality      String        @db.Text
-  audience           String        @default("") @db.Text
-  platform           String        @default("")
-  budgetAmount       Decimal?      @db.Decimal(12, 2)
-  currency           String        @default("GHS")
+  businessName       String           @default("")
+  industry           String           @default("")
+  functionality      String           @db.Text
+  audience           String           @default("") @db.Text
+  platform           String           @default("")
+  budgetAmount       Decimal?         @db.Decimal(12, 2)
+  currency           String           @default("GHS")
   completionDate     DateTime?
-  paymentPreference  String        @default("")
-  accessibilityNeeds String        @default("") @db.Text
-  existingUrl        String        @default("")
+  paymentPreference  String           @default("")
+  accessibilityNeeds String           @default("") @db.Text
+  existingUrl        String           @default("")
   name               String
   email              String
-  phone              String        @default("")
+  phone              String           @default("")
   attachments        Json // [{ "stored": string, "original": string, "size": number, "type": string }]
-  status             EnquiryStatus @default(NEW)
-  internalNotes      String        @default("") @db.Text
-  clientMessage      String        @default("") @db.Text // shown to the client in the portal
-  quoteAmount        Decimal?      @db.Decimal(12, 2)
-  quoteCurrency      String        @default("GHS")
+  status             EnquiryStatus    @default(NEW)
+  internalNotes      String           @default("") @db.Text
+  clientMessage      String           @default("") @db.Text // shown to the client in the portal
+  quoteAmount        Decimal?         @db.Decimal(12, 2)
+  quoteCurrency      String           @default("GHS")
   milestones         Json // [{ "title": string, "status": "pending" | "in-progress" | "done" }]
-  kind               String        @default("detailed") // quick | detailed
-  deliveryInfo       String        @default("") @db.Text // shown to the client
+  kind               String           @default("detailed") // quick | detailed
+  deliveryInfo       String           @default("") @db.Text // shown to the client
   invoices           Invoice[]
   messages           Message[]
   documents          ClientDocument[]
   clientUserId       String?
-  clientUser         User?         @relation(fields: [clientUserId], references: [id], onDelete: SetNull)
-  createdAt          DateTime      @default(now())
-  updatedAt          DateTime      @updatedAt
+  clientUser         User?            @relation(fields: [clientUserId], references: [id], onDelete: SetNull)
+  createdAt          DateTime         @default(now())
+  updatedAt          DateTime         @updatedAt
 
   @@index([email])
 }
@@ -565,34 +576,36 @@ enum PaylockPlan {
 }
 
 model PaylockAgency {
-  id             String                    @id @default(cuid())
-  slug           String                    @unique
-  name           String
-  email          String
-  phone          String                    @default("")
-  ownerUserId    String?
-  plan           PaylockPlan               @default(MANAGED)
-  gateway        String                    @default("bridge") // bridge | paystack (OWN_GATEWAY only)
-  gatewaySecrets Json? // AES-256-GCM sealed keys, never shown again
-  monthlyFee     Decimal                   @default(0) @db.Decimal(12, 2)
-  feeCurrency    String                    @default("GHS")
-  paidUntil      DateTime? // subscription paid up to this date (OWN_GATEWAY)
-  apiKeyHash     String?                   @unique @db.VarChar(64)
-  apiKeyHint     String                    @default("") @db.VarChar(16) // last characters, to recognise a key
-  selfSignup     Boolean                   @default(false)
+  id              String                       @id @default(cuid())
+  slug            String                       @unique
+  name            String
+  email           String
+  phone           String                       @default("")
+  ownerUserId     String?
+  plan            PaylockPlan                  @default(MANAGED)
+  gateway         String                       @default("bridge") // bridge | paystack (OWN_GATEWAY only)
+  gatewaySecrets  Json? // AES-256-GCM sealed keys, never shown again
+  monthlyFee      Decimal                      @default(0) @db.Decimal(12, 2)
+  feeCurrency     String                       @default("GHS")
+  paidUntil       DateTime? // subscription paid up to this date (OWN_GATEWAY)
+  apiKeyHash      String?                      @unique @db.VarChar(64)
+  apiKeyHint      String                       @default("") @db.VarChar(16) // last characters, to recognise a key
+  selfSignup      Boolean                      @default(false)
   emailVerifiedAt DateTime?
-  webhookUrl     String                    @default("") @db.VarChar(500)
-  webhookSecret  Json? // sealed; used to sign notifications to the company's own systems
-  active         Boolean                   @default(true)
-  sites          PaylockSite[]
-  subscriptions  PaylockSubscriptionPayment[]
-  feeReminders   PaylockFeeReminder[]
-  feePayments    PaylockFeePayment[]
-  createdAt      DateTime                  @default(now())
-  updatedAt      DateTime                  @updatedAt
+  webhookUrl      String                       @default("") @db.VarChar(500)
+  webhookSecret   Json? // sealed; used to sign notifications to the company's own systems
+  active          Boolean                      @default(true)
+  sites           PaylockSite[]
+  subscriptions   PaylockSubscriptionPayment[]
+  feeReminders    PaylockFeeReminder[]
+  feePayments     PaylockFeePayment[]
+  createdAt       DateTime                     @default(now())
+  updatedAt       DateTime                     @updatedAt
 }
 
-/** Reminders to a company about its monthly fee, once per stage and channel for each paid-up period. */
+/**
+ * Reminders to a company about its monthly fee, once per stage and channel for each paid-up period.
+ */
 model PaylockFeeReminder {
   id        String        @id @default(cuid())
   agencyId  String
@@ -606,7 +619,9 @@ model PaylockFeeReminder {
   @@unique([agencyId, periodEnd, kind, channel])
 }
 
-/** Online payments of the monthly fee, made by a company to Tech Vision GH's Bridge account. */
+/**
+ * Online payments of the monthly fee, made by a company to Tech Vision GH's Bridge account.
+ */
 model PaylockFeePayment {
   id          String        @id @default(cuid())
   agencyId    String
@@ -622,7 +637,9 @@ model PaylockFeePayment {
   @@index([agencyId])
 }
 
-/** Monthly fees a company paid to Tech Vision GH. */
+/**
+ * Monthly fees a company paid to Tech Vision GH.
+ */
 model PaylockSubscriptionPayment {
   id        String        @id @default(cuid())
   agencyId  String
@@ -638,31 +655,31 @@ model PaylockSubscriptionPayment {
 }
 
 model PaylockSite {
-  id           String               @id @default(cuid())
-  agencyId     String
-  agency       PaylockAgency        @relation(fields: [agencyId], references: [id], onDelete: Cascade)
-  siteKey      String               @unique @db.VarChar(40) // public key placed in the snippet
-  name         String
-  domain       String               @default("") // allowed origin, e.g. clientsite.com
-  clientName   String
-  clientEmail  String               @default("")
-  clientPhone  String               @default("") // for SMS / WhatsApp reminders
-  currency     String               @default("GHS")
-  warnDays     Int                  @default(0) // days overdue before the banner shows
-  graceDays    Int                  @default(7) // days overdue before the site locks
-  override     PaylockOverride      @default(AUTO)
-  credit       Decimal              @default(0) @db.Decimal(12, 2) // part-payment not yet enough for an instalment
-  enquiryId    String? // optional link to a Tech Vision GH project
+  id               String              @id @default(cuid())
+  agencyId         String
+  agency           PaylockAgency       @relation(fields: [agencyId], references: [id], onDelete: Cascade)
+  siteKey          String              @unique @db.VarChar(40) // public key placed in the snippet
+  name             String
+  domain           String              @default("") // allowed origin, e.g. clientsite.com
+  clientName       String
+  clientEmail      String              @default("")
+  clientPhone      String              @default("") // for SMS / WhatsApp reminders
+  currency         String              @default("GHS")
+  warnDays         Int                 @default(0) // days overdue before the banner shows
+  graceDays        Int                 @default(7) // days overdue before the site locks
+  override         PaylockOverride     @default(AUTO)
+  credit           Decimal             @default(0) @db.Decimal(12, 2) // part-payment not yet enough for an instalment
+  enquiryId        String? // optional link to a Tech Vision GH project
   firstSeenAt      DateTime? // first time the code was seen working on the website; watching starts then
   lastSeenAt       DateTime? // last check-in from the code on the website
   codeCheckedAt    DateTime? // last daily scan of the website
   codeMissingSince DateTime? // set when the daily scan finds the code gone; cleared when it is back
-  lastState        String               @default("") // ok | warn | locked, for change notifications
-  instalments  PaylockInstalment[]
-  payments     PaylockPayment[]
-  reminders    PaylockReminder[]
-  createdAt    DateTime             @default(now())
-  updatedAt    DateTime             @updatedAt
+  lastState        String              @default("") // ok | warn | locked, for change notifications
+  instalments      PaylockInstalment[]
+  payments         PaylockPayment[]
+  reminders        PaylockReminder[]
+  createdAt        DateTime            @default(now())
+  updatedAt        DateTime            @updatedAt
 
   @@index([agencyId])
 }
@@ -708,4 +725,251 @@ model PaylockReminder {
   sentAt       DateTime    @default(now())
 
   @@unique([instalmentId, kind, channel])
+}
+
+// ---------- Tech Vision GH Academy ----------
+
+model Course {
+  id              String           @id @default(cuid())
+  externalId      String?          @unique @db.VarChar(120)
+  slug            String           @unique
+  title           String
+  summary         String           @db.Text
+  description     String           @default("") @db.LongText
+  category        String           @default("")
+  programme       String           @default("")
+  programmeOrder  Int              @default(0)
+  level           String           @default("Beginner")
+  audience        String           @default("") @db.Text
+  prerequisites   String           @default("") @db.Text
+  objectives      Json?
+  outcomes        Json?
+  instructorName  String           @default("")
+  durationLabel   String           @default("")
+  pricePesewas    Int              @default(0)
+  aidAvailable    Boolean          @default(true)
+  sequential      Boolean          @default(false)
+  published       Boolean          @default(false)
+  archived        Boolean          @default(false)
+  featured        Boolean          @default(false)
+  position        Int              @default(0)
+  // Final examination (optional). Correct answers stay in Question rows, never sent to the browser.
+  examEnabled     Boolean          @default(false)
+  examQuestions   Int              @default(30)
+  examMinutes     Int              @default(45)
+  examPassMark    Int              @default(75)
+  examAttempts    Int              @default(3)
+  examRetakeHours Int              @default(24)
+  examSecurity    Int              @default(2)
+  requireQuizzes  Boolean          @default(true)
+  seoTitle        String           @default("")
+  seoDescription  String           @default("") @db.Text
+  importId        String?
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+  modules         CourseModule[]
+  questions       Question[]
+  enrollments     Enrollment[]
+  payments        CoursePayment[]
+  aidApplications AidApplication[]
+  attempts        ExamAttempt[]
+  certificates    Certificate[]
+
+  @@index([published, archived, position])
+}
+
+model CourseModule {
+  id           String         @id @default(cuid())
+  externalId   String?        @db.VarChar(120)
+  courseId     String
+  course       Course         @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  position     Int            @default(0)
+  title        String
+  summary      String         @default("") @db.LongText
+  quizPassMark Int            @default(70)
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+  lessons      CourseLesson[]
+  questions    Question[]
+  attempts     ExamAttempt[]
+
+  @@unique([courseId, externalId])
+  @@index([courseId, position])
+}
+
+model CourseLesson {
+  id              String           @id @default(cuid())
+  externalId      String?          @db.VarChar(120)
+  moduleId        String
+  module          CourseModule     @relation(fields: [moduleId], references: [id], onDelete: Cascade)
+  position        Int              @default(0)
+  title           String
+  body            String           @default("") @db.LongText
+  minutes         Int              @default(0)
+  audioFile       String           @default("")
+  audioMime       String           @default("")
+  audioBytes      Int              @default(0)
+  audioTranscript String           @default("") @db.LongText
+  videoUrl        String           @default("")
+  videoTranscript String           @default("") @db.LongText
+  freePreview     Boolean          @default(false)
+  published       Boolean          @default(true)
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+  progress        LessonProgress[]
+
+  @@unique([moduleId, externalId])
+  @@index([moduleId, position])
+}
+
+/// One question in a module quiz (moduleId set) or in the course's final examination bank (bank FINAL).
+model Question {
+  id          String        @id @default(cuid())
+  externalId  String?       @db.VarChar(120)
+  courseId    String
+  course      Course        @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  moduleId    String?
+  module      CourseModule? @relation(fields: [moduleId], references: [id], onDelete: Cascade)
+  bank        String        @default("QUIZ") @db.VarChar(8)
+  type        String        @default("single") @db.VarChar(10)
+  position    Int           @default(0)
+  prompt      String        @db.Text
+  options     Json
+  correct     Json
+  explanation String        @default("") @db.Text
+  marks       Int           @default(1)
+  difficulty  String        @default("") @db.VarChar(12)
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  @@unique([courseId, externalId])
+  @@index([courseId, bank, moduleId, position])
+}
+
+model Enrollment {
+  id           String    @id @default(cuid())
+  userId       String
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  courseId     String
+  course       Course    @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  source       String    @default("PAID") @db.VarChar(10)
+  createdAt    DateTime  @default(now())
+  lastLessonId String?
+  completedAt  DateTime?
+
+  @@unique([userId, courseId])
+}
+
+model LessonProgress {
+  id          String       @id @default(cuid())
+  userId      String
+  user        User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lessonId    String
+  lesson      CourseLesson @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  completedAt DateTime     @default(now())
+
+  @@unique([userId, lessonId])
+}
+
+/// A quiz or final examination attempt. The server holds the question order, the deadline and the score.
+model ExamAttempt {
+  id            String         @id @default(cuid())
+  userId        String
+  user          User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  courseId      String
+  course        Course         @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  moduleId      String?
+  module        CourseModule?  @relation(fields: [moduleId], references: [id], onDelete: Cascade)
+  kind          String         @db.VarChar(6)
+  questionIds   Json
+  optionOrder   Json
+  answers       Json?
+  security      Int            @default(1)
+  startedAt     DateTime       @default(now())
+  deadline      DateTime?
+  submittedAt   DateTime?
+  score         Int?
+  total         Int?
+  percent       Int?
+  passed        Boolean?
+  status        String         @default("OPEN") @db.VarChar(10)
+  incidentCount Int            @default(0)
+  reviewNote    String         @default("") @db.Text
+  incidents     ExamIncident[]
+
+  @@index([userId, courseId, kind, moduleId])
+  @@index([status])
+}
+
+model ExamIncident {
+  id         String      @id @default(cuid())
+  attemptId  String
+  attempt    ExamAttempt @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+  type       String      @db.VarChar(20)
+  durationMs Int         @default(0)
+  createdAt  DateTime    @default(now())
+
+  @@index([attemptId])
+}
+
+model Certificate {
+  id            String   @id @default(cuid())
+  code          String   @unique @db.VarChar(24)
+  userId        String
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  courseId      String
+  course        Course   @relation(fields: [courseId], references: [id], onDelete: Restrict)
+  recipientName String
+  courseTitle   String
+  kind          String   @default("Completion")
+  grade         Int?
+  issuedAt      DateTime @default(now())
+  status        String   @default("VALID") @db.VarChar(10)
+  statusReason  String   @default("") @db.Text
+  showName      Boolean  @default(true)
+
+  @@unique([userId, courseId])
+}
+
+model CoursePayment {
+  id            String    @id @default(cuid())
+  reference     String    @unique @db.VarChar(40)
+  userId        String
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  courseId      String
+  course        Course    @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  amountPesewas Int
+  provider      String    @db.VarChar(12)
+  status        String    @default("PENDING") @db.VarChar(12)
+  createdAt     DateTime  @default(now())
+  confirmedAt   DateTime?
+
+  @@index([userId, courseId])
+}
+
+model AidApplication {
+  id              String    @id @default(cuid())
+  userId          String
+  user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  courseId        String
+  course          Course    @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  reason          String    @db.Text
+  canPayPesewas   Int       @default(0)
+  status          String    @default("PENDING") @db.VarChar(10)
+  approvedPesewas Int?
+  staffNote       String    @default("") @db.Text
+  createdAt       DateTime  @default(now())
+  decidedAt       DateTime?
+
+  @@index([status, createdAt])
+  @@index([userId, courseId])
+}
+
+model CourseImport {
+  id        String   @id @default(cuid())
+  userId    String
+  fileName  String
+  format    String   @db.VarChar(12)
+  summary   String   @db.Text
+  createdAt DateTime @default(now())
 }

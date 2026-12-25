@@ -1,0 +1,103 @@
+{
+ "schemaVersion": "1.0",
+ "course": {
+  "id": "sample-nvda-start",
+  "title": "Getting started with NVDA",
+  "summary": "Install NVDA and learn the keys you will use every day.",
+  "description": "A short sample course that shows every part of the import format.",
+  "level": "Beginner",
+  "priceGhs": 60,
+  "objectives": [
+   "Start and stop NVDA",
+   "Read text with the NVDA key"
+  ],
+  "modules": [
+   {
+    "id": "m1",
+    "title": "First steps",
+    "lessons": [
+     {
+      "id": "l1",
+      "title": "Starting NVDA",
+      "minutes": 5,
+      "freePreview": true,
+      "content": "## Start NVDA\n\nPress Control Alt N to start NVDA.\n\n1. Press Control Alt N.\n2. Wait for the start-up sound."
+     },
+     {
+      "id": "l2",
+      "title": "Stopping speech",
+      "minutes": 3,
+      "content": "Press Control to stop speech at any time."
+     }
+    ],
+    "quiz": {
+     "passMark": 70,
+     "questions": [
+      {
+       "id": "q1",
+       "type": "single",
+       "prompt": "Which keys start NVDA?",
+       "options": [
+        "Control Alt N",
+        "Alt F4",
+        "Windows D"
+       ],
+       "correct": 0,
+       "explanation": "Control Alt N is the default shortcut."
+      },
+      {
+       "id": "q2",
+       "type": "truefalse",
+       "prompt": "Pressing Control stops speech.",
+       "correct": "True"
+      }
+     ]
+    }
+   }
+  ],
+  "finalExamination": {
+   "questionsPerAttempt": 2,
+   "durationMinutes": 10,
+   "passMark": 75,
+   "attempts": 3,
+   "retakeHours": 24,
+   "securityLevel": 2,
+   "questions": [
+    {
+     "id": "e1",
+     "prompt": "Which key stops speech?",
+     "options": [
+      "Control",
+      "Shift",
+      "Tab"
+     ],
+     "correct": 0
+    },
+    {
+     "id": "e2",
+     "type": "multiple",
+     "prompt": "Which of these are NVDA modifier keys by default?",
+     "options": [
+      "Insert",
+      "Caps Lock",
+      "Escape"
+     ],
+     "correct": [
+      0,
+      1
+     ]
+    },
+    {
+     "id": "e3",
+     "prompt": "Which keys start NVDA?",
+     "options": [
+      "Control Alt N",
+      "Alt Tab",
+      "Windows L"
+     ],
+     "correct": "Control Alt N"
+    }
+   ]
+  }
+ }
+}
