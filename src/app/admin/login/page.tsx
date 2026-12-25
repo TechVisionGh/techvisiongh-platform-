@@ -13,7 +13,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
         <Input f={{ name: "email", label: "Email address", type: "email", autoComplete: "username", required: true }} />
         <Input f={{ name: "password", label: "Password", type: "password", autoComplete: "current-password", required: true }} />
       </ActionForm>
-      <p className="mt-6 text-sm text-muted">After your password you will be asked for a code from your authenticator app.</p>
+      <p className="mt-6 text-sm text-muted">After your password we email you a 6-digit code to finish signing in.</p>
     </AuthShell>
   );
 }
