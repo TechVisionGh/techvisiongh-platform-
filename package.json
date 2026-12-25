@@ -25,7 +25,7 @@
     "bcryptjs": "^3.0.3",
     "marked": "^18.4.2",
     "next": "^15.5.31",
-    "nodemailer": "^10.6.9",
+    "nodemailer": "^10.6.11",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "sanitize-html": "^2.19.0",
