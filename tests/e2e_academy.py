@@ -96,6 +96,10 @@ with sync_playwright() as p:
     check("exam on from the package", ap.get_by_label("Students must pass a final examination for the certificate").is_checked())
     axe(ap, "admin course editor")
 
+    anon.goto(BASE + "/"); check("home page shows the Academy", anon.get_by_role("heading", name="Learn the computer with your screen reader").count() == 1 and "Getting started with NVDA" in anon.content())
+    check("home page has no Filipika", "filipika" not in anon.content().lower())
+    r = anon.request.get(BASE + "/ecosystem/filipika", max_redirects=0)
+    check("old Filipika page sends visitors to the Academy", r.status in (301, 308) and r.headers.get("location", "").endswith("/academy"))
     anon.goto(BASE + "/academy"); axe(anon, "academy catalogue")
     check("catalogue lists the published course", "Getting started with NVDA" in anon.content())
     check("catalogue hides drafts", "Screenreader Basics" not in anon.content())

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { canPreview } from "@/lib/auth";
 import { pageMetadata } from "@/lib/seo";
@@ -25,7 +25,12 @@ export async function generateMetadata({ params }: Props) {
 
 export default async function BusinessPage({ params }: Props) {
   const b = await load((await params).slug);
-  if (!b) notFound();
+  if (!b) {
+    // A platform that was removed may have a saved redirect, for example to the Academy.
+    const r = await db.redirect.findUnique({ where: { fromPath: `/ecosystem/${(await params).slug}` } }).catch(() => null);
+    if (r) permanentRedirect(r.toPath);
+    notFound();
+  }
   const caps = capabilities(b.capabilities);
   const groups = (["live", "in-development", "planned"] as const).map((s) => ({ state: s, items: caps.filter((c) => c.state === s) })).filter((g) => g.items.length);
 

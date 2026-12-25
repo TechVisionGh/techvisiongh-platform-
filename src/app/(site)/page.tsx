@@ -9,6 +9,7 @@ import { BrowserFrame, hostOf, srcSetFor } from "@/components/Shots";
 import { ProductTabs, type TabItem } from "@/components/ProductTabs";
 import { StatusTag } from "@/components/Status";
 import { Testimonials } from "@/components/Testimonials";
+import { formatGhs } from "@/lib/academy/money";
 
 export async function generateMetadata(): Promise<Metadata> {
   return pageMetadata({
@@ -20,7 +21,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function HomePage() {
-  const [settings, businesses, featured, services, products, latest, releaseCount, testimonials] = await Promise.all([
+  const [settings, businesses, featured, services, products, latest, releaseCount, testimonials, courses] = await Promise.all([
     getSettings(),
     db.business.findMany({ where: { published: true }, orderBy: { sortOrder: "asc" } }),
     db.project.findMany({ where: { published: true, confidential: false }, orderBy: [{ featured: "desc" }, { sortOrder: "asc" }] }),
@@ -33,6 +34,7 @@ export default async function HomePage() {
     latestDevelopments(5),
     db.release.count({ where: { approved: true, withdrawn: false } }),
     db.testimonial.findMany({ where: { published: true, verified: true }, orderBy: { createdAt: "desc" }, take: 6, select: { id: true, name: true, role: true, quote: true } }),
+    db.course.findMany({ where: { published: true, archived: false }, orderBy: [{ programmeOrder: "asc" }, { position: "asc" }], select: { id: true, slug: true, title: true, summary: true, pricePesewas: true, programmeOrder: true, _count: { select: { modules: true } } } }),
   ]);
   const callLink = whatsappLink(settings.contact.whatsapp, CALL_MESSAGE);
   const founder = settings.founder;
@@ -92,6 +94,12 @@ export default async function HomePage() {
                   </p>
                 </li>
               )}
+              {courses.length > 0 && (
+                <li className="rounded-xl border border-white/15 p-4">
+                  <Link href="/academy" className="font-semibold text-white">Tech Vision GH Academy</Link>
+                  <p className="muted mt-1 text-sm">{courses.length} computer courses for screen reader users · certificates you can verify</p>
+                </li>
+              )}
               {cma && (
                 <li className="rounded-xl border border-white/15 p-4">
                   <Link href="/downloads/chat-media-access" className="font-semibold text-white">Chat Media Access</Link>
@@ -139,6 +147,36 @@ export default async function HomePage() {
           <div><dt className="text-sm text-muted">Latest Kasa release</dt><dd className="font-display text-3xl">{kasaRelease ? kasaRelease.version : "None yet"}</dd></div>
         </dl>
       </section>
+
+      {/* ---------- Academy ---------- */}
+      {courses.length > 0 && (
+        <section aria-labelledby="academy-title" className="py-16 md:py-20">
+          <div className="shell">
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <div className="max-w-3xl">
+                <p className="text-sm font-semibold uppercase tracking-[0.14em] text-muted">Tech Vision GH Academy</p>
+                <h2 id="academy-title" className="mt-3 text-3xl md:text-4xl">Learn the computer with your screen reader</h2>
+                <p className="mt-3 text-lg text-muted">Step-by-step courses for JAWS, NVDA and Narrator users, from Windows basics to Word, Excel, the web, Zoom and AI. Every lesson can be read aloud, and each course ends with a certificate. Financial aid is available.</p>
+              </div>
+              <div className="flex flex-wrap gap-3">
+                <Link href="/academy" className="btn btn-primary">All {courses.length} courses</Link>
+                <Link href="/academy/join" className="btn btn-ghost">Create a free account</Link>
+              </div>
+            </div>
+            <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {courses.slice(0, 6).map((c) => (
+                <li key={c.id} className="card flex flex-col p-6">
+                  <p className="font-mono text-xs uppercase tracking-widest text-muted">Course {c.programmeOrder} · {c._count.modules} modules</p>
+                  <h3 className="mt-2 font-sans text-xl font-semibold"><Link href={`/academy/courses/${c.slug}`}>{c.title}</Link></h3>
+                  <p className="mt-2 flex-1 text-muted">{c.summary}</p>
+                  <p className="mt-4 font-semibold">{formatGhs(c.pricePesewas)}</p>
+                </li>
+              ))}
+            </ul>
+            {courses.length > 6 && <p className="mt-6"><Link href="/academy" className="underline">See all {courses.length} courses, including {courses.slice(6, 9).map((c) => c.title).join(", ")} and more</Link></p>}
+          </div>
+        </section>
+      )}
 
       {/* ---------- Product showcase ---------- */}
       <section aria-labelledby="ecosystem-title" className="band-graphite py-16 md:py-20" data-theme="dark">

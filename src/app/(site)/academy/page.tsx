@@ -9,7 +9,7 @@ import { AcademyNav } from "@/components/academy/AcademyNav";
 
 export const metadata = pageMetadata({
   title: `${ACADEMY}: computer courses for blind and visually impaired learners`,
-  description: "Learn Windows, Microsoft Office, the web, Google Workspace, Zoom and more with a screen reader. Audio-friendly lessons, quizzes and certificates you can verify, from Tech Vision GH and Filipika.",
+  description: "Learn Windows, Microsoft Office, the web, Google Workspace, Zoom and more with a screen reader. Audio-friendly lessons, quizzes and certificates you can verify, from Tech Vision GH.",
   path: "/academy",
 });
 
@@ -32,7 +32,7 @@ export default async function AcademyHome({ searchParams }: { searchParams: Prom
       <div className="shell py-14">
         <Breadcrumbs items={[{ name: "Academy", path: "/academy" }]} />
         <div className="mt-10">
-          <PageIntro eyebrow={`${ACADEMY} · with Filipika`} title="Learn the computer with your screen reader">
+          <PageIntro eyebrow={ACADEMY} title="Learn the computer with your screen reader">
             Step-by-step courses written for JAWS, NVDA and Narrator users. Every lesson is text first, so it works with speech and braille, and some come with audio.
           </PageIntro>
         </div>

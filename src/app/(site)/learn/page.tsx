@@ -9,7 +9,7 @@ import { PageIntro } from "@/components/Section";
 
 export const metadata = pageMetadata({
   title: "Learning and resources",
-  description: "Courses, guides and articles from Tech Vision GH and its Filipika learning platform on screen readers, web design, computer literacy, music technology and digital entrepreneurship.",
+  description: "Courses, guides and articles from Tech Vision GH and its Academy on screen readers, web design, computer literacy, music technology and digital entrepreneurship.",
   path: "/learn",
 });
 
@@ -30,7 +30,6 @@ export default async function LearnPage({ searchParams }: { searchParams: Promis
     byCat.set(cat, [...(byCat.get(cat) ?? []), a]);
   }
   const groups = [...byCat.entries()];
-  const filipika = await db.business.findFirst({ where: { slug: "filipika", published: true }, select: { websiteUrl: true, tagline: true } });
   const slug = (c: string) => c.toLowerCase().replace(/[^a-z0-9]+/g, "-");
   return (
     <div className="shell py-14">
@@ -44,12 +43,11 @@ export default async function LearnPage({ searchParams }: { searchParams: Promis
         <div>
           <h2 id="academy" className="text-2xl">Full courses in the Tech Vision GH Academy</h2>
           <p className="mt-2 text-muted">
-            The Academy, built with our Filipika learning platform, teaches Windows, Microsoft Office, the web, Google Workspace, Zoom and Teams through the screen reader, with progress tracking, quizzes and certificates. Financial aid is available.
+            The Tech Vision GH Academy teaches Windows, Microsoft Office, the web, Google Workspace, Zoom and Teams through the screen reader, with progress tracking, quizzes and certificates. Financial aid is available.
           </p>
         </div>
         <div className="flex flex-wrap gap-3">
           <Link href="/academy" className="btn btn-primary">Browse Academy courses</Link>
-          {filipika && <Link href="/ecosystem/filipika" className="btn btn-ghost">About Filipika</Link>}
         </div>
       </section>
       <form role="search" method="get" className="mt-12 flex max-w-xl items-end gap-3">

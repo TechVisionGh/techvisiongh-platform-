@@ -60,6 +60,11 @@ async function main() {
     await db.course.updateMany({ data: { instructorName: "Tech Vision GH" } });
     await db.setting.create({ data: { key: "academy-instructor:v1", value: { at: new Date().toISOString() } } });
   }
+  if (!(await db.setting.findUnique({ where: { key: "remove-filipika:v1" } }))) {
+    const { removeFilipika } = await import("./seed-remove-filipika");
+    await removeFilipika(db);
+    await db.setting.create({ data: { key: "remove-filipika:v1", value: { at: new Date().toISOString() } } });
+  }
   console.log("Seed up to date.");
 }
 

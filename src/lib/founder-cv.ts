@@ -9,7 +9,7 @@ Founder of Tech Vision GH Digital Solution and a visually impaired graduate teac
 
 ## Technology and business
 
-- **Founder, Tech Vision GH Digital Solution** (registered business BN310300926), Accra. Software, digital businesses and accessible technology: Kasa Screen Reader, Chat Media Access for NVDA, Netwave Solution, Netwave Store, Netwave Gig Connect and the Filipika learning platform, plus client systems for Go Drops Logistics, Prime Farms and Natural Brains Academy.
+- **Founder, Tech Vision GH Digital Solution** (registered business BN310300926), Accra. Software, digital businesses and accessible technology: Kasa Screen Reader, Chat Media Access for NVDA, Netwave Solution, Netwave Store, Netwave Gig Connect and Tech Vision GH Academy, plus client systems for Go Drops Logistics, Prime Farms and Natural Brains Academy.
 - **Head of Marketing (part-time), Comebak Clean Limited**, February 2019 to December 2024. Led digital marketing for the company's data and technology services, managed its presence on online platforms and coordinated a small team.
 
 ## Teaching experience
