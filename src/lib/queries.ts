@@ -16,16 +16,18 @@ export async function latestDevelopments(limit = 6) {
     db.release.findMany({
       where: { approved: true, withdrawn: false, product: { published: true } },
       orderBy: { publishedAt: "desc" },
-      take: limit,
+      take: 200,
       include: { product: { select: { name: true, slug: true } } },
     }),
     db.article.findMany({ where: liveArticleWhere(), orderBy: [{ publishAt: "desc" }, { createdAt: "desc" }], take: limit }),
   ]);
+  // One entry per product: its newest release. Older versions are not offered anywhere on the site.
+  const newest = releases.filter((r, i) => releases.findIndex((x) => x.productId === r.productId) === i);
   const items = [
-    ...releases.map((r) => ({
+    ...newest.map((r) => ({
       kind: "Release" as const,
       title: `${r.product.name} ${r.version}`,
-      href: `/downloads/${r.product.slug}#v${r.version}`,
+      href: `/downloads/${r.product.slug}`,
       date: r.publishedAt,
     })),
     ...articles.map((a) => ({

@@ -49,8 +49,8 @@ export default async function ProductPage({ params }: Props) {
   if (p.githubRepo && syncDue(p.lastSyncAt)) after(() => syncGithubReleases(p.id).catch(() => undefined));
 
   const live = p.releases.filter((r) => !r.withdrawn);
-  const latest = live.find((r) => r.channel === "STABLE") ?? null;
-  const preview = live.find((r) => r.channel === "BETA" && (!latest || r.publishedAt > latest.publishedAt)) ?? null;
+  // Only one version is offered: the newest published release (a pre-release only when there is no release yet).
+  const latest = live.find((r) => r.channel === "STABLE") ?? live[0] ?? null;
   const parent = p.includedIn ? await db.product.findUnique({ where: { slug: p.includedIn }, select: { name: true, slug: true, published: true } }) : null;
   const isBetaProduct = /beta/i.test(p.stage);
   const shots = gallery(p.gallery);
@@ -120,7 +120,6 @@ export default async function ProductPage({ params }: Props) {
         </header>
         <div className="grid content-start gap-4">
           {latest && <DownloadCard r={latest} heading={isBetaProduct ? "Latest beta release" : "Latest release"} />}
-          {preview && <DownloadCard r={preview} heading="Pre-release for testers" />}
           {p.storeListingUrl && (
             <div className="card p-5">
               <h2 className="font-sans text-sm font-semibold uppercase tracking-wider text-muted">Also available from</h2>
@@ -152,26 +151,14 @@ export default async function ProductPage({ params }: Props) {
               </p>
             </div>
           </section>
-          {live.length > 0 && (
+          {latest && (
             <section aria-labelledby="history" className="mt-12">
-              <h2 id="history" className="text-2xl md:text-3xl">Changelog and previous versions</h2>
-              {p.githubRepo && <p className="mt-3"><Link href={`/downloads/${p.slug}/whats-new`} className="underline">What&apos;s new in every version, from the oldest to the newest</Link></p>}
-              <ol className="mt-6 border-t border-line">
-                {live.map((r) => (
-                  <li key={r.id} id={`v${r.version}`} className="border-b border-line py-6">
-                    <h3 className="font-sans text-xl font-semibold">
-                      {r.title || `Version ${r.version}`} <span className="tag ml-2">{r.channel === "BETA" ? "Pre-release" : "Release"}</span>
-                    </h3>
-                    <p className="text-sm text-muted"><time dateTime={r.publishedAt.toISOString()}>{formatDate(r.publishedAt)}</time>{r.assetSize ? ` · ${formatBytes(r.assetSize)}` : ""}</p>
-                    {r.notes && <div className="prose-tv mt-3" dangerouslySetInnerHTML={{ __html: renderMarkdown(r.notes) }} />}
-                    <p className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm">
-                      {r.assetUrl && <a href={`/api/download/${r.id}`} className="underline" download>Download {fileLabel(r, p.name)}</a>}
-                      {r.pageUrl && <a href={r.pageUrl} rel="noopener" className="underline">Release page for {r.version}</a>}
-                    </p>
-                    {r.sha256 && <p className="mt-2 break-all font-mono text-xs text-muted">SHA-256: {r.sha256}</p>}
-                  </li>
-                ))}
-              </ol>
+              <h2 id="history" className="text-2xl md:text-3xl">What&apos;s new in version {latest.version}</h2>
+              <p className="text-sm text-muted"><time dateTime={latest.publishedAt.toISOString()}>{formatDate(latest.publishedAt)}</time></p>
+              {latest.notes
+                ? <div className="prose-tv mt-4" dangerouslySetInnerHTML={{ __html: renderMarkdown(latest.notes) }} />
+                : <p className="mt-4">This release has no notes yet.</p>}
+              {p.githubRepo && <p className="mt-4"><Link href={`/downloads/${p.slug}/whats-new`} className="underline">Read what changed in earlier versions</Link></p>}
             </section>
           )}
         </div>

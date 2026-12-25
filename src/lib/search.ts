@@ -19,7 +19,7 @@ export async function siteSearch(raw: string): Promise<HitGroup[]> {
       where: { approved: true, withdrawn: false, product: { published: true }, OR: [has("version"), has("notes"), has("title")] },
       include: { product: { select: { name: true, slug: true } } },
       orderBy: { publishedAt: "desc" },
-      take: 10,
+      take: 200,
     }),
     db.lesson.findMany({ where: { published: true, OR: [has("title"), has("body")] }, take: 10 }),
   ]);
@@ -46,7 +46,8 @@ export async function siteSearch(raw: string): Promise<HitGroup[]> {
     {
       key: "releases",
       label: "Release notes",
-      hits: releases.map((r) => ({ title: `${r.product.name} ${r.version}`, href: `/downloads/${r.product.slug}#v${r.version}`, summary: short(r.notes.replace(/[#*_`>\[\]()]/g, "") || r.title) })),
+      // Only each product's newest release is shown; older versions are not offered on the site.
+      hits: releases.filter((r, i) => releases.findIndex((x) => x.productId === r.productId) === i).map((r) => ({ title: `${r.product.name}: release notes`, href: `/downloads/${r.product.slug}`, summary: short(r.notes.replace(/[#*_`>\[\]()]/g, "") || r.title) })),
     },
   ];
   return groups.filter((g) => g.hits.length);

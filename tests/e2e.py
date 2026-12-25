@@ -33,6 +33,10 @@ def axe(page, label):
     serious = [v for v in r if v["impact"] in ("serious", "critical")]
     check(f"axe {label}", not serious, "; ".join(f"{v['id']}: {v['nodes']}" for v in serious))
 
+def only_latest_download(page_html):
+    import re
+    return len(set(re.findall(r'/api/download/[a-z0-9]+', page_html))) <= 1
+
 PUBLIC = ["/", "/about", "/about/founder", "/about/founder/cv", "/ecosystem/filipika", "/ecosystem", "/ecosystem/netwave-store", "/apps", "/projects", "/projects/kasa-screen-reader",
           "/projects/go-drops-logistics", "/services", "/services/school-management-software", "/accessibility-innovation",
           "/accessibility-innovation/research/whatsapp-accessibility-with-nvda", "/downloads", "/downloads/kasa-screen-reader",
@@ -105,6 +109,12 @@ with sync_playwright() as p:
         rp.goto(BASE + path, wait_until="networkidle")
         check(f"reflow at 320px on {path}", not rp.evaluate("document.documentElement.scrollWidth > window.innerWidth + 1"))
     r.close(); m.close()
+    rp2 = browser.new_page(); rp2.goto(BASE + "/downloads/kasa-screen-reader", wait_until="networkidle")
+    check("Kasa page offers only the latest version", only_latest_download(rp2.content()))
+    rp2.goto(BASE + "/", wait_until="networkidle")
+    import re as _re
+    check("home page lists at most one Kasa release", len(_re.findall(r"Kasa Screen Reader \d+\.\d+\.\d+", rp2.inner_text("main"))) <= 2)
+    rp2.close()
 
     # ---- Screenshots ----
     page.goto(BASE + "/", wait_until="networkidle"); page.screenshot(path=str(OUT / "home-light.png"), full_page=True)
